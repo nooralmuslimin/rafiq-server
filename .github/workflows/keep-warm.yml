@@ -1,0 +1,34 @@
+# Keeps the free Render instance warm: it spins down after 15 minutes idle,
+# and the next request then pays a 30-90 second cold start.
+name: keep-warm
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-warm
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ping /health
+        run: |
+          url="https://rafiq-api-lsu0.onrender.com/health"
+          for i in 1 2 3; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 120 "$url" 2>/dev/null || echo 000)
+            echo "attempt $i -> HTTP $code"
+            if [ "$code" = "200" ]; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "no 200 after 3 attempts; leaving the run green so a cold start never spams failures"
+          exit 0
