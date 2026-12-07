@@ -24,6 +24,8 @@ History item shape:
 
 The server never trusts the client with the system prompt: a `system` turn is discarded.
 
+The 6-item window is applied **before** the role filter, so a discarded item (for example a `system` turn) still consumes one of the six slots. Send at most 6 turns and send only `user` and `assistant` roles if you want all six read.
+
 ## Response
 
 Always HTTP 200 for a question the server handled, including refusals. The body always has `kind`, `generated`, `text`, `fallback` and `query`.
