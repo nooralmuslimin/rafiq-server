@@ -574,7 +574,7 @@ class ChatService:
     def __init__(self, router, retriever, quran, app_help, api_key,
                  model="openai/gpt-oss-120b", gate_model="qwen/qwen3.8-27b",
                  max_tokens=600, client=None, use_llm_gate=False,
-                 fallback_model=""):
+                 fallback_model="", adhkar=None):
         self.router = router
         self.retriever = retriever
         self.quran = quran
@@ -586,6 +586,8 @@ class ChatService:
         self.use_llm_gate = use_llm_gate
         # موديل تاني على نفس الحساب بحصة توكنز مستقلة، بيتستخدم على 429 بس.
         self.fallback_model = fallback_model
+        # الأذكار: مصدر التطبيق نفسه، بيتسأل قبل البحث في التفسير.
+        self.adhkar = adhkar
         self.last_counts = {}
 
     async def answer(self, query, history=None):
@@ -643,6 +645,11 @@ class ChatService:
             if ayah_reply:
                 return ayah_reply
             tafsir_hit = ayat.tafsir_target(query, self.router.index)
+            # سؤال عن الأذكار (نص، فضل، وقت): الرد من بيانات التطبيق نفسها.
+            if self.adhkar is not None:
+                zikr = self.adhkar.answer(norm)
+                if zikr:
+                    return zikr
         # سؤال مختلط: جزء تفسير + جزء حكم. بنجاوب التفسير وبنسيب الحكم
         # للسطر الثابت، بدل ما نرفض السؤال كله ونضيّع التفسير.
         mixed = bool(refusal) and asks_tafsir
@@ -669,6 +676,8 @@ class ChatService:
             if refusal:
                 return dict(refusal, generated=False)
             if not asks_tafsir:
+                # بنسجّل نص السؤال عشان نعرف إيه اللي اترفض بعدين.
+                log.warning("chat_no_source kind=out_of_scope query=%s", (query or "")[:220])
                 return {
                     "kind": "out_of_scope",
                     "code": "OUT_OF_SCOPE",
@@ -676,6 +685,7 @@ class ChatService:
                     "text": OUT_OF_SCOPE_LINE,
                     "grounded_on": [],
                 }
+            log.warning("chat_no_source kind=no_context query=%s", (query or "")[:220])
             return {
                 "kind": "no_context",
                 "code": "NO_CONTEXT",
@@ -739,6 +749,7 @@ class ChatService:
                 reply = self._tafsir_reply(tafsir_hit, rows)
                 if reply:
                     return reply
+            log.warning("chat_no_source kind=no_context_model query=%s", (query or "")[:220])
             return {
                 "kind": "no_context",
                 "code": "NO_CONTEXT",
@@ -770,6 +781,7 @@ class ChatService:
                 if reply:
                     return reply
             if asks_tafsir:
+                log.warning("chat_no_source kind=no_context_tafsir query=%s", (query or "")[:220])
                 return {
                     "kind": "no_context",
                     "code": "NO_CONTEXT",

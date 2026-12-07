@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py surahs.json tafsir_muyassar.json quran.json ./
+COPY main.py surahs.json tafsir_muyassar.json quran.json adhkar.json adhkar_info.json ./
 COPY rafiq ./rafiq
 
 ENV PORT=8000
