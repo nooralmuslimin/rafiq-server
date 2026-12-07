@@ -42,7 +42,7 @@ APP_KEY = os.getenv("APP_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEV_STUB = os.getenv("RAFIQ_DEV_STUB", "") == "1"
 MAX_BODY = 12 * 1024 * 1024
-RATE_LIMITS = {"/ask": (30, 60), "/chat": (20, 60), "/stt": (10, 60), "/recitation": (120, 60)}
+RATE_LIMITS = {"/ask": (30, 60), "/chat": (60, 60), "/stt": (10, 60), "/recitation": (120, 60)}
 MAX_QUERY = 500
 
 # سقوف يومية: مفتاح التطبيق موجود جوه الـAPK، فأي حد يقدر يستخرجه.
@@ -63,7 +63,17 @@ DAILY_LIMITS = {
     "/stt": int(os.getenv("RAFIQ_DAILY_STT", "300")),
     "/recitation": int(os.getenv("RAFIQ_DAILY_RECITATION", "100000")),
 }
-DAILY_PER_IP = {"/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_IP", "120")), "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "60"))}
+# سقف لكل جهاز في اليوم: ده السقف اللي بيخص المستخدم نفسه.
+# الـIP في مصر بيبقى مشترك بين ناس كتير (شبكة الموبايل)، فسقف الـIP
+# كان ممكن يتصرف قبل ما أحمد يسأل سؤال واحد.
+DAILY_PER_DEVICE = {
+    "/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_DEVICE", "600")),
+    "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_DEVICE", "100")),
+}
+# سقف الـIP اليومي بقى سقف إساءة عالي، مش حصة مستخدم.
+DAILY_PER_IP = {"/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_IP", "3000")),
+                "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "600"))}
+MAX_DEVICE_KEYS = 50000
 # أقصى عدد مفاتيح في عدّاد الدقيقة، عشان الهيدر المزوّر ميكبّرش الذاكرة.
 MAX_BUCKETS = 5000
 # CORS مقفول افتراضيًا. لو صفحة الاختبار محتاجاه، حدد الأوريجن بالظبط:
@@ -196,9 +206,10 @@ def _seconds_to_midnight():
     return max(60, 24 * 3600 - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec))
 
 
-def _daily_limited(bucket, ip):
-    """سقف يومي عام لكل مسار، وسقف يومي لكل IP للمسارات اللي بتصرف فلوس."""
+def _daily_limited(bucket, ip, device=""):
+    """سقف يومي عام، وسقف لكل جهاز، وسقف إساءة لكل IP."""
     limit = DAILY_LIMITS.get(bucket)
+    per_device = DAILY_PER_DEVICE.get(bucket)
     per_ip = DAILY_PER_IP.get(bucket)
     if not limit and not per_ip:
         return 0
@@ -211,6 +222,11 @@ def _daily_limited(bucket, ip):
             key = (bucket, "global")
             _daily[key] = _daily.get(key, 0) + 1
             if _daily[key] > limit:
+                return _seconds_to_midnight()
+        if per_device and device and len(_daily) < MAX_DEVICE_KEYS:
+            key = (bucket, "dev", device)
+            _daily[key] = _daily.get(key, 0) + 1
+            if _daily[key] > per_device:
                 return _seconds_to_midnight()
         if per_ip:
             key = (bucket, "ip", ip)
@@ -255,6 +271,9 @@ async def guard(request: Request, call_next):
         else:
             bucket = "/ask"
         ip = _client_ip(request)
+        device = (request.headers.get("x-device-id") or "").strip()[:64]
+        if device and not all(c.isalnum() or c in "-_.:" for c in device):
+            device = ""
         wait = _limited(bucket, ip)
         if wait:
             _note_429("minute", bucket)
@@ -270,7 +289,7 @@ async def guard(request: Request, call_next):
                 status_code=429,
                 headers={"Retry-After": "30"},
             )
-        wait = _daily_limited(bucket, ip)
+        wait = _daily_limited(bucket, ip, device)
         if wait:
             _note_429("daily", bucket)
             return JSONResponse(

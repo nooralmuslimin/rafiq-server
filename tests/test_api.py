@@ -343,3 +343,19 @@ def test_every_429_is_counted_and_visible(monkeypatch):
                     headers=dict(KEY, **{"x-forwarded-for": "198.18.0.%d" % i}))
     health = client.get("/health").json()
     assert health["rate_429"].get("global:/ask", {}).get("count", 0) >= 1
+
+
+def test_daily_limit_is_per_device_not_per_ip(monkeypatch):
+    # الـIP المشترك (شبكة موبايل) مياكلش حصة جهاز تاني.
+    import main as m
+    monkeypatch.setattr(m, "DAILY_PER_DEVICE", {"/chat": 2})
+    monkeypatch.setattr(m, "DAILY_PER_IP", {"/chat": 100})
+    monkeypatch.setattr(m, "DAILY_LIMITS", {"/chat": 1000})
+    m._daily.clear()
+    ip = "9.9.9.9"
+    assert m._daily_limited("/chat", ip, "dev-A") == 0
+    assert m._daily_limited("/chat", ip, "dev-A") == 0
+    assert m._daily_limited("/chat", ip, "dev-A") != 0
+    assert m._daily_limited("/chat", ip, "dev-B") == 0
+    assert m._daily_limited("/chat", "8.8.8.8", "dev-A") != 0
+    m._daily.clear()

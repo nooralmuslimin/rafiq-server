@@ -172,15 +172,15 @@ class GroqClient:
             "content-type": "application/json",
             "user-agent": "rafiq-server/1.1",
         }
-        for attempt in (0, 1):
+        for attempt in (0, 1, 2):
             try:
                 async with httpx.AsyncClient(timeout=self.timeout) as client:
                     resp = await client.post(self.url, json=body, headers=headers)
             except httpx.HTTPError:
                 raise ChatError("network")
-            # محاولة واحدة زيادة على 429 بس، وبعدها نسيب الخطأ يطلع زي ما هو.
-            if resp.status_code == 429 and attempt == 0:
-                await asyncio.sleep(1.5)
+            # محاولتين زيادة على 429 بس، وبعدها نسيب الخطأ يطلع زي ما هو.
+            if resp.status_code == 429 and attempt < 2:
+                await asyncio.sleep(3.0 if attempt == 0 else 8.0)
                 continue
             break
         if resp.status_code >= 400:
