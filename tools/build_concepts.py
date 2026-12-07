@@ -25,14 +25,92 @@ from rafiq.concepts import fingerprint  # noqa: E402  (نفس البصمة ال�
 
 # ---------------------------------------------------------------- التطبيع
 
-DIAC = re.compile(r"[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED\u0640]")
+# الألف الخنجرية (\u0670) بتتحوّل «ا» مش تتشال: «ٱلْقِيَٰمَة» بترسم كده، ولو
+# شيلناها تبقى «القيمه» وما تلاقيش «القيامة».
+DIAC = re.compile(r"[\u064B-\u0652\u0653-\u0655\u06D6-\u06ED\u0640]")
 
 
 def norm(text):
-    """تطبيع للمقارنة بس: نشيل التشكيل ونوحّد الألف والياء والتاء المربوطة."""
-    s = DIAC.sub("", text or "").replace("ٱ", "ا")
+    """تطبيع للمقارنة بس: نشيل التشكيل ونوحّد الألف والياء والتاء المربوطة.
+
+    الهمزة المستقلة بتتشال كمان: الرسم العثماني بيكتب «الءاخرة»، والكلمة
+    المطبَّعة لازم تساوي «الاخرة» عشان تلاقيها.
+    """
+    s = DIAC.sub("", (text or "").replace("\u0670", "ا")).replace("ٱ", "ا").replace("\u0621", "")
     s = re.sub(r"[إأآا]", "ا", s)
     return s.replace("ى", "ي").replace("ة", "ه")
+
+
+# صيغ الكلمة في النص: البادئات واللواحق اللي بتتلزق بالأصل.
+WORD_PREFIXES = ("", "ال", "و", "ف", "ب", "ك", "ل", "س",
+                 "وال", "بال", "فال", "كال", "لل", "ولل", "وبال", "فبال")
+# اللواحق المقبولة: صيغ إعراب/جمع، مش ضمائر زي «نا» لأنها بتخلي «ورعنا»
+# (من راعنا) تتحسب ورع.
+WORD_SUFFIXES = ("", "ه", "ها", "هم", "هن", "كم", "ي", "ك",
+                 "ات", "ين", "ون", "ان", "وا")
+
+# كلمات اتطابقت بالصيغ دي وطلع منها معنى تاني، اتفحصت واحدة واحدة:
+# «الرءيا» رؤيا مش رياء، «ورعنا» من راعنا، «بشرا» بشارة مش شر، «صدقة» مال مش صدق،
+# «بالعدوة» جانب الوادي مش عداوة، «سربا» و«سرجا» و«سموت» مش من الجذور دي.
+EXCLUDE_TOKENS = {
+    "الرياء": ("رءيا", "رءياك", "رءياه", "للرءيا", "ورءيا", "بريا", "سريا",
+               "سمرا", "فريا", "مراء", "ٱلرءيا", "الرءيا", "ءالرءيا"),
+    "البر": ("براء", "براءة", "فبرأه", "برءاء"),
+    "الجزاء": ("جزءا", "جزء", "جزءان"),
+    "الورع": ("ورعنا",),
+    "العداوة": ("سعدوا", "بٱلعدوة", "عدوة", "ٱلعدوة"),
+    "الربا": ("سربا",),
+    "الرجاء": ("سرجا",),
+    "الشر": ("بشرا", "بشر", "ٱلشرك", "ٱلشركي"),
+    "الصدق": ("بصدقة", "صدقة", "صدقات", "صدقتكم"),
+    "الموت": ("سموت",),
+}
+
+
+def norm_tok(text):
+    """تطبيع التوكنز في النص: بيفرّق «أ» عن «إ».
+
+    «أيمانكم» (الحلف) و«إيمانكم» (التصديق) بيتكتبوا بنفس الحروف بعد التطبيع
+    العادي، فبنحتفظ بهمزة الألف هنا، وصيغ الكلمة بتتولد بالصيغتين.
+    """
+    s = DIAC.sub("", (text or "").replace("\u0670", "ا")).replace("ٱ", "ا")
+    s = s.replace("\u0621", "").replace("آ", "ا")
+    return s.replace("ى", "ي").replace("ة", "ه")
+
+
+def alef_variants(key):
+    """الصيغ اللي بيفرق بينها همزة الألف: «ايمان» و«إيمان» و«أيمان»."""
+    if "ا" not in key:
+        return {key}
+    return {key, key.replace("ا", "إ"), key.replace("ا", "أ")}
+
+
+def word_forms(key):
+    """كل صيغ الكلمة اللي بنقبلها في نص القرآن.
+
+    الكلمة بتيجي في الرسم العثماني بصيغة تانية: «الصلاة» مكتوبة «الصلوة»،
+    فبنولّد صيغة «وه» كمان. والكلمات القصيرة (أقل من ٣ حروف) ما بنطابقهاش
+    خالص عشان ما نلمّش كل كلمة فيها الحروف دي.
+    """
+    key = (key or "").strip()
+    if len(key) < 3:
+        return set()
+    variants = {key}
+    if key.endswith("اه"):
+        # «الصلاة» بترسم «الصلوة»، وبعد ما الألف الخنجرية بقت «ا» بترسم
+        # «الصلواه»، فبنولّد الصيغتين.
+        variants.add(key[:-2] + "وه")
+        variants.add(key[:-2] + "واه")
+    if key.endswith("ه") and len(key) > 3:
+        variants.add(key[:-1] + "وه")
+        variants.add(key[:-1] + "واه")
+    forms = set()
+    for v in variants:
+        for spelled in alef_variants(v):
+            for pre in WORD_PREFIXES:
+                for suf in WORD_SUFFIXES:
+                    forms.add(pre + spelled + suf)
+    return forms
 
 
 QURAN_MARKS = re.compile(r"[\u06D6-\u06ED\u0670\u0653-\u0655\u0640]")
@@ -353,10 +431,12 @@ def main():
     # فهرس الآيات: كلمة مطبَّعة -> [(سورة، آية)]
     verse_index = {}
     verse_text = {}
+    verse_raw = {}
     for s in quran:
         for i, text in enumerate(s["a"], 1):
             verse_text[(s["n"], i)] = text
-            for tok in set(tokens(text)):
+            verse_raw[(s["n"], i)] = {DIAC.sub("", w.replace("\u0670", "")) for w in tokens(text)}
+            for tok in {norm_tok(w) for w in tokens(text)}:
                 verse_index.setdefault(tok, []).append((s["n"], i))
 
     # فهرس غريب القرآن: اللفظ المطبَّع -> صفوف فيها الكتاب والموضع والمعنى
@@ -391,8 +471,18 @@ def main():
         norm_keys = {norm(name), bare(name)} | {norm(a) for a in aliases}
         imp = {norm(i) for i in imperatives}
 
-        # آيات: من موضوعات الموسوعة (علاقة موضوعية) + مطابقة الكلمة نفسها.
-        refs = {}
+        # آيات: نص القرآن اللي بنشحنه هو اللي بيقرر إن للكلمة مواضع، بصيغ
+        # الكلمة (بادئة/لاحقة/رسم عثماني). فهرس الموضوعات إثراء بس: بيضيف
+        # مواضع علاقتها موضوعية، ومايقررش لوحده إن المفهوم مالوش آيات.
+        text_refs = set()
+        excluded = set(EXCLUDE_TOKENS.get(name) or ())
+        for key in norm_keys:
+            for form in word_forms(key):
+                for pos in verse_index.get(form, ()):
+                    if excluded and (verse_raw.get(pos) or set()) & excluded:
+                        continue
+                    text_refs.add(pos)
+        refs = {pos: "mentioned" for pos in sorted(text_refs)}
         for t in topic_by_name.get(norm(name), []):
             for pos in (t.get("ayahs") or "").split(","):
                 pos = pos.strip()
@@ -400,10 +490,9 @@ def main():
                     s, a = pos.split(":", 1)
                     if s.isdigit() and a.isdigit():
                         refs.setdefault((int(s), int(a)), "thematic")
-        for key in norm_keys:
-            for pos in verse_index.get(key, []):
-                refs.setdefault(pos, "thematic")
-        ordered = sorted(refs)[:15]
+        # مواضع النص الأول، وبعدها مواضع الفهرس، وفي الآخر ترتيب المصحف.
+        ordered = sorted(refs, key=lambda pos: (refs[pos] != "mentioned", pos))[:15]
+        ordered = sorted(ordered)
 
         auto, candidates = find_definition(name, glosses, tafsir)
         definition = apply_review(norm(name).replace(" ", "_"), auto, candidates, review)
@@ -417,7 +506,7 @@ def main():
             # و«اتَّقَوْا» ماضي، و«أَحْسِنُوا» ماضي و«أَحْسِنُوا» أمر، ونفس
             # الحروف بعد شيل التشكيل. العلاقة الغلط ادعاء غلط، فبنفضل
             # «thematic» ونسيب التصنيف لمراجعة.
-            relation = "thematic"
+            relation = refs.get(pos) or "thematic"
             if definition and definition["source"].get("locator") == "%d:%d" % pos:
                 relation = "defines"
             verses.append({"ref": "%d:%d" % pos, "relation": relation})
@@ -458,6 +547,8 @@ def main():
             stats["with_verses"] += 1
         if tafsir_map:
             stats["with_span"] = stats.get("with_span", 0) + 1
+        if text_refs:
+            stats["with_text_verses"] = stats.get("with_text_verses", 0) + 1
 
         out.append({
             "id": norm(name).replace(" ", "_"),
@@ -487,6 +578,11 @@ def main():
             },
             "books": books_used,
             "note": "أرقام الكتب مسجّلة عشان أي قائمة سحب من الموسوعة تتنفّذ عندنا.",
+            "verses": {
+                "source": "quran.json (نص القرآن اللي بنشحنه)",
+                "rule": "وجود الكلمة بصيغها (بادئة/لاحقة/رسم عثماني)، "
+                        "وفهرس موضوعات الموسوعة إثراء للعلاقة الموضوعية بس",
+            },
             "tafsir": {"book": "التفسير الميسر", "provenance": "unverified"},
         },
         "schema": "concepts/v1",

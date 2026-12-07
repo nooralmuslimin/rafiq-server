@@ -169,7 +169,7 @@ class Concepts:
                              "concept_thematic", text, span=span)
 
         return self._out(item, LEVEL_NOTHING, "CONCEPT_NOTHING", "concept_nothing",
-                         "مفيش عندي مواضع للكلمة دي في المصادر اللي عندي، "
+                         "الكلمة دي مش موجودة في نص القرآن اللي عندي، "
                          "ومفيش عندي تعريف مسنَد ليها.")
 
     def _definition_ok(self, definition):

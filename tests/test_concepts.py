@@ -57,10 +57,12 @@ def test_every_definition_is_null_until_reviewed():
         assert item.get("level") in (2, 3), item["name"]
 
 
-def test_relations_are_thematic_only():
+def test_relations_are_mentioned_or_thematic_only():
+    # «mentioned» معناها الكلمة موجودة في الآية، و«thematic» من فهرس الموضوعات.
+    # مفيش «defines» ولا «commands» قبل مراجعة بشرية.
     for item in main.concepts.items:
         for verse in item.get("verses") or []:
-            assert verse["relation"] == "thematic", item["name"]
+            assert verse["relation"] in ("mentioned", "thematic"), item["name"]
 
 
 # ----------------------------------------------------------------- الردود
@@ -76,11 +78,31 @@ def test_level_two_says_there_is_no_sourced_definition():
     assert "المصادر اللي عندي مش بتعرّف" not in out["text"]
 
 
-def test_level_three_says_our_sources_hold_nothing():
+def test_level_three_is_about_the_text_we_ship():
     out = ask("ايه معنى الورع")
     assert out["code"] == "CONCEPT_NOTHING"
     assert out["concept_level"] == 3
-    assert "مفيش عندي مواضع" in out["text"]
+    assert "مش موجودة في نص القرآن اللي عندي" in out["text"]
+
+
+def test_prayer_has_real_verses_from_the_text():
+    # الصلاة كانت بتقع level 3 وهي في النص مئات المرات.
+    item = main.concepts.find("ايه معنى الصلاة")
+    assert item["name"] == "الصلاة"
+    assert len(item["verses"]) >= 5
+    assert all(v["relation"] == "mentioned" for v in item["verses"][:5])
+
+
+def test_only_words_absent_from_the_text_fall_to_level_three():
+    empty = [i["name"] for i in main.concepts.items if i["level"] == 3]
+    assert sorted(empty) == ["التوحيد", "الورع"]
+
+
+def test_oath_plural_is_not_faith():
+    # «أيمانكم» (الحلف) مش «إيمانكم» (التصديق).
+    item = main.concepts.find("ايه معنى الإيمان")
+    refs = {v["ref"] for v in item["verses"]}
+    assert "5:89" not in refs
 
 
 def test_places_question_answers_about_the_concept():

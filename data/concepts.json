@@ -25,6 +25,10 @@
    }
   },
   "note": "أرقام الكتب مسجّلة عشان أي قائمة سحب من الموسوعة تتنفّذ عندنا.",
+  "verses": {
+   "source": "quran.json (نص القرآن اللي بنشحنه)",
+   "rule": "وجود الكلمة بصيغها (بادئة/لاحقة/رسم عثماني)، وفهرس موضوعات الموسوعة إثراء للعلاقة الموضوعية بس"
+  },
   "tafsir": {
    "book": "التفسير الميسر",
    "provenance": "unverified"
@@ -47,64 +51,64 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:24",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:48",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:103",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:123",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:177",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:180",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:189",
+     "relation": "mentioned"
     },
     {
      "ref": "2:194",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "2:197",
-     "relation": "thematic"
+     "ref": "2:196",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:203",
+     "relation": "mentioned"
     },
     {
      "ref": "2:212",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:223",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:231",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:233",
+     "relation": "mentioned"
     },
     {
      "ref": "2:241",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:278",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:15",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:76",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:102",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:198",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:1",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:131",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:27",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:35",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -115,10 +119,6 @@
     {
      "ref": "2:180",
      "span": "فرض الله عليكم إذا حضر أحدَكم علاماتُ الموت ومقدماتُه -إن ترك مالاً- الوصية بجزء من ماله للوالدين والأقربين مع مراعاة العدل؛ فلا يدع الفقير ويوصي للغني، ولا يتجاوز الثلث، وذلك حق ثابت يعمل به أهل التقوى الذين يخافون الله."
-    },
-    {
-     "ref": "2:197",
-     "span": "وخذوا لأنفسكم زاداً من الطعام والشراب لسفر الحج، وزاداً من صالح الأعمال للدار الآخرة، فإن خير الزاد تقوى الله، وخافوني يا أصحاب العقول السليمة."
     }
    ]
   },
@@ -138,63 +138,63 @@
    "verses": [
     {
      "ref": "2:45",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:153",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:155",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:177",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:214",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:249",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "3:15",
-     "relation": "thematic"
+     "ref": "3:17",
+     "relation": "mentioned"
     },
     {
-     "ref": "3:120",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:125",
-     "relation": "thematic"
+     "ref": "3:142",
+     "relation": "mentioned"
     },
     {
      "ref": "3:146",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:186",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:200",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:25",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:34",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "7:126",
-     "relation": "thematic"
+     "ref": "7:87",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:128",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:137",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:46",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:66",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -237,63 +237,63 @@
    "verses": [
     {
      "ref": "2:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "2:83",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:112",
-     "relation": "thematic"
+     "ref": "2:178",
+     "relation": "mentioned"
     },
     {
      "ref": "2:195",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:229",
+     "relation": "mentioned"
     },
     {
      "ref": "2:236",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:134",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:148",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:172",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:125",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:128",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:13",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:93",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:84",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:56",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:161",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:91",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -351,15 +351,15 @@
    "verses": [
     {
      "ref": "2:48",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:123",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:282",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:3",
@@ -367,47 +367,47 @@
     },
     {
      "ref": "4:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:135",
      "relation": "thematic"
     },
     {
-     "ref": "5:8",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:42",
-     "relation": "thematic"
-    },
-    {
      "ref": "5:95",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:106",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:70",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "6:152",
-     "relation": "thematic"
+     "ref": "6:115",
+     "relation": "mentioned"
     },
     {
-     "ref": "7:29",
-     "relation": "thematic"
+     "ref": "16:76",
+     "relation": "mentioned"
     },
     {
-     "ref": "10:4",
-     "relation": "thematic"
+     "ref": "16:90",
+     "relation": "mentioned"
     },
     {
-     "ref": "10:47",
-     "relation": "thematic"
+     "ref": "49:9",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "65:2",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "82:7",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -420,8 +420,8 @@
      "span": "يا أيها الذين صدَّقوا الله ورسوله وعملوا بشرعه، كونوا قائمين بالعدل، مؤدين للشهادة لوجه الله تعالى، ولو كانت على أنفسكم، أو على آبائكم وأمهاتكم، أو على أقاربكم، مهما كان شأن المشهود عليه غنيّاً أو فقيراً؛ فإنَّ الله تعالى أولى بهما منكم، وأعلم بما فيه صلاحهما، فلا يحملنَّكم الهوى والتعصب على ترك الع"
     },
     {
-     "ref": "5:8",
-     "span": "يا أيها الذين آمَنوا بالله ورسوله محمد ﷺ كونوا قوَّامين بالحق؛ ابتغاء وجه الله، شُهداء بالعدل، ولا يحملنكم بُغْضُ قوم على ألا تعدلوا، اعدِلوا بين الأعداء والأحباب على درجة سواء، فذلك العدل أقرب لخشية الله، واحذروا أن تجوروا."
+     "ref": "16:90",
+     "span": "إن الله سبحانه وتعالى يأمر عباده في هذا القرآن بالعدل والإنصاف في حقه بتوحيده وعدم الإشراك به، وفي حق عباده بإعطاء كل ذي حق حقه، ويأمر بالإحسان في حقه بعبادته وأداء فرائضه على الوجه المشروع، وإلى الخلق في الأقوال والأفعال، ويأمر بإعطاء ذوي القرابة ما به صلتهم وبرُّهم، وينهى عن كل ما قَبُحَ قولاً أو "
     }
    ]
   },
@@ -456,20 +456,64 @@
    ],
    "verses": [
     {
+     "ref": "3:18",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:21",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:127",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:135",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:8",
+     "relation": "mentioned"
+    },
+    {
      "ref": "5:42",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:152",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:29",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:4",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:47",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:54",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:85",
+     "relation": "mentioned"
     },
     {
      "ref": "21:47",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "49:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "60:8",
-     "relation": "thematic"
+     "ref": "55:9",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": []
@@ -489,70 +533,66 @@
    "verses": [
     {
      "ref": "2:160",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:89",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:135",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:17",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:92",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:146",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:34",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:39",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:74",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:54",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:153",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:5",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:104",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:126",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:119",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "24:5",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
-    {
-     "ref": "3:135",
-     "span": "والذين إذا ارتكبوا ذنباً كبيراً أو ظلموا أنفسهم بارتكاب ما دونه، ذكروا وعد الله ووعيده فلجؤوا إلى ربهم تائبين، يطلبون منه أن يغفر لهم ذنوبهم، وهم موقنون أنه لا يغفر الذنوب إلا الله، فهم لذلك لا يقيمون على معصية، وهم يعلمون أنهم إن تابوا تاب الله عليهم."
-    },
     {
      "ref": "4:17",
      "span": "إنَّما يقبل الله التوبة من الذين يرتكبون المعاصي والذنوب بجهل منهم لعاقبتها، وإيجابها لسخط الله، وبغفلة منهم أو ضعف يقين -فكلُّ عاص لله، مخطئاً أو متعمِّداً، فهو جاهل بهذا الاعتبار، وإن كان عالماً بالتحريم- ثم يرجعون إلى ربهم بالإنابة والطاعة قبل معاينة الموت، فأولئك يقبل الله توبتهم."
@@ -560,6 +600,10 @@
     {
      "ref": "4:18",
      "span": "وليس قَبول التوبة للذين يُصِرُّون على ارتكاب المعاصي، ولا يرجعون إلى ربهم إلى أن تأتيهم سكرات الموت، فيقول أحدهم: إني تبت الآن، كما لا تُقبل توبة الذين يموتون وهم جاحدون، منكرون لوحدانية الله ورسالة رسوله محمد ﷺ."
+    },
+    {
+     "ref": "7:153",
+     "span": "والذين عملوا السيئات من الكفر والمعاصي، ثم رجعوا مِن بعد فعلها إلى الإيمان والعمل الصالح، إن ربك من بعد التوبة النصوح لغفور لأعمالهم غير فاضحهم بها، رحيم بهم وبكل مَن كان مثلهم من التائبين."
     }
    ]
   },
@@ -578,18 +622,78 @@
    "definition_candidates": [],
    "verses": [
     {
-     "ref": "27:40",
-     "relation": "thematic"
+     "ref": "2:152",
+     "relation": "mentioned"
     },
     {
-     "ref": "54:35",
-     "relation": "thematic"
+     "ref": "2:172",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:144",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:145",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:53",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:63",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:17",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:144",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:189",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:22",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:114",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "27:40",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "29:17",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "34:15",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "39:66",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "27:40",
-     "span": "فلما رآه سليمان حاضراً لديه ثابتاً عنده قال: هذا مِن فضل ربي الذي خلقني وخلق الكون كله؛ ليختبرني: أأشكر بذلك اعترافاً بنعمته تعالى عليَّ أم أكفر بترك الشكر؟"
+     "ref": "3:145",
+     "span": "ومن يطلب بعمله عَرَض الدنيا، نعطه ما قسمناه له من رزق، ولا حظَّ له في الآخرة، ومن يطلب بعمله الجزاء من الله في الآخرة نمنحه ما طلبه، ونؤته جزاءه وافراً مع ما لَه في الدنيا من رزق مقسوم، فهذا قد شَكَرَنا بطاعته وجهاده، وسنجزي الشاكرين خيراً."
+    },
+    {
+     "ref": "6:63",
+     "span": "تقولون: لئن أنجانا ربُّنا من هذه المخاوف لنكونن من الشاكرين بعبادته عز وجل وحده لا شريك له."
+    },
+    {
+     "ref": "7:17",
+     "span": "ثم لآتينَّهم من جميع الجهات والجوانب، فأصدهم عن الحق، وأُحَسِّن لهم الباطل، وأرغِّبهم في الدنيا، وأشككهم في الآخرة، ولا تجد أكثر بني آدم شاكرين لك نعمتك."
     }
    ]
   },
@@ -609,19 +713,63 @@
    "verses": [
     {
      "ref": "3:159",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:81",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:23",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:2",
+     "relation": "mentioned"
     },
     {
      "ref": "8:49",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "39:38",
-     "relation": "thematic"
+     "ref": "8:61",
+     "relation": "mentioned"
     },
     {
-     "ref": "65:3",
-     "relation": "thematic"
+     "ref": "10:84",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:123",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:67",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "14:12",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:42",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:99",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "25:58",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "26:217",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "27:79",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -632,10 +780,6 @@
     {
      "ref": "8:49",
      "span": "واذكروا حين يقول أهل الشك والنفاق ومرضى القلوب، وهم يرون قلة المسلمين وكثرة عدوهم: غرَّ هؤلاء المسلمين دينُهم، فأوردهم هذه الموارد، ولم يدرك هؤلاء المنافقون أنه من يتوكل على الله ويثق بوعده فإن الله لن يخذله، فإن الله عزيز لا يعجزه شيء، حكيم في تدبيره وصنعه."
-    },
-    {
-     "ref": "65:3",
-     "span": "ومن يتوكل على الله فهو كافيه ما أهمَّه في جميع أموره."
     }
    ]
   },
@@ -655,63 +799,63 @@
    "verses": [
     {
      "ref": "7:29",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "12:24",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "15:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "19:51",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "29:65",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "31:32",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "37:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "37:74",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "37:128",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "37:160",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "37:169",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "38:83",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "39:2",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "39:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -726,7 +870,7 @@
    ]
   },
   {
-   "id": "الرياء",
+   "id": "الريا",
    "name": "الرياء",
    "aliases": [
     "رياء",
@@ -736,7 +880,16 @@
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
    "level": 2,
    "definition": null,
-   "definition_candidates": [],
+   "definition_candidates": [
+    {
+     "phrase": "رِءْياً",
+     "meaning": "هو بهمزة ساكنة قبل الياء: ما رأيت عليه من شارة حسنة وهيئة. وهو بغير همز يجوز أن يكون على معنى الأوّل وأن يكون من الرّيّ، أي منظرهم مرتو من النعمة. وزيّا بالزاي يعني هيئة ومنظرا. وقد قرئت بهذه الأوجه الثلاثة  .",
+     "book": "التبيان في تفسير غريب القرآن",
+     "author": "ابن الهائم",
+     "book_id": 327,
+     "locator": "19:74"
+    }
+   ],
    "verses": [
     {
      "ref": "2:264",
@@ -748,27 +901,50 @@
     },
     {
      "ref": "4:142",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:47",
      "relation": "thematic"
     },
     {
+     "ref": "12:5",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:43",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:100",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "17:60",
+     "relation": "mentioned"
+    },
+    {
      "ref": "18:22",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "19:74",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "37:105",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "48:27",
+     "relation": "mentioned"
     },
     {
      "ref": "107:6",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
-   "tafsir_map": [
-    {
-     "ref": "4:142",
-     "span": "إنَّ طريقة هؤلاء المنافقين مُخَادَعَةُ اللهِ تعالى، بما يظهرونه من الإيمان وما يبطنونه من الكفر، ظنّاً أنه يخفى على الله، والحال أن الله خادعهم ومجازيهم بمثل عملهم، وإذا قام هؤلاء المنافقون لأداء الصلاة، قاموا إليها في فتور، يقصدون بصلاتهم الرياء والسمعة، ولا يذكرون الله تعالى إلا ذكراً قليلاً."
-    }
-   ]
+   "tafsir_map": []
   },
   {
    "id": "اليقين",
@@ -819,43 +995,47 @@
    "verses": [
     {
      "ref": "6:75",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "15:99",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "26:24",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "27:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "44:7",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "51:20",
+     "relation": "mentioned"
     },
     {
      "ref": "56:95",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "69:51",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "74:47",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "102:5",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "102:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -874,7 +1054,7 @@
    ]
   },
   {
-   "id": "الحياء",
+   "id": "الحيا",
    "name": "الحياء",
    "aliases": [
     "حياء",
@@ -889,17 +1069,65 @@
    "verses": [
     {
      "ref": "2:26",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:49",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:141",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "14:6",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "19:15",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "19:31",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "19:33",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "19:66",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "28:4",
+     "relation": "mentioned"
     },
     {
      "ref": "33:53",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "36:70",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "42:51",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
      "ref": "2:26",
      "span": "إن الله تعالى لا يستحي من الحق أن يذكر شيئاً ما، قلَّ أو كثر، ولو كان تمثيلاً بأصغر شيء، كالبعوضة والذباب ونحو ذلك، مما ضربه الله مثلاً لِعَجْز كل ما يُعْبَد من دون الله."
+    },
+    {
+     "ref": "19:15",
+     "span": "وسلام من الله على يحيى وأمان له يوم وُلِد، ويوم يموت، ويوم يُبعث مِن قبره حيّاً."
+    },
+    {
+     "ref": "19:31",
+     "span": "وجعلني عظيم الخير والنفع حيثما وُجِدْتُ، وأوصاني بالمحافظة على الصلاة وإيتاء الزكاة ما بقيت حيّاً."
     }
    ]
   },
@@ -927,38 +1155,78 @@
    ],
    "verses": [
     {
+     "ref": "6:131",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:156",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:136",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:146",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:172",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:179",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:205",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:7",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:29",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:92",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:3",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:13",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:108",
+     "relation": "mentioned"
+    },
+    {
      "ref": "19:39",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "21:1",
-     "relation": "thematic"
-    },
-    {
-     "ref": "21:97",
-     "relation": "thematic"
-    },
-    {
-     "ref": "28:15",
-     "relation": "thematic"
-    },
-    {
-     "ref": "50:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "19:39",
-     "span": "وأنذر -أيها الرسول- الناس يوم الندامة حين يُقضى الأمر، ويُجَاءُ بالموت كأنَّه كبش أملح، فيُذْبَح، ويُفصل بين الخلق، فيصير أهل الإيمان إلى الجنة، وأهل الكفر إلى النار، وهم اليوم في هذه الدنيا في غفلة عمَّا أُنذروا به، فهم لا يصدقون، ولا يعملون العمل الصالح."
+     "ref": "7:136",
+     "span": "فانتقمنا منهم حين جاء الأجل المحدد لإهلاكهم، وذلك بإحلال نقمتنا عليهم، وهي إغراقهم في البحر؛ بسبب تكذيبهم بالمعجزات التي ظهرت على يد موسى، وكانوا عن هذه المعجزات غافلين، وتلك الغفلة هي سبب التكذيب."
     },
     {
-     "ref": "21:97",
-     "span": "فإذا فُتِح سد يأجوج ومأجوج، وانطلقوا من مرتفعات الأرض وانتشروا في جنباتها مسرعين، دنا يوم القيامة وبدَتْ أهواله فإذا أبصار الكفار مِن شدة الفزع مفتوحة لا تكاد تَطْرِف، يدعون على أنفسهم بالويل في حسرة: يا ويلنا قد كنا لاهين غافلين عن هذا اليوم وعن الإعداد له، وكنا بذلك ظالمين."
+     "ref": "7:172",
+     "span": "واذكر -أيها الرسول- إذ استخرج ربك أولاد آدم مِن أصلاب آبائهم، وقررهم بتوحيده بما أودعه في فطرهم من أنه ربهم وخالقهم ومليكهم، فأقروا له بذلك؛ خشية أن ينكروا يوم القيامة، فلا يقروا بشيء منه، ويزعموا أن حجة الله ما قامت عليهم، ولا عندهم علم بها، بل كانوا عنها غافلين."
     },
     {
-     "ref": "28:15",
-     "span": "ودخل موسى المدينة مستخفياً وقت غفلة أهلها، فوجد فيها رجلين يقتتلان: أحدهما من قوم موسى من بني إسرائيل، والآخر من قوم فرعون، فطلب الذي من قوم موسى النصر على الذي من عدوه، فضربه موسى بجُمْع كفِّه فمات، قال موسى حين قتله: هذا من نزغ الشيطان، بأن هيَّج غضبي، حتى ضربت هذا فهلك، إن الشيطان عدو لابن آدم، م"
+     "ref": "10:29",
+     "span": "فكفى بالله شهيداً بيننا وبينكم، إننا لم نكن نعلم ما كنتم تقولون وتفعلون، ولقد كنَّا عن عبادتكم إيانا غافلين، لا نشعر بها."
     }
    ]
   },
@@ -976,64 +1244,64 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:199",
+     "relation": "mentioned"
+    },
+    {
      "ref": "3:17",
      "relation": "thematic"
     },
     {
      "ref": "3:135",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:64",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:106",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:110",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:74",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:33",
-     "relation": "thematic"
-    },
-    {
-     "ref": "9:80",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:114",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "11:3",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "11:52",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "11:90",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "22:50",
-     "relation": "thematic"
+     "ref": "40:7",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "42:5",
+     "relation": "mentioned"
     },
     {
      "ref": "51:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "71:10",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "73:20",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1066,20 +1334,28 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "9:8",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "22:59",
+     "relation": "mentioned"
+    },
+    {
      "ref": "69:21",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "88:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "89:28",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "101:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1112,11 +1388,11 @@
    "verses": [
     {
      "ref": "2:45",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:199",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:109",
@@ -1128,7 +1404,7 @@
     },
     {
      "ref": "21:90",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "23:2",
@@ -1136,7 +1412,11 @@
     },
     {
      "ref": "33:35",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "42:45",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1159,11 +1439,20 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "12:20",
+     "relation": "mentioned"
+    },
+    {
      "ref": "22:34",
      "relation": "thematic"
     }
    ],
-   "tafsir_map": []
+   "tafsir_map": [
+    {
+     "ref": "12:20",
+     "span": "وباعه إخوته للواردين من المسافرين بثمن قليل من الدراهم، وكانوا زاهدين فيه راغبين في التخلص منه؛ وذلك أنهم لا يعلمون منزلته عند الله."
+    }
+   ]
   },
   {
    "id": "الورع",
@@ -1234,63 +1523,63 @@
    "verses": [
     {
      "ref": "2:44",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:177",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:189",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:92",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:2",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:96",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:59",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:63",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:97",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:1",
+     "relation": "mentioned"
     },
     {
      "ref": "10:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:67",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:68",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:70",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "27:63",
-     "relation": "thematic"
-    },
-    {
-     "ref": "29:65",
-     "relation": "thematic"
+     "ref": "19:14",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1333,63 +1622,63 @@
    "verses": [
     {
      "ref": "2:13",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:26",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:31",
+     "relation": "mentioned"
     },
     {
      "ref": "2:32",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:60",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:75",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:77",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:78",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:101",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:102",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:113",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:118",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:120",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "2:145",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:146",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:187",
-     "relation": "thematic"
+     "ref": "2:144",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1462,50 +1751,70 @@
    ],
    "verses": [
     {
+     "ref": "2:129",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:151",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:231",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:251",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:269",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:48",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:81",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:164",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:54",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:113",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:110",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "13:41",
+     "relation": "mentioned"
     },
     {
      "ref": "16:125",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:39",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "18:26",
-     "relation": "thematic"
-    },
-    {
-     "ref": "31:12",
-     "relation": "thematic"
-    },
-    {
-     "ref": "38:20",
-     "relation": "thematic"
-    },
-    {
-     "ref": "43:63",
-     "relation": "thematic"
-    },
-    {
-     "ref": "54:5",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
      "ref": "18:26",
      "span": "ليس للخلق أحد غيره يتولى أمورهم، وليس له شريك في حكمه وقضائه وتشريعه، سبحانه وتعالى."
-    },
-    {
-     "ref": "31:12",
-     "span": "ولقد أعطينا عبداً صالحاً من عبادنا -وهو لقمان- الحكمة، وهي الفقه في الدين والعقل والإصابة في القول، وقلنا له: اشكر لله نِعَمَه عليك، ومَن يشكر لربه فإنما يعود نَفْع ذلك عليه، ومن جحد نِعَمَه فإن الله غني عن شكره، غير محتاج إليه، له الحمد والثناء على كل حال."
-    },
-    {
-     "ref": "54:5",
-     "span": "هذا القرآن الذي جاءهم حكمة عظيمة بالغة غايتها، فأي شيء تغني النذر عن قوم أعرضوا وكذَّبوا بها؟"
     }
    ]
   },
@@ -1565,64 +1874,64 @@
    ],
    "verses": [
     {
+     "ref": "2:64",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:105",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:157",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:178",
+     "relation": "mentioned"
     },
     {
      "ref": "3:8",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:74",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:107",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:157",
+     "relation": "mentioned"
     },
     {
      "ref": "3:159",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:83",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:96",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:113",
+     "relation": "mentioned"
     },
     {
      "ref": "4:175",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:12",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:16",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:54",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:133",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:147",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:57",
-     "relation": "thematic"
-    },
-    {
-     "ref": "9:99",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:21",
-     "relation": "thematic"
-    },
-    {
-     "ref": "11:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1635,8 +1944,8 @@
      "span": "ويقولون: يا ربنا لا تَصْرِف قلوبنا عن الإيمان بك بعد أن مننت علينا بالهداية لدينك، وامنحنا من فضلك رحمة واسعة، إنك أنت الوهاب: كثير الفضل والعطاء، تعطي مَن تشاء بغير حساب."
     },
     {
-     "ref": "4:175",
-     "span": "فأمَّا الذين صَدَّقوا بالله اعتقاداً وقولاً وعملاً، واستمسكوا بالنور الذي أُنزل إليهم، فسيدخلهم الجنة رحمة منه وفضلاً، ويوفقهم إلى سلوك الطريق المستقيم المفضي إلى روضات الجنات."
+     "ref": "3:157",
+     "span": "ولئن قُتِلتم -أيها المؤمنون- وأنتم تجاهدون في سبيل الله أو متم في أثناء القتال، ليغفرن الله لكم ذنوبكم، وليرحمنكم رحمة من عنده، فتفوزون بجنات النعيم، وذلك خير من الدنيا وما يجمعه أهلها."
     }
    ]
   },
@@ -1664,78 +1973,78 @@
    ],
    "verses": [
     {
+     "ref": "2:23",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:31",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:94",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:111",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:177",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:196",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:263",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:271",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:276",
+     "relation": "mentioned"
     },
     {
      "ref": "3:17",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:93",
+     "relation": "mentioned"
     },
     {
      "ref": "3:95",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "5:119",
-     "relation": "thematic"
+     "ref": "3:152",
+     "relation": "mentioned"
     },
     {
-     "ref": "9:43",
-     "relation": "thematic"
+     "ref": "3:168",
+     "relation": "mentioned"
     },
     {
-     "ref": "9:119",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:2",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:93",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:80",
-     "relation": "thematic"
-    },
-    {
-     "ref": "19:50",
-     "relation": "thematic"
-    },
-    {
-     "ref": "26:84",
-     "relation": "thematic"
-    },
-    {
-     "ref": "29:3",
-     "relation": "thematic"
-    },
-    {
-     "ref": "33:8",
-     "relation": "thematic"
-    },
-    {
-     "ref": "33:23",
-     "relation": "thematic"
-    },
-    {
-     "ref": "33:35",
-     "relation": "thematic"
+     "ref": "3:183",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "2:177",
-     "span": "أولئك المتصفون بهذه الصفات هم الذين صدقوا في إيمانهم، وأولئك هم الذين اتقَوا عقاب الله فتجنبوا معاصيه."
+     "ref": "2:23",
+     "span": "وإن كنتم -أيها الكافرون المعاندون- في شَكٍّ من القرآن الذي نَزَّلناه على عبدنا محمد ﷺ، وتزعمون أنه ليس من عند الله، فهاتوا سورة تماثل سورة من القرآن، واستعينوا بمن تقدرون عليه مِن أعوانكم، إن كنتم صادقين في دعواكم."
     },
     {
-     "ref": "3:95",
-     "span": "قل لهم -أيها الرسول- صَدَق الله فيما أخبر به وفيما شرعه."
+     "ref": "2:31",
+     "span": "وبياناً لفضل آدم عليه السلام علَّمه الله أسماء الأشياء كلها، ثم عرض مسمَّياتها على الملائكة قائلاً لهم: أخبروني بأسماء هؤلاء الموجودات، إن كنتم صادقين في أنكم أَوْلى بالاستخلاف في الأرض منهم."
     },
     {
-     "ref": "9:43",
-     "span": "عفا الله عنك -أيها النبي- عمَّا وقع منك مِن تَرْك الأَوْلى والأكمل، وهو إذنك للمنافقين في القعود عن الجهاد، لأي سبب أَذِنْتَ لهؤلاء بالتخلف عن الغزوة، حتى يظهر لك الذين صدقوا في اعتذارهم وتعلم الكاذبين منهم في ذلك؟"
+     "ref": "2:94",
+     "span": "قل -أيها الرسول- لليهود الذين يدَّعون أن الجنة خاصة بهم؛ لزعمهم أنهم أولياء الله من دون الناس، وأنهم أبناؤه وأحباؤه: إن كان الأمر كذلك فادْعُوا على الكاذبين منكم أو من غيركم بالموت، إن كنتم صادقين في دعواكم هذه."
     }
    ]
   },
@@ -1784,15 +2093,19 @@
     },
     {
      "ref": "4:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "23:8",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "33:72",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "70:32",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1820,11 +2133,77 @@
     "بجهالة"
    ],
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
-   "level": 3,
+   "level": 2,
    "definition": null,
    "definition_candidates": [],
-   "verses": [],
-   "tafsir_map": []
+   "verses": [
+    {
+     "ref": "2:67",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:17",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:35",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:54",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:199",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:46",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:33",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:89",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:119",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "25:63",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "28:55",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "39:64",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "49:6",
+     "relation": "mentioned"
+    }
+   ],
+   "tafsir_map": [
+    {
+     "ref": "6:35",
+     "span": "ولو شاء الله لَجَمعهم على الهدى الذي أنتم عليه ووفَّقهم للإيمان، ولكن لم يشأ ذلك لحكمة يعلمها سبحانه، فلا تكونن -أيها الرسول- من الجاهلين الذين اشتد حزنهم، وتحسَّروا حتى أوصلهم ذلك إلى الجزع الشديد."
+    },
+    {
+     "ref": "6:54",
+     "span": "وإذا جاءك -أيها النبي- الذين صَدَّقوا بآيات الله الشاهدة على صدقك من القرآن وغيره مستفتين عن التوبة من ذنوبهم السابقة، فأكرِمْهم بردِّ السلام عليهم، وبَشِّرهم برحمة الله الواسعة؛ فإنه جلَّ وعلا قد كتب على نفسه الرحمة بعباده تفضلاً أنه من اقترف ذنباً بجهالة منه لعاقبتها وإيجابها لسخط الله -فكل عاص لل"
+    },
+    {
+     "ref": "11:46",
+     "span": "قال الله: يا نوح إن ابنك الذي هلك ليس من أهلك الذين وعدتك أن أنجيهم؛ وذلك بسبب كفره، وعملِه عملاً غير صالح، وإني أنهاك أن تسألني أمراً لا علم لك به، إني أعظك لئلا تكون من الجاهلين في مسألتك إياي عن ذلك."
+    }
+   ]
   },
   {
    "id": "النفاق",
@@ -1842,15 +2221,63 @@
    "verses": [
     {
      "ref": "3:167",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:61",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:88",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:138",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:140",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:142",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:145",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:67",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:68",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:73",
+     "relation": "mentioned"
     },
     {
      "ref": "9:101",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "59:11",
-     "relation": "thematic"
+     "ref": "29:11",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "33:1",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "33:24",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "33:48",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -1859,12 +2286,12 @@
      "span": "وليعلم المنافقين الذين كشف الله ما في قلوبهم حين قال المؤمنون لهم: تعالوا قاتلوا معنا في سبيل الله، أو كونوا عوناً لنا بتكثيركم سوادنا، فقالوا: لو نعلم أنكم تقاتلون أحداً لكنا معكم عليهم، هم للكفر في هذا اليوم أقرب منهم للإيمان؛ لأنهم يقولون بأفواههم ما ليس في قلوبهم."
     },
     {
-     "ref": "9:101",
-     "span": "ومن القوم الذين حول «المدينة» أعراب منافقون، ومن أهل «المدينة» منافقون أقاموا على النفاق، وازدادوا فيه طغياناً، بحيث يخفى عليك -أيها الرسول- أمرهم، نحن نعلمهم، سنعذبهم مرتين: بالقتل والسبي والفضيحة في الدنيا، وبعذاب القبر بعد الموت، ثم يُرَدُّون يوم القيامة إلى عذاب عظيم في نار جهنم."
+     "ref": "4:88",
+     "span": "فما لكم -أيها المؤمنون- في شأن المنافقين إذ اختلفتم فرقتين: فرقة تقول بقتالهم وأخرى لا تقول بذلك؟"
     },
     {
-     "ref": "59:11",
-     "span": "ألم تنظر إلى المنافقين، يقولون لإخوانهم في الكفر من يهود بني النضير: لئن أخرجكم محمد ومَن معه مِن منازلكم لنخرجن معكم، ولا نطيع فيكم أحداً أبداً سألَنا خِذْلانكم أو ترك الخروج معكم، ولئن قاتلوكم لنعاوننكم عليهم؟"
+     "ref": "4:138",
+     "span": "بَشِّر -أيها الرسول- المنافقين -وهم الذين يظهرون الإيمان ويبطنون الكفر- بأن لهم عذاباً موجعاً."
     }
    ]
   },
@@ -1893,63 +2320,63 @@
    "verses": [
     {
      "ref": "2:96",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:105",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:135",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:221",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:67",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:95",
+     "relation": "mentioned"
     },
     {
      "ref": "3:151",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:186",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:82",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:14",
+     "relation": "mentioned"
     },
     {
      "ref": "6:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:23",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:79",
+     "relation": "mentioned"
     },
     {
      "ref": "6:88",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "6:107",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:148",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:190",
-     "relation": "thematic"
-    },
-    {
-     "ref": "9:31",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:18",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:28",
-     "relation": "thematic"
-    },
-    {
-     "ref": "16:1",
-     "relation": "thematic"
-    },
-    {
-     "ref": "16:3",
-     "relation": "thematic"
+     "ref": "6:106",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2000,63 +2427,63 @@
    "verses": [
     {
      "ref": "2:3",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:4",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:6",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:9",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:13",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:14",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:25",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:26",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:41",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:62",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:76",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:82",
+     "relation": "mentioned"
     },
     {
      "ref": "2:88",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "2:100",
-     "relation": "thematic"
+     "ref": "2:91",
+     "relation": "mentioned"
     },
     {
-     "ref": "2:121",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:223",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:224",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:28",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:68",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:114",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:121",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:152",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:164",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:166",
-     "relation": "thematic"
+     "ref": "2:93",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2098,64 +2525,64 @@
    ],
    "verses": [
     {
+     "ref": "2:17",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:19",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:35",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:57",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:59",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:95",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:124",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:145",
+     "relation": "mentioned"
     },
     {
      "ref": "2:150",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:165",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:193",
+     "relation": "mentioned"
     },
     {
      "ref": "2:231",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "2:281",
-     "relation": "thematic"
+     "ref": "2:246",
+     "relation": "mentioned"
     },
     {
-     "ref": "3:25",
-     "relation": "thematic"
+     "ref": "2:257",
+     "relation": "mentioned"
     },
     {
-     "ref": "3:117",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:135",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:161",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:49",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:64",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:124",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:148",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:45",
-     "relation": "thematic"
+     "ref": "2:258",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2164,12 +2591,12 @@
      "span": "وما ظلمونا بكفران النِّعَم، ولكن كانوا أنفسَهم يظلمون؛ لأن عاقبة الظلم عائدة عليهم."
     },
     {
-     "ref": "2:150",
-     "span": "ومن أي مكان خرجت -أيها النبي- فتوجَّه إلى المسجد الحرام، وحيثما كنتم -أيها المسلمون-، بأي قطر من أقطار الأرض فولُّوا وجوهكم نحو المسجد الحرام؛ لكي لا يكون للناس المخالفين لكم احتجاج عليكم بالمخاصمة والمجادلة، بعد هذا التوجه إليه، إلا أهل الظلم والعناد منهم، فسيظلُّون على جدالهم، فلا تخافوهم وخافوني "
+     "ref": "2:145",
+     "span": "ولئن اتبعت أهواءهم في شأن القبلة وغيرها بعد ما جاءك من العلم بأنك على الحق وهم على الباطل، إنك حينئذ لمن الظالمين لأنفسهم."
     },
     {
-     "ref": "2:165",
-     "span": "ولو يعلم الذين ظلموا أنفسهم بالشرك في الحياة الدنيا، حين يشاهدون عذاب الآخرة، أن الله هو المتفرد بالقوة جميعاً، وأن الله شديد العذاب، لَمَا اتخذوا من دون الله آلهة يعبدونهم من دونه، ويتقربون بهم إليه."
+     "ref": "2:150",
+     "span": "ومن أي مكان خرجت -أيها النبي- فتوجَّه إلى المسجد الحرام، وحيثما كنتم -أيها المسلمون-، بأي قطر من أقطار الأرض فولُّوا وجوهكم نحو المسجد الحرام؛ لكي لا يكون للناس المخالفين لكم احتجاج عليكم بالمخاصمة والمجادلة، بعد هذا التوجه إليه، إلا أهل الظلم والعناد منهم، فسيظلُّون على جدالهم، فلا تخافوهم وخافوني "
     }
    ]
   },
@@ -2192,11 +2619,11 @@
     },
     {
      "ref": "49:12",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "72:26",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2222,66 +2649,70 @@
    "verses": [
     {
      "ref": "2:10",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:39",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:11",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:61",
+     "relation": "mentioned"
     },
     {
      "ref": "3:75",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:78",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:94",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:184",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:50",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:10",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:41",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:42",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:70",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:86",
+     "relation": "mentioned"
     },
     {
      "ref": "5:103",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:21",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:148",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:157",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:37",
-     "relation": "thematic"
-    },
-    {
-     "ref": "9:77",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:17",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:39",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:60",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "3:61",
+     "span": "فمَن جادلك -أيها الرسول- في المسيح عيسى بن مريم من بعد ما جاءك من العلم في أمر عيسى عليه السلام، فقل لهم: تعالوا نُحْضِر أبناءنا وأبناءكم، ونساءنا ونساءكم، وأنفسنا وأنفسكم، ثم نتجه إلى الله بالدعاء أن يُنزل عقوبته ولعنته على الكاذبين في قولهم، المصرِّين على عنادهم."
+    },
     {
      "ref": "3:75",
      "span": "وهذا كذب على الله، يقولونه بألسنتهم، وهم يعلمون أنهم كاذبون."
@@ -2289,10 +2720,6 @@
     {
      "ref": "3:78",
      "span": "وإن مِن اليهود لَجماعةً يحرفون الكلام عن مواضعه، ويبدلون كلام الله؛ ليوهموا غيرهم أن هذا من الكلام المنزل، وهو التوراة، وما هو منها في شيء، ويقولون: هذا من عند الله أوحاه الله إلى نبيه موسى، وما هو من عند الله، وهم لأجل دنياهم يقولون على الله الكذب وهم يعلمون أنهم كاذبون."
-    },
-    {
-     "ref": "3:94",
-     "span": "فمَن كذب على الله من بعد قراءة التوراة ووضوح الحقيقة، فأولئك هم الظالمون القائلون على الله بالباطل."
     }
    ]
   },
@@ -2305,7 +2732,7 @@
     "الصلاه"
    ],
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
-   "level": 3,
+   "level": 2,
    "definition": null,
    "definition_candidates": [
     {
@@ -2317,8 +2744,82 @@
      "locator": "5:106"
     }
    ],
-   "verses": [],
-   "tafsir_map": []
+   "verses": [
+    {
+     "ref": "2:3",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:43",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:45",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:83",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:110",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:153",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:177",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:238",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:277",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:43",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:77",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:101",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:102",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:103",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:142",
+     "relation": "mentioned"
+    }
+   ],
+   "tafsir_map": [
+    {
+     "ref": "2:3",
+     "span": "-والإيمان: كلمة جامعة للإقرار بالله، وملائكته، وكتبه، ورسله، واليوم الآخر، والقدر خيره وشره، وتصديق الإقرار بالقول والعمل بالقلب واللسان والجوارح- وهم مع تصديقهم بالغيب يحافظون على أداء الصلاة في مواقيتها أداءً صحيحاً وَفْق ما شرع الله لنبيه محمد ﷺ، ومما أعطيناهم من المال يخرجون صدقة أموالهم الواجبة"
+    },
+    {
+     "ref": "2:43",
+     "span": "وادخلوا في دين الإسلام: بأن تقيموا الصلاة على الوجه الصحيح، كما جاء بها نبي الله ورسوله محمد ﷺ، وتؤدوا الزكاة المفروضة على الوجه المشروع، وتكونوا مع الراكعين من أمته ﷺ."
+    },
+    {
+     "ref": "2:45",
+     "span": "واستعينوا في كل أموركم بالصبر بجميع أنواعه، وكذلك الصلاة، وإنها لشاقة إلا على الخاشعين، الذين يخشون الله ويرجون ما عنده، ويوقنون أنهم ملاقو ربِّهم جلَّ وعلا بعد الموت، وأنهم إليه راجعون يوم القيامة للحساب والجزاء."
+    }
+   ]
   },
   {
    "id": "الزكاه",
@@ -2360,43 +2861,63 @@
    "verses": [
     {
      "ref": "2:43",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:83",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:110",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:177",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:277",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:77",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:162",
+     "relation": "mentioned"
     },
     {
      "ref": "5:12",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "9:34",
-     "relation": "thematic"
+     "ref": "5:55",
+     "relation": "mentioned"
     },
     {
-     "ref": "9:60",
-     "relation": "thematic"
+     "ref": "7:156",
+     "relation": "mentioned"
     },
     {
-     "ref": "9:103",
-     "relation": "thematic"
+     "ref": "9:5",
+     "relation": "mentioned"
     },
     {
-     "ref": "22:78",
-     "relation": "thematic"
+     "ref": "9:11",
+     "relation": "mentioned"
     },
     {
-     "ref": "24:56",
-     "relation": "thematic"
+     "ref": "9:18",
+     "relation": "mentioned"
     },
     {
-     "ref": "30:39",
-     "relation": "thematic"
+     "ref": "9:71",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "18:81",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2438,15 +2959,31 @@
    "verses": [
     {
      "ref": "2:183",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:187",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:196",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:92",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:89",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "33:35",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "58:4",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2486,19 +3023,19 @@
      "relation": "thematic"
     },
     {
+     "ref": "2:189",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:196",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:197",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:96",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:97",
      "relation": "thematic"
     },
     {
@@ -2510,12 +3047,16 @@
      "relation": "thematic"
     },
     {
+     "ref": "6:149",
+     "relation": "mentioned"
+    },
+    {
      "ref": "9:3",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "22:27",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "22:33",
@@ -2556,78 +3097,78 @@
    "definition_candidates": [],
    "verses": [
     {
-     "ref": "2:190",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:214",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:216",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:244",
-     "relation": "thematic"
+     "ref": "2:218",
+     "relation": "mentioned"
     },
     {
      "ref": "3:142",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:156",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:200",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:71",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:75",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:84",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:95",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:35",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "5:87",
-     "relation": "thematic"
+     "ref": "8:72",
+     "relation": "mentioned"
     },
     {
-     "ref": "8:15",
-     "relation": "thematic"
+     "ref": "8:74",
+     "relation": "mentioned"
     },
     {
-     "ref": "8:39",
-     "relation": "thematic"
+     "ref": "8:75",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:16",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:19",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:20",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:24",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:41",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:73",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:86",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:88",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
-    {
-     "ref": "2:216",
-     "span": "فبادروا إلى الجهاد في سبيله."
-    },
     {
      "ref": "3:142",
      "span": "لا يحصل لكم دخولها حتى تُبْتلوا، ويعلم الله علماً ظاهراً للخلق المجاهدين منكم في سبيله، والصابرين على مقاومة الأعداء."
     },
     {
-     "ref": "3:200",
-     "span": "يا أيها الذين صدَّقوا الله ورسوله وعملوا بشرعه اصبروا على طاعة ربكم، وعلى ما ينزل بكم من ضر وبلاء، وغالبوا أعداءكم في الصبر حتى لا يكونوا أشد صبراً منكم، وأقيموا على جهاد عدوي وعدوكم، وخافوا الله في جميع أحوالكم؛ رجاء أن تفوزوا برضاه في الدنيا والآخرة."
+     "ref": "4:95",
+     "span": "لا يتساوى المتخلفون عن الجهاد في سبيل الله -غير أصحاب الأعذار منهم- والمجاهدون في سبيل الله بأموالهم وأنفسهم، فضَّل الله تعالى المجاهدين على القاعدين، ورفع منزلتهم درجة عالية في الجنة، وقد وعد الله كُلّاً من المجاهدين بأموالهم وأنفسهم والقاعدين من أهل الأعذار الجنةَ، لِما بذلوا وضحَّوا في سبيل الحق،"
+    },
+    {
+     "ref": "9:20",
+     "span": "الذين آمنوا بالله وتركوا دار الكفر قاصدين دار الإسلام، وبذلوا أموالهم وأنفسهم في الجهاد لإعلاء كلمة الله، هؤلاء أعظم درجة عند الله، وأولئك هم الفائزون برضوانه."
     }
    ]
   },
@@ -2646,23 +3187,59 @@
    "verses": [
     {
      "ref": "2:218",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:195",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:72",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:74",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:75",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:20",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:100",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:117",
+     "relation": "mentioned"
     },
     {
      "ref": "16:41",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "16:110",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "22:58",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "24:22",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "33:6",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "59:8",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2671,17 +3248,17 @@
      "span": "فأجاب الله دعاءهم بأنه لا يضيع جهد مَن عمل منهم عملاً صالحاً، ذكراً كان أو أنثى، وهم في أُخُوَّة الدين وفي الطاعةِ وقَبول الأعمال سواء، فالذين هاجروا رغبةً في رضا الله تعالى، وأُخرجوا من ديارهم، وأوذوا في طاعة ربهم وعبادتهم إيّاه، وقاتلوا وقُتِلوا في سبيل الله لإعلاء كلمته، ليسترنَّ الله عليهم ما ار"
     },
     {
-     "ref": "16:41",
-     "span": "لو كان المتخلفون عن الهجرة يعلمون علم يقين ما عند الله من الأجر والثواب للمهاجرين في سبيله، ما تخلَّف منهم أحد عن ذلك."
+     "ref": "8:72",
+     "span": "إن الذين صَدَّقوا الله ورسوله وعملوا بشرعه، وهاجروا إلى دار الإسلام، أو بلد يتمكنون فيه من عبادة ربهم، وجاهدوا في سبيل الله بالمال والنفس، والذين أنزلوا المهاجرين في دورهم، وواسوهم بأموالهم، ونصروا دين الله، أولئك بعضهم نصراء بعض."
     },
     {
-     "ref": "16:110",
-     "span": "ثم إن ربك للمستضعفين في «مكة» الذين عذَّبهم المشركون، حتى وافقوهم على ما هم عليه ظاهراً، ففتنوهم بالتلفظ بما يرضيهم، وقلوبهم مطمئنة بالإيمان، ولمَّا أمكنهم الخلاص هاجروا إلى «المدينة»، ثم جاهدوا في سبيل الله، وصبروا على مشاق التكاليف، إن ربك -من بعد توبتهم- لَغفور لهم، رحيم بهم."
+     "ref": "8:74",
+     "span": "والذين آمنوا بالله ورسوله، وتركوا ديارهم قاصدين دار الإسلام أو بلداً يتمكنون فيه من عبادة ربهم، وجاهدوا لإعلاء كلمة الله، والذين نصروا إخوانهم المهاجرين وآوَوْهم وواسَوْهم بالمال والتأييد، أولئك هم المؤمنون الصادقون حقّاً، لهم مغفرة لذنوبهم، ورزق كريم واسع في جنات النعيم."
     }
    ]
   },
   {
-   "id": "الدعاء",
+   "id": "الدعا",
    "name": "الدعاء",
    "aliases": [
     "دعاء",
@@ -2696,64 +3273,64 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:23",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:171",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:186",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:221",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:23",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:38",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:104",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:117",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:52",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:71",
+     "relation": "mentioned"
     },
     {
      "ref": "6:108",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:55",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:195",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "10:66",
-     "relation": "thematic"
+     "ref": "8:24",
+     "relation": "mentioned"
     },
     {
-     "ref": "11:101",
-     "relation": "thematic"
-    },
-    {
-     "ref": "12:108",
-     "relation": "thematic"
-    },
-    {
-     "ref": "13:14",
-     "relation": "thematic"
+     "ref": "10:38",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2828,63 +3405,63 @@
    "verses": [
     {
      "ref": "2:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:47",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:63",
+     "relation": "mentioned"
     },
     {
      "ref": "2:122",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:198",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:200",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:203",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:231",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:239",
+     "relation": "mentioned"
     },
     {
      "ref": "3:36",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:58",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:103",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:135",
+     "relation": "mentioned"
     },
     {
      "ref": "3:191",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:195",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:124",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:142",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:11",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:20",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:91",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:118",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:119",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:126",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -2897,8 +3474,8 @@
      "span": "يا ذريةَ يعقوبَ اذكروا نعميَ الكثيرةَ عليكم، وأني فَضَّلتكم على عالَمي زمانكم بكثرة أنبيائكم، وما أُنزل عليهم من الكتب."
     },
     {
-     "ref": "3:36",
-     "span": "فلما تمَّ حملها ووضعت مولودها قالت: ربِّ إني وضعتها أنثى لا تصلح للخدمة في «بيت المقدس» -والله أعلم بما وضَعَتْ، وسوف يجعل الله لها شأناً- وقالت: وليس الذكر الذي أردت للخدمة كالأنثى في ذلك؛ لأن الذكر أقوى على الخدمة وأَقْوَم بها، وإني سمَّيتها مريم، وإني حصَّنتها بك هي وذريَّتها من الشيطان المطرود م"
+     "ref": "2:200",
+     "span": "فإذا أتممتم عبادتكم، وفرغتم من أعمال الحج، فأكثروا من ذكر الله والثناء عليه، مثل ذكركم مفاخر آبائكم وأعظم من ذلك."
     }
    ]
   },
@@ -2911,7 +3488,7 @@
     "الكتاب"
    ],
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
-   "level": 3,
+   "level": 2,
    "definition": null,
    "definition_candidates": [
     {
@@ -2923,8 +3500,82 @@
      "locator": "2:185"
     }
    ],
-   "verses": [],
-   "tafsir_map": []
+   "verses": [
+    {
+     "ref": "2:2",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:44",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:53",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:78",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:79",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:85",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:87",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:101",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:105",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:109",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:113",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:121",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:129",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:144",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:145",
+     "relation": "mentioned"
+    }
+   ],
+   "tafsir_map": [
+    {
+     "ref": "2:2",
+     "span": "ذلك القرآن هو الكتاب العظيم الذي لا شَكَّ أنه من عند الله، فلا يصحُّ أن يرتاب فيه أحدٌ لوضوحه، ينتفع به المتقون بالعلم النافع والعمل الصالح وهم الذين يخافون الله، ويتبعون أحكامه."
+    },
+    {
+     "ref": "2:53",
+     "span": "واذكروا نعمتنا عليكم حين أعطينا موسى الكتاب الفارق بين الحق والباطل -وهو التوراة-؛ لكي تهتدوا من الضلالة."
+    },
+    {
+     "ref": "2:79",
+     "span": "فهلاك ووعيد شديد لأحبار السوء من اليهود الذين يكتبون الكتاب بأيديهم، ثم يقولون: هذا من عند الله، وهو مخالف لما أنزل الله على نبيِّه موسى عليه الصلاة والسلام؛ ليأخذوا في مقابل هذا عرض الدنيا."
+    }
+   ]
   },
   {
    "id": "التوحيد",
@@ -2968,11 +3619,11 @@
     },
     {
      "ref": "6:141",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:31",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:81",
@@ -2980,39 +3631,39 @@
     },
     {
      "ref": "10:12",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:83",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:26",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:29",
-     "relation": "thematic"
-    },
-    {
-     "ref": "20:127",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "21:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "26:151",
-     "relation": "thematic"
-    },
-    {
-     "ref": "36:19",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "39:53",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "40:43",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "43:5",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "44:31",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "51:34",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3023,10 +3674,6 @@
     {
      "ref": "10:12",
      "span": "فلما كشفنا عنه الشدة التي أصابته استمرَّ على طريقته الأولى قبل أن يصيبه الضر، ونسي ما كان فيه من الشدة والبلاء، وترك الشكر لربه الذي فرَّج عنه ما كان قد نزل به من البلاء، كما زُيِّن لهذا الإنسان استمراره على جحوده وعناده بعد كشف الله عنه ما كان فيه من الضر، زُيِّن للذين أسرفوا في الكذب على الله وعلى"
-    },
-    {
-     "ref": "17:26",
-     "span": "وأحسِنْ إلى كل مَن له صلة قرابة بك، وأعطه حقه من الإحسان والبر، وأعط المسكين الذي لا يَمْلك ما يكفيه ويسدُّ حاجته، والمسافر المنقطع عن أهله وماله، ولا تنفق مالك في غير طاعة الله، أو على وجه الإسراف والتبذير."
     }
    ]
   },
@@ -3046,11 +3693,11 @@
    "verses": [
     {
      "ref": "3:180",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:37",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:128",
@@ -3062,7 +3709,7 @@
     },
     {
      "ref": "9:76",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:29",
@@ -3074,11 +3721,11 @@
     },
     {
      "ref": "57:24",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "92:8",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3111,63 +3758,63 @@
    "verses": [
     {
      "ref": "8:4",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:74",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "12:31",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "22:50",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "23:116",
+     "relation": "mentioned"
     },
     {
      "ref": "24:26",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "26:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "26:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "27:29",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "27:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "31:10",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "34:4",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "36:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "44:17",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "44:26",
-     "relation": "thematic"
-    },
-    {
-     "ref": "56:44",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3200,15 +3847,15 @@
    "verses": [
     {
      "ref": "2:109",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:54",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "113:5",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": []
@@ -3237,52 +3884,64 @@
    ],
    "verses": [
     {
-     "ref": "2:90",
-     "relation": "thematic"
+     "ref": "2:61",
+     "relation": "mentioned"
     },
     {
-     "ref": "3:134",
-     "relation": "thematic"
+     "ref": "2:90",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:112",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:93",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:60",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:71",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:150",
+     "relation": "mentioned"
     },
     {
      "ref": "7:152",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:154",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "9:15",
-     "relation": "thematic"
+     "ref": "8:16",
+     "relation": "mentioned"
     },
     {
      "ref": "16:106",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "20:81",
+     "relation": "mentioned"
     },
     {
      "ref": "20:86",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "24:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "42:16",
-     "relation": "thematic"
-    },
-    {
-     "ref": "42:37",
-     "relation": "thematic"
-    },
-    {
-     "ref": "58:14",
-     "relation": "thematic"
-    },
-    {
-     "ref": "60:13",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3295,8 +3954,8 @@
      "span": "إن الذين اتخذوا العجل إلهاً سينالهم غضب شديد مِن ربهم وهوان في الحياة الدنيا؛ بسبب كفرهم بربهم، وكما فعلنا بهؤلاء نفعل بالمفترين المبتدعين في دين الله، فكل صاحب بدعة ذليل."
     },
     {
-     "ref": "16:106",
-     "span": "إنما يفتري الكذب مَن نطق بكلمة الكفر وارتدَّ بعد إيمانه، فعليهم غضبٌ من الله، إلا مَن أُرغم على النطق بالكفر، فنطق به خوفاً من الهلاك وقلبه ثابت على الإيمان، فلا لوم عليه، لكن مَن نطق بالكفر واطمأن قلبه إليه، فعليهم غضب شديد من الله، ولهم عذاب عظيم؛ وذلك بسبب إيثارهم الدنيا وزينتها، وتفضيلِهم إياها "
+     "ref": "8:16",
+     "span": "ومَن يُوَلِّهم منكم ظهره وقت الزحف، إلا منعطفاً لمكيدة الكفار، أو منحازاً إلى جماعة المسلمين الحاضري الحرب حيث كانوا، فقد استحق الغضب من الله، ومَقامه جهنم، وبئس المصير والمنقلب."
     }
    ]
   },
@@ -3315,51 +3974,59 @@
    "verses": [
     {
      "ref": "2:225",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:235",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:263",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:155",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:12",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:101",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:114",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:75",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:87",
+     "relation": "mentioned"
     },
     {
      "ref": "22:59",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "24:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "24:59",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "37:101",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "64:17",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3412,20 +4079,24 @@
      "relation": "thematic"
     },
     {
+     "ref": "2:187",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:219",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:237",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:152",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:155",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:159",
@@ -3436,36 +4107,32 @@
      "relation": "thematic"
     },
     {
-     "ref": "4:99",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:149",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:13",
-     "relation": "thematic"
-    },
-    {
      "ref": "5:95",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:101",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:199",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:43",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "15:85",
-     "relation": "thematic"
+     "ref": "22:60",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "42:40",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "58:2",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3474,12 +4141,12 @@
      "span": "إن الله تعالى كان كثيرَ العفو يتجاوز عن سيئاتكم، ويسترها عليكم."
     },
     {
-     "ref": "4:99",
-     "span": "فهؤلاء الضعفاء هم الذين يُرجى لهم من الله تعالى العفو؛ لعلمه تعالى بحقيقة أمرهم."
+     "ref": "5:95",
+     "span": "والذين وقعوا في شيء من ذلك قبل التحريم فإن الله تعالى قد عفا عنهم، ومَن عاد إلى المخالفة متعمداً بعد التحريم، فإنه مُعَرَّض لانتقام الله منه."
     },
     {
-     "ref": "4:149",
-     "span": "نَدَب الله تعالى إلى العفو، ومَهَّد له بأنَّ المؤمن: إمَّا أن يُظهر الخير، وإمَّا أن يُخفيه، وكذلك مع الإساءة: إما أن يظهرها في حال الانتصاف من المسيء، وإما أن يعفو ويصفح، والعفوُ أفضلُ؛ فإن من صفاته تعالى العفو عن عباده مع قدرته عليهم."
+     "ref": "9:43",
+     "span": "عفا الله عنك -أيها النبي- عمَّا وقع منك مِن تَرْك الأَوْلى والأكمل، وهو إذنك للمنافقين في القعود عن الجهاد، لأي سبب أَذِنْتَ لهؤلاء بالتخلف عن الغزوة، حتى يظهر لك الذين صدقوا في اعتذارهم وتعلم الكاذبين منهم في ذلك؟"
     }
    ]
   },
@@ -3506,7 +4173,7 @@
     },
     {
      "ref": "15:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "24:22",
@@ -3514,13 +4181,13 @@
     },
     {
      "ref": "43:89",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": []
   },
   {
-   "id": "الوفاء",
+   "id": "الوفا",
    "name": "الوفاء",
    "aliases": [
     "وفاء",
@@ -3533,35 +4200,51 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:40",
+     "relation": "mentioned"
+    },
+    {
      "ref": "5:1",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:152",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:85",
+     "relation": "mentioned"
     },
     {
      "ref": "11:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "13:20",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:91",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "17:34",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "17:35",
+     "relation": "mentioned"
     },
     {
      "ref": "26:181",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "76:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
-    {
-     "ref": "6:152",
-     "span": "ولا تقربوا أيها الأوصياء مال مَن مات أبوه وهو صغير إلا بالحال التي تصلح بها أمواله ويَنْتَفِع بها، حتى يصل إلى سن البلوغ ويكون راشداً، فإذا بلغ ذلك فسلموا إليه ماله، وأوفوا الكيل والوزن بالعدل الذي يكون به تمام الوفاء."
-    },
     {
      "ref": "13:20",
      "span": "إنما يتعظ أصحاب العقول السليمة الذين يوفون بعهد الله الذي أمرهم به، ولا ينكثون العهد المؤكد الذي عاهدوا الله عليه."
@@ -3597,55 +4280,63 @@
    "verses": [
     {
      "ref": "2:27",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:40",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:80",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:124",
+     "relation": "mentioned"
     },
     {
      "ref": "2:177",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:76",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:77",
+     "relation": "mentioned"
     },
     {
      "ref": "3:183",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:102",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:134",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:56",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:4",
+     "relation": "mentioned"
     },
     {
      "ref": "9:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "9:75",
-     "relation": "thematic"
+     "ref": "9:12",
+     "relation": "mentioned"
     },
     {
-     "ref": "13:25",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:34",
-     "relation": "thematic"
-    },
-    {
-     "ref": "20:86",
-     "relation": "thematic"
-    },
-    {
-     "ref": "33:15",
-     "relation": "thematic"
-    },
-    {
-     "ref": "43:49",
-     "relation": "thematic"
-    },
-    {
-     "ref": "48:10",
-     "relation": "thematic"
+     "ref": "9:111",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3654,12 +4345,12 @@
      "span": "الذين ينكثون عهد الله الذي أخذه عليهم بالتوحيد والطاعة، وقد أكَّده بإرسال الرسل، وإنزال الكتب، ويخالفون دين الله كقطع الأرحام ونشر الفساد في الأرض، أولئك هم الخاسرون في الدنيا والآخرة."
     },
     {
-     "ref": "9:7",
-     "span": "لا ينبغي أن يكون للمشركين عهد عند الله وعند رسوله، إلا الذين عاهدتم عند المسجد الحرام في صلح «الحديبية» فما أقاموا على الوفاء بعهدكم فأقيموا لهم على مثل ذلك."
+     "ref": "2:40",
+     "span": "وإيَّايَ -وحدي- فخافوني، واحذروا نقمتي إن نقضتم العهد، وكفرتم بي."
     },
     {
-     "ref": "9:75",
-     "span": "ومن فقراء المنافقين مَن يقطع العهد على نفسه: لئن أعطاه الله المال ليصدَّقنَّ منه، وليعمَلنَّ ما يعمل الصالحون في أموالهم، وليسيرَنَّ في طريق الصلاح."
+     "ref": "2:80",
+     "span": "قل لهم -أيها الرسول مبطلاً دعواهم-: أعندكم عهد من الله بهذا، فإن الله لا يخلف عهده؟"
     }
    ]
   },
@@ -3679,23 +4370,63 @@
    "verses": [
     {
      "ref": "2:196",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:263",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:264",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:271",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:276",
+     "relation": "mentioned"
     },
     {
      "ref": "2:280",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:4",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:114",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:58",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:60",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:79",
+     "relation": "mentioned"
     },
     {
      "ref": "9:103",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:104",
+     "relation": "mentioned"
     },
     {
      "ref": "58:12",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "58:13",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3704,12 +4435,12 @@
      "span": "كلام طيب يُرَدُّ به السائل، وعفو عما بدر منه مِن إلحاحٍ في السؤال، خير من صدقة يتبعها من المتصدق أذى وإساءة."
     },
     {
-     "ref": "9:103",
-     "span": "خذ -أيها النبي- من أموال هؤلاء التائبين، الذين خلطوا عملاً صالحاً وآخر سيئاً صدقة تطهرهم مِن دنس ذنوبهم، وترفعهم عن منازل المنافقين إلى منازل المخلصين، وادع لهم بالمغفرة لذنوبهم واستغفر لهم منها، إن دعاءك واستغفارك رحمة وطمأنينة لهم."
+     "ref": "2:271",
+     "span": "إن تظهروا ما تتصدقون به لله فنِعْمَ ما تصدقتم به، وإن تسرُّوا بها، وتعطوها الفقراء فهذا أفضل لكم؛ لأنه أبعد عن الرياء، وفي الصدقة -مع الإخلاص- محو لذنوبكم."
     },
     {
-     "ref": "58:12",
-     "span": "يا أيها الذين صدَّقوا الله ورسوله وعملوا بشرعه، إذا أردتم أن تُكلِّموا رسول الله ﷺ سرّاً بينكم وبينه، فقدِّموا قبل ذلك صدقة لأهل الحاجة، ذلك خير لكم لما فيه من الثواب، وأزكى لقلوبكم من المآثم، فإن لم تجدوا ما تتصدقون به فلا حرج عليكم؛ فإن الله غفور لعباده المؤمنين، رحيم بهم."
+     "ref": "2:276",
+     "span": "يُذهب الله الربا كلَّه، أو يَحْرِم صاحبه بركة ماله فلا ينتفع به، ويُنَمِّي الصدقات ويكثرها، ويضاعف الأجر للمتصدقين، ويبارك لهم في أموالهم."
     }
    ]
   },
@@ -3729,66 +4460,70 @@
    "verses": [
     {
      "ref": "2:3",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:195",
+     "relation": "mentioned"
     },
     {
      "ref": "2:215",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:219",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:254",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:261",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:262",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:265",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:267",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:274",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:117",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:134",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:34",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:38",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "8:3",
-     "relation": "thematic"
-    },
-    {
-     "ref": "8:36",
-     "relation": "thematic"
+     "ref": "4:39",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "2:195",
+     "span": "واستمِرُّوا -أيها المؤمنون- في إنفاق الأموال لنصرة دين الله تعالى، والجهاد في سبيله، ولا توقعوا أنفسكم في المهالك بترك الجهاد في سبيل الله، وعدم الإنفاق فيه، وأحسنوا في الإنفاق والطاعة، واجعلوا عملكم كلَّه خالصاً لوجه الله تعالى."
+    },
     {
      "ref": "2:215",
      "span": "يسألك أصحابك -أيها النبي- أي شيء ينفقون من أصناف أموالهم تقرباً إلى الله تعالى، وعلى مَن ينفقون؟"
@@ -3796,10 +4531,6 @@
     {
      "ref": "2:219",
      "span": "ويسألونك عن القَدْر الذي ينفقونه من أموالهم تبرعاً وصدقة، قل لهم: أنفقوا القَدْر الذي يزيد على حاجتكم."
-    },
-    {
-     "ref": "2:261",
-     "span": "ومَثَلُ المؤمنين الذين ينفقون أموالهم في سبيل الله كمثل حبة زُرِعتْ في أرض طيبة، فإذا بها قد أخرجت ساقاً تشعب منها سبع شعب، لكل واحدة سنبلة، في كل سنبلة مائة حبة."
     }
    ]
   },
@@ -3842,11 +4573,11 @@
    "verses": [
     {
      "ref": "6:164",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "30:39",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3874,11 +4605,7 @@
     },
     {
      "ref": "3:159",
-     "relation": "thematic"
-    },
-    {
-     "ref": "42:38",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": []
@@ -3899,63 +4626,63 @@
    "verses": [
     {
      "ref": "2:36",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:85",
+     "relation": "mentioned"
     },
     {
      "ref": "2:97",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:98",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:168",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:193",
+     "relation": "mentioned"
     },
     {
      "ref": "2:208",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:92",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:101",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:2",
+     "relation": "mentioned"
     },
     {
      "ref": "5:14",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "6:108",
-     "relation": "thematic"
+     "ref": "5:62",
+     "relation": "mentioned"
     },
     {
-     "ref": "6:112",
-     "relation": "thematic"
+     "ref": "5:64",
+     "relation": "mentioned"
     },
     {
-     "ref": "6:142",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:22",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:24",
-     "relation": "thematic"
-    },
-    {
-     "ref": "8:60",
-     "relation": "thematic"
+     "ref": "5:82",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -3987,32 +4714,48 @@
    "definition_candidates": [],
    "verses": [
     {
-     "ref": "9:120",
-     "relation": "thematic"
+     "ref": "2:160",
+     "relation": "mentioned"
     },
     {
-     "ref": "11:46",
-     "relation": "thematic"
+     "ref": "3:89",
+     "relation": "mentioned"
     },
     {
-     "ref": "11:89",
-     "relation": "thematic"
+     "ref": "4:128",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:146",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:1",
+     "relation": "mentioned"
     },
     {
      "ref": "13:23",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "26:142",
-     "relation": "thematic"
+     "ref": "16:119",
+     "relation": "mentioned"
     },
     {
-     "ref": "35:10",
-     "relation": "thematic"
+     "ref": "24:5",
+     "relation": "mentioned"
     },
     {
      "ref": "40:8",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "49:9",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "49:10",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4037,23 +4780,76 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:160",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:182",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:220",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:89",
+     "relation": "mentioned"
     },
     {
      "ref": "4:114",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:146",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:39",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:48",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:54",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:35",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:56",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:85",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:142",
+     "relation": "mentioned"
     },
     {
      "ref": "7:170",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "28:19",
-     "relation": "thematic"
+     "ref": "8:1",
+     "relation": "mentioned"
     }
    ],
-   "tafsir_map": []
+   "tafsir_map": [
+    {
+     "ref": "2:182",
+     "span": "فمَن علم مِن موصٍ ميلاً عن الحق في وصيته على سبيل الخطأ أو العمد، فنصح الموصيَ وقت الوصية بما هو الأعدل، فإن لم يحصل له ذلك فأصلح بين الأطراف بتغيير الوصية؛ لتوافق الشريعة، فلا ذنب عليه في هذا الإصلاح."
+    },
+    {
+     "ref": "7:56",
+     "span": "ولا تُفْسدوا في الأرض بأيِّ نوع من أنواع الفساد، بعد إصلاح الله إياها ببعثة الرسل -عليهم السلام- وعُمْرانها بطاعة الله، وادعوه -سبحانه- مخلصين له الدعاء؛ خوفاً من عقابه ورجاء لثوابه."
+    }
+   ]
   },
   {
    "id": "الفساد",
@@ -4096,70 +4892,66 @@
    "verses": [
     {
      "ref": "2:11",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:27",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:30",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:60",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:205",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:63",
+     "relation": "mentioned"
     },
     {
      "ref": "5:32",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:33",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:64",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:56",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:74",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:86",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:142",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:73",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:40",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:81",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
-    {
-     "ref": "2:27",
-     "span": "الذين ينكثون عهد الله الذي أخذه عليهم بالتوحيد والطاعة، وقد أكَّده بإرسال الرسل، وإنزال الكتب، ويخالفون دين الله كقطع الأرحام ونشر الفساد في الأرض، أولئك هم الخاسرون في الدنيا والآخرة."
-    },
     {
      "ref": "2:60",
      "span": "وقلنا لهم: كلوا واشربوا من رزق الله، ولا تسعوا في الأرض مفسدين."
@@ -4167,6 +4959,10 @@
     {
      "ref": "2:205",
      "span": "والله لا يحب الفساد."
+    },
+    {
+     "ref": "5:32",
+     "span": "بسبب جناية القتل هذه شَرَعْنا لبني إسرائيل أنَّه من قَتل نفساً بغير سببٍ مِن قصاص، أو فساد في الأرض بأي نوع من أنواع الفساد الموجب للقَتْل كالشرك والمحاربة، فكأنما قتل الناس جميعاً فيما استوجب من عظيم العقوبة من الله، وأنه من امتنع عن قَتْل نفس حَرَّمها الله فكأنما أحيا الناس جميعاً؛ فالحفاظ على حرم"
     }
    ]
   },
@@ -4210,63 +5006,63 @@
    "verses": [
     {
      "ref": "3:32",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:132",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:59",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:64",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:69",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:80",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:81",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:92",
+     "relation": "mentioned"
     },
     {
      "ref": "8:1",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:20",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:46",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:71",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "24:52",
-     "relation": "thematic"
+     "ref": "20:90",
+     "relation": "mentioned"
     },
     {
      "ref": "24:53",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "24:54",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "24:56",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "47:21",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "47:33",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4275,12 +5071,12 @@
      "span": "قل -أيها الرسول-: أطيعوا الله باتباع كتابه، وأطيعوا الرسول باتباع سنته في حياته وبعد مماته، فإن هم أعرضوا عنك، وأصرُّوا على ما هم عليه مِن كفر وضلال، فليسوا أهلاً لمحبة الله؛ فإن الله لا يحب الكافرين."
     },
     {
-     "ref": "4:80",
-     "span": "من يستجب للرسول ﷺ، ويعمل بهديه، فقد استجاب لله تعالى وامتثل أمره، ومن أعرض عن طاعة الله ورسوله فما بعثناك -أيها الرسول- على هؤلاء المعرضين رقيباً تحفظ أعمالهم وتحاسبهم عليها، فحسابهم علينا."
-    },
-    {
      "ref": "4:81",
      "span": "ويُظْهر هؤلاء المعرضون -وهم في مجلس رسول الله ﷺ- طاعتهم للرسول وما جاء به، فإذا ابتعدوا عنه وانصرفوا عن مجلسه، دبَّر جماعة منهم ليلاً غير ما أعلنوه من الطاعة، وما علموا أن الله يحصي عليهم ما يدبِّرون، وسيجازيهم عليه أتم الجزاء، فتولَّ عنهم -أيها الرسول- ولا تبال بهم، فإنهم لن يضروك، وتوكل على الله، "
+    },
+    {
+     "ref": "5:92",
+     "span": "وامتثلوا -أيها المسلمون- طاعة الله وطاعة رسوله محمد ﷺ في كل ما تفعلون وتتركون، واتقوا الله وراقبوه في ذلك، فإن أعرضتم عن الامتثال فعملتم ما نهيتم عنه، فاعلموا أنما على رسولنا محمد ﷺ البلاغ المبين."
     }
    ]
   },
@@ -4301,39 +5097,63 @@
    "verses": [
     {
      "ref": "2:61",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:112",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:42",
+     "relation": "mentioned"
     },
     {
      "ref": "5:78",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:15",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:15",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:91",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "20:121",
-     "relation": "thematic"
+     "ref": "11:59",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:63",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "20:66",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "26:44",
+     "relation": "mentioned"
     },
     {
      "ref": "39:13",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "49:7",
+     "relation": "mentioned"
     },
     {
      "ref": "66:6",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "69:10",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4371,42 +5191,78 @@
    ],
    "verses": [
     {
+     "ref": "3:11",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:31",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:135",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:18",
+     "relation": "mentioned"
+    },
+    {
      "ref": "5:49",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:6",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:100",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:52",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:54",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:102",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:29",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "14:10",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "17:17",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "25:58",
+     "relation": "mentioned"
     },
     {
      "ref": "26:14",
-     "relation": "thematic"
-    },
-    {
-     "ref": "28:78",
-     "relation": "thematic"
-    },
-    {
-     "ref": "40:3",
-     "relation": "thematic"
-    },
-    {
-     "ref": "51:59",
-     "relation": "thematic"
-    },
-    {
-     "ref": "81:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "3:135",
+     "span": "والذين إذا ارتكبوا ذنباً كبيراً أو ظلموا أنفسهم بارتكاب ما دونه، ذكروا وعد الله ووعيده فلجؤوا إلى ربهم تائبين، يطلبون منه أن يغفر لهم ذنوبهم، وهم موقنون أنه لا يغفر الذنوب إلا الله، فهم لذلك لا يقيمون على معصية، وهم يعلمون أنهم إن تابوا تاب الله عليهم."
+    },
     {
      "ref": "5:49",
      "span": "واحكم -أيها الرسول- بين اليهود بما أنزل الله إليك في القرآن، ولا تتبع أهواء الذين يحتكمون إليك، واحذرهم أن يصدُّوك عن بعض ما أنزل الله إليك فتترك العمل به، فإن أعرض هؤلاء عمَّا تحكم به فاعلم أن الله يريد أن يصرفهم عن الهدى؛ بسبب ذنوبٍ اكتسبوها من قبل."
     },
     {
-     "ref": "26:14",
-     "span": "ولهم عليَّ ذنب في قتل رجل منهم، وهو القبطي، فأخاف أن يقتلوني به."
-    },
-    {
-     "ref": "28:78",
-     "span": "ولا يُسأل عن ذنوبهم المجرمون؛ لعلم الله تعالى بها، إنما يُسْألون سؤال توبيخ وتقرير، ويعاقبهم الله على ما علمه منهم."
+     "ref": "6:6",
+     "span": "ألم يعلم هؤلاء الذين يجحدون وحدانية الله تعالى واستحقاقه وحدَه العبادة، ويُكَذِّبون رسوله محمداً ﷺ ما حلَّ بالأمم المكذبة قبلهم من هلاك وتدمير، وقد مكنَّاهم في الأرض ما لم نمكن لكم أيها الكافرون، وأنعمنا عليهم بإنزال الأمطار وجريان الأنهار من تحت مساكنهم؛ استدراجاً وإملاءً لهم، فكفروا بنعم الله وكذب"
     }
    ]
   },
@@ -4443,63 +5299,63 @@
    "verses": [
     {
      "ref": "2:6",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:19",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:24",
+     "relation": "mentioned"
     },
     {
      "ref": "2:26",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:34",
+     "relation": "mentioned"
     },
     {
      "ref": "2:39",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:88",
+     "relation": "mentioned"
     },
     {
      "ref": "2:89",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:90",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:93",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:98",
+     "relation": "mentioned"
     },
     {
      "ref": "2:102",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:104",
+     "relation": "mentioned"
     },
     {
      "ref": "2:105",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:108",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:126",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:161",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:171",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:212",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:253",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:257",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:258",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:4",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4508,12 +5364,12 @@
      "span": "فلمَّا جاءهم الرسول الذي عرفوا صفاتِه وصِدْقَه كفروا به وكذبوه."
     },
     {
-     "ref": "2:102",
-     "span": "وما كفر سليمان وما تَعَلَّم السِّحر، ولكنَّ الشياطين هم الذين كفروا بالله حين علَّموا الناس السحر؛ إفساداً لدينهم."
+     "ref": "2:90",
+     "span": "قَبُحَ ما اختاره بنو إسرائيل لأنفسهم؛ إذ استبدلوا الكفر بالإيمان ظلماً وحسداً لإنزال الله -من فضله- القرآن على نبي الله ورسوله محمد ﷺ، فرجعوا بغضب من الله عليهم بسبب جحودهم بالنبي محمد ﷺ، بعد غضب الله كذلك عليهم بسبب تحريفهم التوراة."
     },
     {
-     "ref": "2:108",
-     "span": "واعلموا أن من يختر الكفر ويترك الإيمان فقد خرج عن صراط الله المستقيم إلى الجهل والضَّلال."
+     "ref": "2:93",
+     "span": "واذكروا حين أَخَذْنا عليكم عهداً مؤكداً بقَبول ما جاءكم به موسى من التوراة، فنقضتم العهد، فرفعنا جبل الطور فوق رؤوسكم، وقلنا لكم: خذوا ما آتيناكم بجدٍّ، واسمعوا وأطيعوا، وإلا أسقطنا الجبل عليكم، فقلتم: سمعنا قولك وعصينا أمرك؛ لأن عبادة العجل قد امتزجت بقلوبكم بسبب تماديكم في الكفر."
     }
    ]
   },
@@ -4533,63 +5389,63 @@
    "verses": [
     {
      "ref": "2:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:48",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:57",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:90",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:102",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:109",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:123",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:130",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:155",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:207",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:231",
+     "relation": "mentioned"
     },
     {
      "ref": "2:233",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:265",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:281",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:25",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:30",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:69",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:117",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:135",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4639,54 +5495,74 @@
    ],
    "verses": [
     {
-     "ref": "4:135",
-     "relation": "thematic"
+     "ref": "2:120",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:145",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:48",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:49",
+     "relation": "mentioned"
     },
     {
      "ref": "5:77",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:56",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:119",
+     "relation": "mentioned"
     },
     {
      "ref": "6:150",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "20:81",
-     "relation": "thematic"
+     "ref": "13:37",
+     "relation": "mentioned"
     },
     {
-     "ref": "38:26",
-     "relation": "thematic"
+     "ref": "23:71",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "28:50",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "30:29",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "42:15",
+     "relation": "mentioned"
     },
     {
      "ref": "45:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "53:1",
-     "relation": "thematic"
-    },
-    {
-     "ref": "53:3",
-     "relation": "thematic"
-    },
-    {
-     "ref": "79:40",
-     "relation": "thematic"
+     "ref": "47:14",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "4:135",
-     "span": "يا أيها الذين صدَّقوا الله ورسوله وعملوا بشرعه، كونوا قائمين بالعدل، مؤدين للشهادة لوجه الله تعالى، ولو كانت على أنفسكم، أو على آبائكم وأمهاتكم، أو على أقاربكم، مهما كان شأن المشهود عليه غنيّاً أو فقيراً؛ فإنَّ الله تعالى أولى بهما منكم، وأعلم بما فيه صلاحهما، فلا يحملنَّكم الهوى والتعصب على ترك الع"
+     "ref": "5:48",
+     "span": "وأنزلنا إليك -أيها الرسول- القرآن، وكل ما فيه حقٌّ يشهد على صدق الكتب قبله، وأنها من عند الله، مصدقاً لما فيها من صحة، ومبيناً لما فيها من تحريف، ناسخاً لبعض شرائعها، فاحكم بين المحتكمين إليك من اليهود بما أنزل الله إليك في هذا القرآن، ولا تنصرف عن الحق الذي أمرك الله به إلى أهوائهم وما اعتادوه، فقد"
     },
     {
-     "ref": "38:26",
-     "span": "يا داود إنا استخلفناك في الأرض وملَّكناك فيها، فاحكم بين الناس بالعدل والإنصاف، ولا تتبع الهوى في الأحكام، فيُضلك ذلك عن دين الله وشرعه، إن الذين يَضِلُّون عن سبيل الله لهم عذاب أليم في النار؛ بغفلتهم عن يوم الجزاء والحساب."
-    },
-    {
-     "ref": "45:18",
-     "span": "ثم جعلناك -أيها الرسول- على منهاج واضح من أمر الدين، فاتبع الشريعة التي جعلناك عليها، ولا تتبع أهواء الجاهلين بشرع الله الذين لا يعلمون الحق."
+     "ref": "28:50",
+     "span": "فإن لم يستجيبوا لك بالإتيان بالكتاب، ولم تبق لهم حجة، فاعلم أنما يتبعون أهواءهم، ولا أحد أكثر ضلالاً ممن اتبع هواه بغير هدى من الله."
     }
    ]
   },
@@ -4706,63 +5582,63 @@
    "verses": [
     {
      "ref": "2:44",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:73",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:76",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:164",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:170",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:171",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:242",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:65",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:118",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:32",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:151",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:169",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4805,63 +5681,63 @@
    "verses": [
     {
      "ref": "2:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:10",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:93",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:97",
+     "relation": "mentioned"
     },
     {
      "ref": "2:118",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:204",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:260",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:283",
+     "relation": "mentioned"
     },
     {
      "ref": "3:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:156",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:159",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:167",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:63",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:13",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:41",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:52",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:25",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:43",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:100",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -4870,12 +5746,12 @@
      "span": "في قلوبهم شكٌّ وفساد؛ فابْتُلوا بالمعاصي الموجبة لعقوبتهم، فزادهم الله شكّاً، ولهم عقوبة موجعة؛ بسبب كذبهم ونفاقهم."
     },
     {
-     "ref": "3:7",
-     "span": "هو وحده الذي أنزل عليك القرآن: منه آيات واضحات الدلالة، هن أصل الكتاب الذي يُرجع إليه عند الاشتباه، ويُرَدُّ ما خالفه إليه، ومنه آيات أُخر متشابهات تحتمل بعض المعاني، لا يتعيَّن المراد منها إلا بضمها إلى المحكم، فأصحاب القلوب المريضة الزائغة، لسوء قصدهم يتبعون هذه الآيات المتشابهات وحدها؛ ليثيروا ال"
+     "ref": "2:283",
+     "span": "فإن أنكر المدين ما عليه من دين، وكان هناك مَن حضر وشهد، فعليه أن يظهر شهادته، ومَن أخفى هذه الشهادة فهو صاحب قلب غادر فاجر."
     },
     {
-     "ref": "3:156",
-     "span": "وهذا القول يزيدهم ألماً وحزناً وحسرة تستقر في قلوبهم، أما المؤمنون فإنهم يعلمون أن ذلك بقدر الله فيهدي الله قلوبهم، ويخفف عنهم المصيبة، والله يحيي مَن قدَّر له الحياة -وإن كان مسافراً أو غازياً- ويميت مَن انتهى أجله وإن كان مقيماً."
+     "ref": "3:7",
+     "span": "هو وحده الذي أنزل عليك القرآن: منه آيات واضحات الدلالة، هن أصل الكتاب الذي يُرجع إليه عند الاشتباه، ويُرَدُّ ما خالفه إليه، ومنه آيات أُخر متشابهات تحتمل بعض المعاني، لا يتعيَّن المراد منها إلا بضمها إلى المحكم، فأصحاب القلوب المريضة الزائغة، لسوء قصدهم يتبعون هذه الآيات المتشابهات وحدها؛ ليثيروا ال"
     }
    ]
   },
@@ -4895,38 +5771,70 @@
    "verses": [
     {
      "ref": "3:78",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:46",
+     "relation": "mentioned"
     },
     {
      "ref": "5:78",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "14:4",
+     "relation": "mentioned"
     },
     {
      "ref": "16:62",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "16:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "19:50",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "19:97",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "20:27",
+     "relation": "mentioned"
     },
     {
      "ref": "24:24",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "26:13",
+     "relation": "mentioned"
     },
     {
      "ref": "26:84",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "75:16",
-     "relation": "thematic"
+     "ref": "26:195",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "44:58",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "48:11",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "4:46",
+     "span": "من اليهود فريق دأبوا على تبديل كلام الله وتغييره عمَّا هو عليه افتراءً على الله، ويقولون للرسول ﷺ: سمعنا قولك وعصينا أمرك واسمع منَّا لا سمعت، ويقولون: راعنا سمعك أي: افهم عنا وأفهمنا، يلوون ألسنتهم بذلك، وهم يريدون الدعاء عليه بالرعونة حسب لغتهم، والطعنَ في دين الإسلام."
+    },
     {
      "ref": "16:62",
      "span": "ومن قبائحهم: أنهم يجعلون لله ما يكرهونه لأنفسهم من البنات، وتقول ألسنتهم كذباً: إن لهم حسن العاقبة، حقّاً أن لهم النار، وأنهم فيها مَتْروكون مَنْسيُّون."
@@ -4934,10 +5842,6 @@
     {
      "ref": "16:103",
      "span": "كذبوا؛ فإن لسان الذي نسبوا إليه تعليم النبي ﷺ أعجمي لا يُفصح، والقرآن عربي غاية في الوضوح والبيان."
-    },
-    {
-     "ref": "24:24",
-     "span": "ذلك العذاب يوم القيامة يوم تشهد عليهم ألسنتهم بما نطقت، وتتكلم أيديهم وأرجلهم بما عملت."
     }
    ]
   },
@@ -4965,64 +5869,64 @@
    ],
    "verses": [
     {
+     "ref": "2:7",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:20",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:93",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:104",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:181",
+     "relation": "mentioned"
+    },
+    {
      "ref": "3:181",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:46",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:83",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:108",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:46",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "8:23",
+     "relation": "mentioned"
     },
     {
      "ref": "10:31",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "11:20",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "15:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "16:78",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:36",
-     "relation": "thematic"
-    },
-    {
-     "ref": "19:38",
-     "relation": "thematic"
-    },
-    {
-     "ref": "20:46",
-     "relation": "thematic"
-    },
-    {
-     "ref": "23:78",
-     "relation": "thematic"
-    },
-    {
-     "ref": "26:212",
-     "relation": "thematic"
-    },
-    {
-     "ref": "26:223",
-     "relation": "thematic"
-    },
-    {
-     "ref": "32:9",
-     "relation": "thematic"
-    },
-    {
-     "ref": "50:37",
-     "relation": "thematic"
-    },
-    {
-     "ref": "58:1",
-     "relation": "thematic"
-    },
-    {
-     "ref": "67:23",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -5055,83 +5959,83 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:7",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:20",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:13",
+     "relation": "mentioned"
+    },
+    {
      "ref": "4:58",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:134",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:103",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:110",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:47",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:31",
+     "relation": "mentioned"
     },
     {
      "ref": "12:93",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "12:96",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "14:42",
+     "relation": "mentioned"
     },
     {
      "ref": "16:77",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "17:17",
-     "relation": "thematic"
+     "ref": "16:78",
+     "relation": "mentioned"
     },
     {
-     "ref": "17:30",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:96",
-     "relation": "thematic"
-    },
-    {
-     "ref": "20:35",
-     "relation": "thematic"
-    },
-    {
-     "ref": "20:125",
-     "relation": "thematic"
-    },
-    {
-     "ref": "25:20",
-     "relation": "thematic"
-    },
-    {
-     "ref": "33:9",
-     "relation": "thematic"
-    },
-    {
-     "ref": "35:45",
-     "relation": "thematic"
-    },
-    {
-     "ref": "48:24",
-     "relation": "thematic"
-    },
-    {
-     "ref": "53:17",
-     "relation": "thematic"
+     "ref": "16:108",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
+     "ref": "2:7",
+     "span": "طبع الله على قلوب هؤلاء وعلى سمعهم، وجعل على أبصارهم غطاء؛ بسبب كفرهم وعنادهم مِن بعد ما تبيَّن لهم الحق، فلم يوفقهم للهدى، ولهم عذاب شديد في نار جهنم."
+    },
+    {
+     "ref": "2:20",
+     "span": "يقارب البرق -من شدة لمعانه- أن يَسْلُب أبصارهم، ومع ذلك فكلَّما أضاء لهم مشَوْا في ضوئه، وإذا ذهب أظلم الطريق عليهم فيقفون في أماكنهم."
+    },
+    {
      "ref": "4:58",
      "span": "إن الله تعالى كان سميعاً لأقوالكم، مُطَّلعاً على سائر أعمالكم، بصيراً بها."
-    },
-    {
-     "ref": "4:134",
-     "span": "وكان الله سميعاً لأقوال عباده، بصيراً بنياتهم وأعمالهم، وسيجازيهم على ذلك."
-    },
-    {
-     "ref": "20:35",
-     "span": "إنك كنت بنا بصيراً، لا يخفى عليك شيء من أفعالنا."
     }
    ]
   },
   {
-   "id": "الرجاء",
+   "id": "الرجا",
    "name": "الرجاء",
    "aliases": [
     "رجاء",
@@ -5142,55 +6046,72 @@
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
    "level": 2,
    "definition": null,
-   "definition_candidates": [],
+   "definition_candidates": [
+    {
+     "phrase": "رَجًّا",
+     "meaning": "تَحْرِيكًا شَدِيدًا.",
+     "book": "السراج في بيان غريب القرآن",
+     "author": "محمد بن عبد العزيز الخضيري",
+     "book_id": 491,
+     "locator": "56:4"
+    }
+   ],
    "verses": [
     {
      "ref": "2:218",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:104",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:15",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "17:57",
+     "relation": "mentioned"
     },
     {
      "ref": "24:60",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "25:21",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "25:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "35:29",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "45:14",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "56:4",
+     "relation": "mentioned"
     },
     {
      "ref": "71:13",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "78:27",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -5233,63 +6154,63 @@
    "verses": [
     {
      "ref": "2:38",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:62",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:112",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:155",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:262",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:274",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:277",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:170",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:9",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:34",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:83",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:23",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:54",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:69",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:48",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -5332,63 +6253,63 @@
    "verses": [
     {
      "ref": "2:38",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:62",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:112",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:262",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:274",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:277",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:139",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:153",
+     "relation": "mentioned"
     },
     {
      "ref": "3:170",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:69",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:48",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:35",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:49",
+     "relation": "mentioned"
     },
     {
      "ref": "9:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:92",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:62",
-     "relation": "thematic"
-    },
-    {
-     "ref": "12:84",
-     "relation": "thematic"
-    },
-    {
-     "ref": "15:88",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -5421,39 +6342,71 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "3:170",
+     "relation": "mentioned"
+    },
+    {
      "ref": "3:188",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:44",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:50",
+     "relation": "mentioned"
     },
     {
      "ref": "9:81",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:22",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "11:10",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "13:26",
+     "relation": "mentioned"
     },
     {
      "ref": "13:36",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "23:53",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "27:36",
+     "relation": "mentioned"
     },
     {
      "ref": "28:76",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "30:32",
+     "relation": "mentioned"
     },
     {
      "ref": "30:36",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "40:83",
-     "relation": "thematic"
-    },
-    {
-     "ref": "42:48",
-     "relation": "thematic"
+     "ref": "40:75",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "3:170",
+     "span": "لقد عَمَّتهم السعادة حين مَنَّ الله عليهم، فأعطاهم مِن عظيم جوده وواسع كرمه من النعيم والرضا ما تَقَرُّ به أعينهم، وهم يفرحون بإخوانهم المجاهدين الذين فارقوهم وهم أحياء؛ ليفوزوا كما فازوا، لِعِلْمِهم أنهم سينالون من الخير الذي نالوه إذا استشهدوا في سبيل الله مخلصين له، وأن لا خوف عليهم فيما يستقبلون"
+    },
     {
      "ref": "3:188",
      "span": "ولا تظنن الذين يفرحون بما أَتَوا من أفعال قبيحة كاليهود والمنافقين وغيرهم، ويحبون أن يُثْنِيَ عليهم الناس بما لم يفعلوا، فلا تظننهم ناجين من عذاب الله في الدنيا، ولهم في الآخرة عذاب موجع."
@@ -5461,10 +6414,6 @@
     {
      "ref": "9:81",
      "span": "فرح المخلفون الذين تخلَّفوا عن رسول الله ﷺ بقعودهم في «المدينة» مخالفين لرسول الله ﷺ، وكرهوا أن يجاهدوا معه بأموالهم وأنفسهم في سبيل الله، وقال بعضهم لبعض: لا تنفروا في الحرِّ، وكانت غزوة «تبوك» في وقت شدة الحرِّ."
-    },
-    {
-     "ref": "30:36",
-     "span": "وإذا أذقنا الناس منا نعمة مِن صحة وعافية ورخاء، فرحوا بذلك فرح بطرٍ وأَشَرٍ، لا فرح شكر، وإن يصبهم مرض وفقر وخوف وضيق بسبب ذنوبهم ومعاصيهم، إذا هم يَيْئَسون من زوال ذلك، وهذا طبيعة أكثر الناس في الرخاء والشدة."
     }
    ]
   },
@@ -5496,7 +6445,7 @@
     },
     {
      "ref": "5:113",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:10",
@@ -5504,7 +6453,7 @@
     },
     {
      "ref": "13:28",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "16:106",
@@ -5512,7 +6461,7 @@
     },
     {
      "ref": "16:112",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:95",
@@ -5521,6 +6470,10 @@
     {
      "ref": "22:11",
      "relation": "thematic"
+    },
+    {
+     "ref": "89:27",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": []
@@ -5572,7 +6525,7 @@
    "verses": [
     {
      "ref": "2:248",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:26",
@@ -5584,11 +6537,11 @@
     },
     {
      "ref": "48:4",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "48:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": []
@@ -5625,70 +6578,74 @@
    ],
    "verses": [
     {
-     "ref": "2:283",
-     "relation": "thematic"
+     "ref": "2:8",
+     "relation": "mentioned"
     },
     {
-     "ref": "4:83",
-     "relation": "thematic"
+     "ref": "2:9",
+     "relation": "mentioned"
     },
     {
-     "ref": "6:82",
-     "relation": "thematic"
+     "ref": "2:13",
+     "relation": "mentioned"
     },
     {
-     "ref": "10:31",
-     "relation": "thematic"
+     "ref": "2:14",
+     "relation": "mentioned"
     },
     {
-     "ref": "10:35",
-     "relation": "thematic"
+     "ref": "2:25",
+     "relation": "mentioned"
     },
     {
-     "ref": "24:55",
-     "relation": "thematic"
+     "ref": "2:26",
+     "relation": "mentioned"
     },
     {
-     "ref": "27:60",
-     "relation": "thematic"
+     "ref": "2:41",
+     "relation": "mentioned"
     },
     {
-     "ref": "27:61",
-     "relation": "thematic"
+     "ref": "2:62",
+     "relation": "mentioned"
     },
     {
-     "ref": "27:62",
-     "relation": "thematic"
+     "ref": "2:76",
+     "relation": "mentioned"
     },
     {
-     "ref": "27:63",
-     "relation": "thematic"
+     "ref": "2:82",
+     "relation": "mentioned"
     },
     {
-     "ref": "27:64",
-     "relation": "thematic"
+     "ref": "2:91",
+     "relation": "mentioned"
     },
     {
-     "ref": "39:9",
-     "relation": "thematic"
+     "ref": "2:103",
+     "relation": "mentioned"
     },
     {
-     "ref": "67:20",
-     "relation": "thematic"
+     "ref": "2:104",
+     "relation": "mentioned"
     },
     {
-     "ref": "67:21",
-     "relation": "thematic"
+     "ref": "2:125",
+     "relation": "mentioned"
     },
     {
-     "ref": "67:22",
-     "relation": "thematic"
+     "ref": "2:126",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "24:55",
-     "span": "وعد الله بالنصر الذين آمنوا منكم وعملوا الأعمال الصالحة، بأن يورثهم أرض المشركين، ويجعلهم خلفاء فيها، مثلما فعل مع أسلافهم من المؤمنين بالله ورسله، وأن يجعل دينهم الذي ارتضاه لهم -وهو الإسلام- ديناً عزيزاً مكيناً، وأن يبدل حالهم من الخوف إلى الأمن، إذا عبدوا الله وحده، واستقاموا على طاعته، ولم يشركو"
+     "ref": "2:76",
+     "span": "هؤلاء اليهود إذا لقوا الذين آمنوا قالوا بلسانهم: آمنَّا بدينكم ورسولكم المبشَّر به في التوراة، وإذا خلا بعض هؤلاء المنافقين من اليهود إلى بعض قالوا في إنكار: أتحدِّثون المؤمنين بما بيَّن الله لكم في التوراة من أمر محمد؛ لتكون لهم الحجة عليكم عند ربكم يوم القيامة؟"
+    },
+    {
+     "ref": "2:126",
+     "span": "واذكر -أيها النبي- حين قال إبراهيم داعياً: ربِّ اجعل «مكة» بلداً آمناً من الخوف، وارزق أهله من أنواع الثمرات، وخُصَّ بهذا الرزق مَن آمن منهم بالله واليوم الآخر."
     }
    ]
   },
@@ -5749,63 +6706,63 @@
    "verses": [
     {
      "ref": "2:54",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:61",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:105",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:106",
+     "relation": "mentioned"
     },
     {
      "ref": "2:110",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:148",
+     "relation": "mentioned"
     },
     {
      "ref": "2:158",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:180",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:184",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:197",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:215",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:216",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:220",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:221",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:263",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:269",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -5870,78 +6827,58 @@
    ],
    "verses": [
     {
-     "ref": "2:216",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:180",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:60",
-     "relation": "thematic"
-    },
-    {
-     "ref": "8:22",
-     "relation": "thematic"
-    },
-    {
-     "ref": "8:55",
-     "relation": "thematic"
-    },
-    {
      "ref": "10:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "12:77",
-     "relation": "thematic"
+     "ref": "17:11",
+     "relation": "mentioned"
     },
     {
      "ref": "17:83",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "19:75",
-     "relation": "thematic"
+     "ref": "21:35",
+     "relation": "mentioned"
     },
     {
      "ref": "24:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "25:34",
-     "relation": "thematic"
+     "ref": "31:13",
+     "relation": "mentioned"
     },
     {
      "ref": "41:49",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "41:51",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "70:20",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "76:11",
-     "relation": "thematic"
+     "ref": "99:8",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "2:216",
-     "span": "فرض الله عليكم -أيها المؤمنون- قتال الكفار، والقتال مكروه لكم من جهة الطبع؛ لمشقته وكثرة مخاطره، وقد تكرهون شيئاً وهو في حقيقته خير لكم، وقد تحبون شيئاً لما فيه من الراحة أو اللذة العاجلة، وهو شر لكم."
+     "ref": "10:11",
+     "span": "ولو يعجِّل الله للناس إجابة دعائهم في الشر كاستعجاله لهم في الخير بالإجابة لهلكوا، فنترك الذين لا يخافون عقابنا، ولا يوقنون بالبعث والنشور في تمرُّدهم وعتوِّهم، يترددون حائرين."
     },
     {
-     "ref": "3:180",
-     "span": "ولا يظنَّنَّ الذين يبخلون بما أنعم الله به عليهم تفضلاً منه أنَّ هذا البخل خير لهم، بل هو شرٌّ لهم؛ لأن هذا المال الذي جمعوه سيكون طوقاً من نار يوضع في أعناقهم يوم القيامة."
+     "ref": "17:11",
+     "span": "ويدعو الإنسان أحياناً على نفسه أو ولده أو ماله بالشر، وذلك عند الغضب، مثل ما يدعو بالخير، وهذا من جهل الإنسان وعجلته، ومن رحمة الله به أنه يستجيب له في دعائه بالخير دون الشر؛ لأنه يعلم منه عدم القصد إلى إرادة ذلك، وكان الإنسان بطبعه عجولاً."
     },
     {
-     "ref": "8:22",
-     "span": "إنَّ شر ما دبَّ على الأرض -مِن خَلْق الله- عند الله الصمُّ الذين انسدَّت آذانهم عن سماع الحق فلا يسمعون، البكم الذين خَرِست ألسنتهم عن النطق به فلا ينطقون، هؤلاء هم الذين لا يعقلون عن الله أمره ونهيه."
+     "ref": "24:11",
+     "span": "إن الذين جاؤوا بأشنع الكذب، وهو اتهام أم المؤمنين عائشة رضي الله عنها بالفاحشة، جماعة منتسبون إليكم -معشر المسلمين- لا تحسبوا قولهم شرّاً لكم، بل هو خير لكم، لما تضمن ذلك مِن تبرئة أم المؤمنين ونزاهتها والتنويه بذكرها، ورفع الدرجات، وتكفير السيئات، وتمحيص المؤمنين."
     }
    ]
   },
@@ -5969,63 +6906,63 @@
    "verses": [
     {
      "ref": "2:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:86",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:114",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:130",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:200",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:201",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:204",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:212",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:217",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:220",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:14",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:22",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:45",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:56",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:117",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6052,11 +6989,85 @@
     "الاخرة"
    ],
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
-   "level": 3,
+   "level": 2,
    "definition": null,
    "definition_candidates": [],
-   "verses": [],
-   "tafsir_map": []
+   "verses": [
+    {
+     "ref": "2:4",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:86",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:94",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:102",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:114",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:130",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:200",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:201",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:217",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:220",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:22",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:45",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:56",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:72",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:77",
+     "relation": "mentioned"
+    }
+   ],
+   "tafsir_map": [
+    {
+     "ref": "2:4",
+     "span": "وخص يوم الآخرة بالذِّكْر؛ لأن الإيمان به من أعظم البواعث على فعل الطاعات، واجتناب المحرمات، ومحاسبة النفس."
+    },
+    {
+     "ref": "2:86",
+     "span": "أولئك هم الذين آثروا الحياة الدنيا على الآخرة، فلا يخفف عنهم العذاب، وليس لهم ناصر ينصرهم مِن عذاب الله."
+    },
+    {
+     "ref": "2:102",
+     "span": "ولقد علم اليهود أن من اختار السِّحر وترك الحق ما له في الآخرة مِن نصيب في الخير."
+    }
+   ]
   },
   {
    "id": "البعث",
@@ -6073,78 +7084,78 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "2:56",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:213",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:247",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:259",
+     "relation": "mentioned"
     },
     {
      "ref": "3:164",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:12",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:31",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:36",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:60",
+     "relation": "mentioned"
     },
     {
      "ref": "6:65",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "7:14",
+     "relation": "mentioned"
     },
     {
      "ref": "7:103",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:74",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "10:75",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "16:36",
-     "relation": "thematic"
-    },
-    {
-     "ref": "16:38",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:5",
-     "relation": "thematic"
-    },
-    {
-     "ref": "19:15",
-     "relation": "thematic"
-    },
-    {
-     "ref": "22:5",
-     "relation": "thematic"
-    },
-    {
-     "ref": "22:7",
-     "relation": "thematic"
-    },
-    {
-     "ref": "25:41",
-     "relation": "thematic"
-    },
-    {
-     "ref": "28:59",
-     "relation": "thematic"
-    },
-    {
-     "ref": "30:56",
-     "relation": "thematic"
+     "ref": "15:36",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "2:259",
+     "span": "قال: بقيت يوماً أو بعض يوم، فأخبره بأنه بقي ميتاً مائة عام، وأمره أن ينظر إلى طعامه وشرابه، وكيف حفظهما الله من التغيُّر هذه المدة الطويلة، وأمره أن ينظر إلى حماره كيف أحياه الله بعد أن كان عظاماً متفرقة، وقال له: ولنجعلك آية للناس، أي: دلالة ظاهرة على قدرة الله على البعث بعد الموت، وأمره أن ينظر إل"
+    },
     {
      "ref": "3:164",
      "span": "لقد أنعم الله على المؤمنين من العرب؛ إذ بعث فيهم رسولاً من أنفسهم، يتلو عليهم آيات القرآن، ويطهرهم من الشرك والأخلاق الفاسدة، ويعلمهم القرآن والسنة، وإن كانوا من قبل هذا الرسول لفي غيٍّ وجهل ظاهر."
     },
     {
-     "ref": "7:103",
-     "span": "ثم بعثنا من بعد الرسل المتقدم ذِكْرهم موسى بن عمران بمعجزاتنا البينة إلى فرعون وقومه، فجحدوا وكفروا بها ظلماً منهم وعناداً، فانظر -أيها الرسول- متبصراً كيف فعلنا بهم وأغرقناهم عن آخرهم بمرأى من موسى وقومه؟"
-    },
-    {
-     "ref": "10:74",
-     "span": "ثم بعثنا من بعد نوح رسلاً إلى أقوامهم (هوداً وصالحاً وإبراهيم ولوطاً وشعيباً وغيرَهم) فجاء كلُّ رسول قومه بالمعجزات الدالة على رسالته، وعلى صحة ما دعاهم إليه، فما كانوا ليصدِّقوا ويعملوا بما كذَّب به قوم نوح ومَن سبقهم من الأمم الخالية."
+     "ref": "7:14",
+     "span": "قال إبليس لله -جل وعلا- حينما يئس من رحمته: أمهلني إلى يوم البعث؛ وذلك لأتمكن من إغواء مَن أقدر عليه من بني آدم."
     }
    ]
   },
@@ -6164,63 +7175,63 @@
    "verses": [
     {
      "ref": "2:202",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:212",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:284",
+     "relation": "mentioned"
     },
     {
      "ref": "3:19",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:27",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:37",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:199",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:4",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:52",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:69",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:5",
+     "relation": "mentioned"
     },
     {
      "ref": "13:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "13:21",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "13:40",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "13:41",
-     "relation": "thematic"
-    },
-    {
-     "ref": "14:41",
-     "relation": "thematic"
-    },
-    {
-     "ref": "14:51",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6239,7 +7250,7 @@
    ]
   },
   {
-   "id": "الجزاء",
+   "id": "الجزا",
    "name": "الجزاء",
    "aliases": [
     "جزاء",
@@ -6251,6 +7262,14 @@
    "level": 2,
    "definition": null,
    "definition_candidates": [
+    {
+     "phrase": "جُزْءًا",
+     "meaning": "نَصِيبًا.",
+     "book": "السراج في بيان غريب القرآن",
+     "author": "محمد بن عبد العزيز الخضيري",
+     "book_id": 491,
+     "locator": "43:15"
+    },
     {
      "phrase": "جَزَاءً",
      "meaning": "أُغْرِقُوا انْتِصَارًا مِنَّا لِنُوحٍ - عليه السلام -، وَعُقُوبَةً لَهُمْ عَلَى كُفْرِهِمْ.",
@@ -6271,79 +7290,66 @@
    "verses": [
     {
      "ref": "2:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:191",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:260",
+     "relation": "mentioned"
     },
     {
      "ref": "5:38",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "6:160",
-     "relation": "thematic"
+     "ref": "5:95",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:138",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "6:139",
+     "relation": "mentioned"
     },
     {
      "ref": "9:26",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:82",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:95",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:121",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:4",
+     "relation": "mentioned"
     },
     {
      "ref": "10:27",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "12:25",
-     "relation": "thematic"
-    },
-    {
-     "ref": "12:88",
-     "relation": "thematic"
-    },
-    {
-     "ref": "16:31",
-     "relation": "thematic"
-    },
-    {
-     "ref": "17:63",
-     "relation": "thematic"
-    },
-    {
-     "ref": "18:88",
-     "relation": "thematic"
-    },
-    {
-     "ref": "20:76",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
-   "tafsir_map": [
-    {
-     "ref": "2:85",
-     "span": "فليس جزاء مَن يفعل ذلك منكم إلا ذُلّاً وفضيحة في الدنيا."
-    },
-    {
-     "ref": "2:191",
-     "span": "مثل ذلك الجزاء الرادع يكون جزاء الكافرين."
-    },
-    {
-     "ref": "5:85",
-     "span": "فجزاهم الله بما قالوا من الاعتزاز بإيمانهم بالإسلام، وطلبهم أن يكونوا مع القوم الصالحين، جنات تجري من تحت قصورها وأشجارها الأنهار، ماكثين فيها لا يخرجون منها، ولا يُحوَّلون عنها، وذلك جزاء إحسانهم في القول والعمل."
-    }
-   ]
+   "tafsir_map": []
   },
   {
    "id": "الثواب",
@@ -6369,39 +7375,39 @@
    "verses": [
     {
      "ref": "3:145",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:148",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:195",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:134",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "18:31",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "18:44",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "18:46",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "19:76",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "28:80",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6435,63 +7441,63 @@
    "verses": [
     {
      "ref": "2:196",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:211",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:11",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:2",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:98",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:165",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:167",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:13",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:25",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:48",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:52",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "13:6",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "13:32",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "38:14",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "40:3",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6565,67 +7571,71 @@
    ],
    "verses": [
     {
+     "ref": "2:25",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:35",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:82",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:111",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:214",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:221",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:265",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:266",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:15",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:133",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:136",
+     "relation": "mentioned"
     },
     {
      "ref": "3:142",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:185",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
-     "ref": "4:124",
-     "relation": "thematic"
+     "ref": "3:195",
+     "relation": "mentioned"
     },
     {
-     "ref": "5:72",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:19",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:22",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:27",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:40",
-     "relation": "thematic"
+     "ref": "3:198",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "2:25",
+     "span": "ولهم في الجنَّات زوجات مطهَّرات من كل ألوان الدنس الحسيِّ كالبول والحيض، والمعنوي كالكذب وسوء الخُلُق."
+    },
     {
      "ref": "2:35",
      "span": "وقال الله: يا آدم اسكن أنت وزوجك حواء الجنة، وتمتعا بثمارها تمتعاً هنيئاً واسعاً في أي مكان تشاءان فيها، ولا تقربا هذه الشجرة حتى لا تقعا في المعصية، فتصيرا من المتجاوزين أمر الله."
@@ -6633,10 +7643,6 @@
     {
      "ref": "2:82",
      "span": "وحكم الله الثابتُ في مقابل هذا: أنَّ الذين صدَّقوا بالله ورسله تصديقاً خالصاً، وعملوا الأعمال المتفقة مع شريعة الله التي أوحاها إلى رسله، هؤلاء يلازمون الجنة في الآخرة ملازمةً دائمةً لا تنقطع."
-    },
-    {
-     "ref": "2:111",
-     "span": "ادَّعى كلٌّ من اليهود والنصارى أن الجنة خاصة بطائفته لا يدخلها غيرهم، تلك أوهامهم الفاسدة."
     }
    ]
   },
@@ -6656,63 +7662,63 @@
    "verses": [
     {
      "ref": "2:24",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:39",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:80",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:81",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:126",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:167",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:174",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:175",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:201",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:206",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:217",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:221",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:257",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:266",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:275",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6745,63 +7751,63 @@
    "verses": [
     {
      "ref": "2:178",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:180",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:228",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:229",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:231",
+     "relation": "mentioned"
     },
     {
      "ref": "2:232",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:233",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:234",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:236",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:240",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:241",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:263",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:104",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:110",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:114",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:6",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:19",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6810,12 +7816,12 @@
      "span": "وللنساء حقوق على الأزواج، مثل التي عليهن، على الوجه المعروف، وللرجال على النساء منزلة زائدة من حسن الصحبة والعشرة بالمعروف والقِوامة على البيت ومِلْك الطلاق."
     },
     {
-     "ref": "2:236",
-     "span": "وهذه المتعة تجب بحسب حال الرجل المطلِّق: على الغني قَدْر سَعَة رزقه، وعلى الفقير قَدْر ما يملكه، متاعاً على الوجه المعروف شرعاً، وهو حق ثابت على الذين يحسنون إلى المطلقات وإلى أنفسهم بطاعة الله."
+     "ref": "2:229",
+     "span": "الطلاق الذي تحصل به الرجعة مرتان، واحدة بعد الأخرى، فحكم الله بعد كل طلقة هو إمساك المرأة بالمعروف، وحسن العشرة بعد مراجعتها، أو تخلية سبيلها مع حسن معاملتها بأداء حقوقها، وألَّا يذكرها مطلقها بسوء."
     },
     {
-     "ref": "2:241",
-     "span": "وللمطلقات متاع من كسوة ونفقة على الوجه المعروف المستحسن شرعاً، حقّاً على الذين يخافون الله ويتقونه في أمره ونهيه."
+     "ref": "2:236",
+     "span": "وهذه المتعة تجب بحسب حال الرجل المطلِّق: على الغني قَدْر سَعَة رزقه، وعلى الفقير قَدْر ما يملكه، متاعاً على الوجه المعروف شرعاً، وهو حق ثابت على الذين يحسنون إلى المطلقات وإلى أنفسهم بطاعة الله."
     }
    ]
   },
@@ -6876,51 +7882,63 @@
    "verses": [
     {
      "ref": "3:104",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:110",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:114",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:79",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:157",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:67",
+     "relation": "mentioned"
     },
     {
      "ref": "9:71",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:112",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:58",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "15:62",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:22",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:83",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "16:90",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "21:50",
+     "relation": "mentioned"
     },
     {
      "ref": "22:41",
-     "relation": "thematic"
-    },
-    {
-     "ref": "22:72",
-     "relation": "thematic"
-    },
-    {
-     "ref": "29:29",
-     "relation": "thematic"
-    },
-    {
-     "ref": "31:17",
-     "relation": "thematic"
-    },
-    {
-     "ref": "58:2",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -6962,78 +7980,78 @@
    ],
    "verses": [
     {
+     "ref": "2:23",
+     "relation": "mentioned"
+    },
+    {
      "ref": "2:133",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:140",
+     "relation": "mentioned"
     },
     {
      "ref": "2:143",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:282",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:283",
+     "relation": "mentioned"
     },
     {
      "ref": "3:99",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:140",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:33",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:41",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:69",
+     "relation": "mentioned"
     },
     {
      "ref": "4:72",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:79",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:135",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:159",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:166",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:8",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:44",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:117",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:144",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "2:140",
+     "span": "وقد أخبر في القرآن بأنهم كانوا حنفاء مسلمين، ولا أحد أظلم منكم حين تخفون شهادة ثابتة عندكم من الله تعالى، وتدَّعون خلافها افتراء على الله."
+    },
     {
      "ref": "2:143",
      "span": "وكما هديناكم -أيها المسلمون- إلى الطريق الصحيح في الدين، جعلناكم أمة خياراً عدولاً؛ لتشهدوا على الأمم في الآخرة أن رسلهم بلَّغتهم رسالات ربهم، ويكونَ الرسول في الآخرة -كذلك- شهيداً عليكم أنَّه بَلَّغكم رسالة ربه."
     },
     {
-     "ref": "4:41",
-     "span": "فكيف يكون حال الناس يوم القيامة، إذا جاء الله من كل أمة برسولها ليشهد عليها بما عملت، وجاء بك -أيها الرسول- لتكون شهيداً على أمتك أنك بلَّغتهم رسالة ربِّك؟"
-    },
-    {
-     "ref": "4:79",
-     "span": "وبعثناك -أيها الرسول- لعموم الناس رسولاً تبلغهم رسالة ربك، وكفى بالله شهيداً على صدق رسالتك."
+     "ref": "2:282",
+     "span": "فإن كان المدين لا يحسن التصرف في ماله، أو كان صغيراً أو مجنوناً، أو لا يستطيع النطق لخَرَسٍ به أو عدم قدرة كاملة على الكلام، فليتولَّ الإملاء عن المدين القائمُ بأمره، واطلبوا شهادة رجلين مسلمَيْن بالِغَيْن عاقلَيْن من أهل العدالة."
     }
    ]
   },
@@ -7053,63 +8071,63 @@
    "verses": [
     {
      "ref": "2:107",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:120",
-     "relation": "thematic"
-    },
-    {
-     "ref": "2:142",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:257",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:282",
+     "relation": "mentioned"
     },
     {
      "ref": "3:28",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:68",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:175",
+     "relation": "mentioned"
     },
     {
      "ref": "4:76",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:89",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:135",
+     "relation": "mentioned"
     },
     {
      "ref": "4:139",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:144",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:51",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:55",
+     "relation": "mentioned"
     },
     {
      "ref": "5:57",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:81",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:51",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:70",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -7122,8 +8140,8 @@
      "span": "ولئن اتبعت أهواء هؤلاء بعد الذي جاءك من الوحي ما لك عند الله مِن وليٍّ ينفعك، ولا نصير ينصرك."
     },
     {
-     "ref": "3:28",
-     "span": "ينهى الله المؤمنين أن يتخذوا الكافرين أولياء بالمحبة والنصرة من دون المؤمنين، ومَن يتولهم فقد برِئ من الله، والله بريء منه، إلَّا أن تكونوا ضعافاً خائفين فقد رخَّص الله لكم في مهادنتهم اتقاء لشرهم، حتى تقوى شوكتكم."
+     "ref": "3:68",
+     "span": "والله وليُّ المؤمنين به المتبعين شرعه."
     }
    ]
   },
@@ -7143,63 +8161,63 @@
    "verses": [
     {
      "ref": "3:96",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:92",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:155",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:54",
-     "relation": "thematic"
-    },
-    {
-     "ref": "7:96",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "7:137",
-     "relation": "thematic"
-    },
-    {
-     "ref": "11:48",
-     "relation": "thematic"
-    },
-    {
-     "ref": "11:73",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:1",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "19:31",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "21:50",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "21:71",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "21:81",
-     "relation": "thematic"
-    },
-    {
-     "ref": "23:14",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "23:29",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "24:35",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "24:61",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "28:30",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "34:18",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "37:113",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -7218,7 +8236,7 @@
    ]
   },
   {
-   "id": "الشفاء",
+   "id": "الشفا",
    "name": "الشفاء",
    "aliases": [
     "شفاء",
@@ -7228,23 +8246,59 @@
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
    "level": 2,
    "definition": null,
-   "definition_candidates": [],
+   "definition_candidates": [
+    {
+     "phrase": "شَفَا",
+     "meaning": "طَرَفِ.",
+     "book": "السراج في بيان غريب القرآن",
+     "author": "محمد بن عبد العزيز الخضيري",
+     "book_id": 491,
+     "locator": "9:109"
+    },
+    {
+     "phrase": "شَفَا",
+     "meaning": "حَافَّةِ.",
+     "book": "السراج في بيان غريب القرآن",
+     "author": "محمد بن عبد العزيز الخضيري",
+     "book_id": 491,
+     "locator": "3:103"
+    }
+   ],
    "verses": [
     {
+     "ref": "3:103",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:14",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "9:109",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:57",
+     "relation": "mentioned"
+    },
+    {
      "ref": "16:69",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "17:82",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "26:80",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "41:44",
+     "relation": "mentioned"
     }
    ],
-   "tafsir_map": [
-    {
-     "ref": "16:69",
-     "span": "يخرج من بطون النحل عسل مختلف الألوان مِن بياض وصفرة وحمرة وغير ذلك، فيه شفاء للناس من الأمراض."
-    }
-   ]
+   "tafsir_map": []
   },
   {
    "id": "الفتنه",
@@ -7303,63 +8357,63 @@
    "verses": [
     {
      "ref": "2:102",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:191",
+     "relation": "mentioned"
     },
     {
      "ref": "2:193",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:217",
+     "relation": "mentioned"
     },
     {
      "ref": "3:7",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:91",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "5:71",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "6:23",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:25",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:28",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:39",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "8:73",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:47",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:48",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "9:49",
-     "relation": "thematic"
-    },
-    {
-     "ref": "9:126",
-     "relation": "thematic"
-    },
-    {
-     "ref": "10:85",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
@@ -7387,11 +8441,81 @@
     "صالحا"
    ],
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
-   "level": 3,
+   "level": 2,
    "definition": null,
    "definition_candidates": [],
-   "verses": [],
-   "tafsir_map": []
+   "verses": [
+    {
+     "ref": "2:25",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:62",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:82",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:130",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:277",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:39",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:46",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:57",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:114",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:34",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:57",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:69",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:122",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:124",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:173",
+     "relation": "mentioned"
+    }
+   ],
+   "tafsir_map": [
+    {
+     "ref": "3:39",
+     "span": "فنادته الملائكة وهو واقف بين يدي الله في مكان صلاته يدعوه: أن الله يخبرك بخبر يسرُّك، وهو أنك ستُرزَق بولد اسمه يحيى، يُصَدِّق بكلمة من الله -وهو عيسى بن مريم عليه السلام-، ويكون يحيى سيداً في قومه، له المكانة والمنزلة العالية، وحصوراً لا يأتي الذنوب والشهوات الضارة، ويكون نبيّاً من الصالحين الذين ب"
+    },
+    {
+     "ref": "3:46",
+     "span": "وهذا تكليم النبوَّة والدعوة والإرشاد، وهو معدود من أهل الصلاح والفضل في قوله وعمله."
+    }
+   ]
   },
   {
    "id": "الموت",
@@ -7409,66 +8533,70 @@
    "verses": [
     {
      "ref": "2:19",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:56",
+     "relation": "mentioned"
     },
     {
      "ref": "2:94",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:133",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:164",
+     "relation": "mentioned"
     },
     {
      "ref": "2:180",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "2:243",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:259",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:119",
+     "relation": "mentioned"
     },
     {
      "ref": "3:143",
-     "relation": "thematic"
-    },
-    {
-     "ref": "3:145",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:168",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "3:185",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:15",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:18",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "4:78",
-     "relation": "thematic"
-    },
-    {
-     "ref": "4:100",
-     "relation": "thematic"
-    },
-    {
-     "ref": "5:106",
-     "relation": "thematic"
-    },
-    {
-     "ref": "6:61",
-     "relation": "thematic"
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
+    {
+     "ref": "2:56",
+     "span": "فهذا الموت عقوبة لهم، ثم بعثهم الله لاستيفاء آجالهم."
+    },
     {
      "ref": "2:133",
      "span": "أكنتم -أيها اليهود- حاضرين حين جاء الموتُ يعقوبَ، إذ جمع أبناءه وسألهم: ما تعبدون من بعد موتي؟"
@@ -7476,10 +8604,6 @@
     {
      "ref": "2:180",
      "span": "فرض الله عليكم إذا حضر أحدَكم علاماتُ الموت ومقدماتُه -إن ترك مالاً- الوصية بجزء من ماله للوالدين والأقربين مع مراعاة العدل؛ فلا يدع الفقير ويوصي للغني، ولا يتجاوز الثلث، وذلك حق ثابت يعمل به أهل التقوى الذين يخافون الله."
-    },
-    {
-     "ref": "2:243",
-     "span": "ألم تعلم -أيها الرسول- قصة الذين فرُّوا من أرضهم ومنازلهم، وهم ألوف كثيرة؛ خشية الموت من الطاعون أو القتال، فقال لهم الله: موتوا، فماتوا دفعة واحدة عقوبة على فرارهم من قدر الله، ثم أحياهم الله تعالى بعد مدة؛ ليستوفوا آجالهم، وليتعظوا ويتوبوا؟"
     }
    ]
   },
@@ -7492,11 +8616,85 @@
     "القيامه"
    ],
    "scope": "تعريف لفظي من مصدر، وليس حكمًا شرعيًا.",
-   "level": 3,
+   "level": 2,
    "definition": null,
    "definition_candidates": [],
-   "verses": [],
-   "tafsir_map": []
+   "verses": [
+    {
+     "ref": "2:85",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:113",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:174",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "2:212",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:55",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:77",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:161",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:180",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:185",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "3:194",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:87",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:109",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:141",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "4:159",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "5:14",
+     "relation": "mentioned"
+    }
+   ],
+   "tafsir_map": [
+    {
+     "ref": "2:85",
+     "span": "ويوم القيامة يردُّهم الله إلى أفظع العذاب في النار."
+    },
+    {
+     "ref": "2:113",
+     "span": "كذلك قال الذين لا يعلمون من مشركي العرب وغيرهم مثلَ قولهم، أي قالوا لكل ذي دين: لست على شيء، فالله يفصل بينهم يوم القيامة فيما اختلفوا فيه مِن أمر الدين، ويجازي كُلّاً بعمله."
+    },
+    {
+     "ref": "2:174",
+     "span": "إن الذين يُخْفون ما أنزل الله في كتبه من صفة محمد ﷺ وغير ذلك من الحق، ويحرصون على أخذ عوض قليل من عرض الحياة الدنيا مقابل هذا الإخفاء، هؤلاء ما يأكلون في مقابلة كتمان الحق إلا نارَ جهنم تتأجج في بطونهم، ولا يكلمهم الله يوم القيامة لغضبه وسخطه عليهم، ولا يطهرهم مِن دَنَس ذنوبهم وكفرهم، ولهم عذاب موجع"
+    }
+   ]
   },
   {
    "id": "التسبيح",
@@ -7513,66 +8711,70 @@
    "definition_candidates": [],
    "verses": [
     {
-     "ref": "17:93",
-     "relation": "thematic"
+     "ref": "2:32",
+     "relation": "mentioned"
     },
     {
-     "ref": "21:20",
-     "relation": "thematic"
+     "ref": "2:116",
+     "relation": "mentioned"
     },
     {
-     "ref": "21:33",
-     "relation": "thematic"
+     "ref": "3:41",
+     "relation": "mentioned"
     },
     {
-     "ref": "36:40",
-     "relation": "thematic"
+     "ref": "3:191",
+     "relation": "mentioned"
     },
     {
-     "ref": "39:75",
-     "relation": "thematic"
+     "ref": "4:171",
+     "relation": "mentioned"
     },
     {
-     "ref": "40:7",
-     "relation": "thematic"
+     "ref": "5:116",
+     "relation": "mentioned"
     },
     {
-     "ref": "41:38",
-     "relation": "thematic"
+     "ref": "6:100",
+     "relation": "mentioned"
     },
     {
-     "ref": "42:5",
-     "relation": "thematic"
+     "ref": "7:143",
+     "relation": "mentioned"
     },
     {
-     "ref": "57:1",
-     "relation": "thematic"
+     "ref": "7:206",
+     "relation": "mentioned"
     },
     {
-     "ref": "59:1",
-     "relation": "thematic"
+     "ref": "9:31",
+     "relation": "mentioned"
     },
     {
-     "ref": "61:1",
-     "relation": "thematic"
+     "ref": "10:10",
+     "relation": "mentioned"
     },
     {
-     "ref": "87:1",
-     "relation": "thematic"
+     "ref": "10:18",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "10:68",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "12:108",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "15:98",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
     {
-     "ref": "17:93",
-     "span": "قل -أيها الرسول- متعجباً مِن تعنُّت هؤلاء الكفار: سبحان ربي!!"
-    },
-    {
-     "ref": "41:38",
-     "span": "فإن استكبر هؤلاء المشركون عن السجود لله، فإن الملائكة الذين عند ربك لا يستكبرون عن ذلك، بل يسبحون له، وينزِّهونه عن كل نقص بالليل والنهار، وهم لا يَفْتُرون عن ذلك، ولا يملون."
-    },
-    {
-     "ref": "42:5",
-     "span": "تكاد السموات يتشقَّقْنَ، كل واحدة فوق التي تليها؛ من عظمة الرحمن وجلاله تبارك وتعالى، والملائكة يسبحون بحمد ربهم، وينزهونه عما لا يليق به، ويسألون ربهم المغفرة لذنوب مَن في الأرض مِن أهل الإيمان به."
+     "ref": "10:10",
+     "span": "دعاؤهم في الجنة التسبيح (سبحانك اللَّهُمَّ)، وتحية الله وملائكته لهم، وتحية بعضهم بعضاً في الجنة (سلام)، وآخر دعائهم قولهم: «الحمد لله رب العالمين» أي: الشكر والثناء لله خالق المخلوقات ومربِّيها بنعمه."
     }
    ]
   },
@@ -7590,12 +8792,28 @@
    "definition_candidates": [],
    "verses": [
     {
+     "ref": "12:91",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "20:84",
+     "relation": "mentioned"
+    },
+    {
      "ref": "20:96",
-     "relation": "thematic"
+     "relation": "mentioned"
     },
     {
      "ref": "48:29",
-     "relation": "thematic"
+     "relation": "mentioned"
+    },
+    {
+     "ref": "59:9",
+     "relation": "mentioned"
+    },
+    {
+     "ref": "79:38",
+     "relation": "mentioned"
     }
    ],
    "tafsir_map": [
