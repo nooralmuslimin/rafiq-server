@@ -188,8 +188,11 @@ def main_run(root, out_path, label):
         }
         exact = quran_text(main, item)
         if exact:
+            # نص الآية ممكن ييجي في ayah_text (التطبيق بيقراه من نسخته) أو في
+            # text؛ المقياس إن الرد يحمل نص الآية بالظبط في أي مكان منه.
+            body = normalize(text) + " " + normalize(out.get("ayah_text") or "")
             row["ayah_exact"] = all(
-                normalize(t or "") and normalize(t) in normalize(text) for t in exact)
+                normalize(t or "") and normalize(t) in body for t in exact)
         rows.append(row)
         print(json.dumps({k: row[k] for k in ("id", "kind", "code", "chars",
                                               "unsupported_sentences")},

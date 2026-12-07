@@ -61,7 +61,11 @@ def assert_real_tafsir(out, surah, ayah):
     assert out["text"].strip(), out
     assert out["tafsir"].strip(), out
     assert out["ayah_text"] == QURAN.get(surah, ayah)
-    assert QURAN.get(surah, ayah) in out["text"]
+    # نص الآية في ayah_text بس: التطبيق بيقراه من نسخته. text بيفتح بالمرجع
+    # وبعده الشرح، عشان السؤال «ما تفسير …» ياخد تفسيرًا.
+    assert QURAN.get(surah, ayah) not in out["text"]
+    assert out["text"].startswith("سورة "), out["text"]
+    assert "\n" in out["text"], out["text"]
     assert out["grounded_on"], out
 
 
@@ -77,6 +81,8 @@ def test_tafsir_survives_a_dead_model():
     for surah, ayah, query in AYAH_CASES:
         out = ask(query, DeadClient())
         assert_real_tafsir(out, surah, ayah)
+        # الموديل ما كتبش حاجة: التفسير المحفوظ نفسه هو اللي بيتقرا ويسمع.
+        assert out["tafsir"] in out["text"], out["text"]
 
 
 def test_tafsir_with_a_clean_model_answer_keeps_both_parts():

@@ -1227,8 +1227,10 @@ class ChatService:
     def _tafsir_reply(self, target, rows, prose="", note=""):
         """رد تفسير آية: النص القرآني حرفيًا من quran.json، والتفسير من الملف المحفوظ.
 
-        كلام الموديل (لو عدّى البوابات) بيتحط الأول كشرح، وبعده نص الآية بسطر
-        مرجعها. لو الموديل ما كتبش حاجة، الرد بيبقى التفسير المحفوظ نفسه.
+        الرد بيفتح بسطر مرجع الآية وبعده الشرح: كلام الموديل لو عدّى البوابات،
+        أو التفسير المحفوظ لو الموديل ما كتبش حاجة. نص الآية نفسه بيتحط في
+        ayah_text بس، لأن التطبيق بيقراها من نسخته؛ لو كتبناها في text كمان
+        هتتكرر على الشاشة.
         """
         surah, ayah = target
         focus = [r for r in rows if (r["surah"], r["ayah"]) == (surah, ayah)] if ayah else []
@@ -1252,9 +1254,12 @@ class ChatService:
             if extra:
                 body = (body + "\n\nنفس المعنى في: " + "؛ ".join(extra)).strip()
         if ayah_text:
-            ref = "سورة %s، الآية %s\n%s" % (self.router.index.name(surah), _ar(ayah), ayah_text)
-            body = (body + "\n\n" + ref).strip() if body else ref
-        if not body:
+            # المرجع الأول، وبعده الشرح: السؤال «ما تفسير …» لازم ياخد تفسيرًا.
+            ref = "سورة %s، الآية %s" % (self.router.index.name(surah), _ar(ayah))
+            if not body:
+                body = bundled
+            body = (ref + "\n" + body).strip() if body else ref
+        elif not body:
             body = bundled
         if not body:
             return None
