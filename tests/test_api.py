@@ -259,10 +259,12 @@ def test_copy_matches_refusal():
 
 # ---------- الحماية ----------
 
-def test_rate_limit_uses_last_hop():
-    # أول قيمة في X-Forwarded-For بيكتبها العميل؛ الحد لازم يتحسب على آخر قيمة
-    def post(first):
-        h = dict(KEY, **{"x-forwarded-for": "%s, 7.7.7.9" % first})
+def test_rate_limit_uses_first_hop_not_last():
+    # أول قيمة في X-Forwarded-For بتكتبها الاستضافة، وآخر قيمة العميل يقدر
+    # يزوّرها (اتجرب لايف: ٣٢ طلب بـ٣٢ قيمة أخيرة مختلفة كلهم عدّوا).
+    # فالحد لازم يتحسب على أول قيمة، وإلا الزائر يعدّي من غير أي حد.
+    def post(tail):
+        h = dict(KEY, **{"x-forwarded-for": "7.7.7.9, %s" % tail})
         return client.post("/ask", json={"query": "تفسير الفاتحة"}, headers=h).status_code
 
     codes = [post("10.1.1.%d" % i) for i in range(32)]
