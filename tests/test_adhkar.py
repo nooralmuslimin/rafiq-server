@@ -80,14 +80,18 @@ def test_quran_word_questions_are_not_swallowed_by_azkar():
     assert main.adhkar.answer(normalize("اشرحلي سورة الإخلاص")) is None
 
 
-def test_no_source_logs_the_query_text(caplog):
+def test_no_source_logs_metadata_not_the_query_text(caplog):
     import logging as _l
-    # بطبقة الأدلة شغالة: سؤال مالوش مصدر لازم يتوقف قبل الموديل ويتسجل نصه.
+    # بطبقة الأدلة شغالة: سؤال مالوش مصدر لازم يتوقف قبل الموديل، ويتسجل
+    # نوعه وبصمته وطوله، من غير نص السؤال نفسه.
     svc = chat_mod.ChatService(main.router, main.retriever, main.quran, "", "",
                                client=FakeClient(), adhkar=main.adhkar,
                                evidence_enabled=True)
+    question = "كلام غريب مالوش علاقة بأي حاجة"
     with caplog.at_level(_l.WARNING):
-        out = run(svc.answer("كلام غريب مالوش علاقة بأي حاجة"))
+        out = run(svc.answer(question))
     assert out["kind"] in ("out_of_scope", "no_context")
     assert "chat_no_source" in caplog.text
-    assert "كلام غريب" in caplog.text
+    assert "qhash=" in caplog.text and "qwords=" in caplog.text
+    assert "كلام غريب" not in caplog.text
+    assert question not in caplog.text

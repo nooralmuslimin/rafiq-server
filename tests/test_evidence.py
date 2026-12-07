@@ -192,3 +192,37 @@ def test_trace_line_carries_the_audit_fields(caplog):
     for key in ("intent", "decision", "evidence", "coverage", "claims", "reason"):
         assert key in payload, key
     assert payload["evidence"]
+
+
+def test_no_log_line_ever_carries_the_question_text(caplog):
+    """الخصوصية: السؤال اللي شخص سأله عن دين مايتكتبش في اللوج.
+
+    اللي بيتسجل: التصنيف، الطول، البصمة، الأدلة بأرقامها، وحكم التغطية.
+    """
+    import logging as _l
+    question = "ايه تفسير آية الكرسي"
+    with caplog.at_level(_l.DEBUG):
+        run(service().answer(question))
+    assert caplog.records, "expected log records"
+    joined = "\n".join(r.getMessage() for r in caplog.records)
+    assert "chat_trace" in joined
+    for token in normalize(question).split():
+        assert token not in joined, token
+
+
+def test_trace_logs_coverage_and_claims_without_their_text(caplog):
+    import logging as _l
+    with caplog.at_level(_l.INFO, logger="rafiq.chat"):
+        run(service().answer("ايه تفسير آية الكرسي"))
+    line = [r for r in caplog.records if "chat_trace" in r.getMessage()][-1].getMessage()
+    payload = json.loads(line.split("chat_trace ", 1)[1])
+    assert payload["qhash"] and len(payload["qhash"]) == 10
+    assert payload["qchars"] > 0 and payload["qwords"] > 0
+    assert payload["coverage"], payload
+    for part in payload["coverage"]:
+        assert "part" not in part and "phash" in part and "pwords" in part, part
+    for claim in payload["claims"]:
+        assert "text" not in claim and "span" not in claim, claim
+        assert "chash" in claim and "clen" in claim, claim
+    for failure in payload["failures"]:
+        assert "text" not in failure, failure

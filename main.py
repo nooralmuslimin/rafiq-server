@@ -425,9 +425,8 @@ def _never_empty(result, query, reason=""):
         _log_chat_out(result)
         return result
     logging.getLogger("rafiq.chat").warning(
-        "chat_empty_body qhash=%s kind=%s reason=%s",
-        hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
-        result.get("kind"), reason)
+        "chat_empty_body %s kind=%s reason=%s",
+        chat_mod.qmeta(query), result.get("kind"), reason)
     if reason.startswith("status_429") or reason == "network":
         # مشغول مش زي «المصدر مش بيغطي»: لازم المستخدم يعرف إن المشكلة وقتية.
         result["text"] = chat_mod.BUSY_LINE

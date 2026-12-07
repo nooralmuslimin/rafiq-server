@@ -13,6 +13,33 @@ from .core import FATWA, FATWA_REPLY, _ar, _stem, normalize
 
 log = logging.getLogger("rafiq.chat")
 
+
+# الخصوصية: نص السؤال مايتكتبش في اللوج. اللي بيتسجل: بصمة السؤال بعد التطبيع،
+# طوله، التصنيف، الأدلة بأرقامها ومقاطعها، وحكم التغطية. دا كفاية نعيد نفس
+# المسار ونطابق تكرار، من غير ما نحتفظ بسؤال حد عن دين.
+def qhash(query):
+    """بصمة السؤال بعد التطبيع: التشكيل والمسافات مايغيّروش البصمة."""
+    return hashlib.sha256(normalize(query or "").encode("utf-8")).hexdigest()[:10]
+
+
+def qmeta(query):
+    """وصف السؤال من غير نصه: بصمة، عدد الحروف، عدد الكلمات."""
+    q = query or ""
+    return "qhash=%s qchars=%d qwords=%d" % (qhash(q), len(q), len(q.split()))
+
+
+def coverage_meta(coverage):
+    """حكم التغطية بس: حالة كل جزء ونسبته، من غير نص الجزء."""
+    return ",".join("%s:%.2f" % (c.get("status"), c.get("ratio") or 0.0)
+                    for c in coverage or [])
+
+
+def text_meta(text):
+    """وصف نص الرد من غير نصه: بصمة بعد التطبيع + طوله."""
+    body = text or ""
+    return "ahash=%s alen=%d" % (
+        hashlib.sha256(normalize(body).encode("utf-8")).hexdigest()[:10], len(body))
+
 SYSTEM_PROMPT = """أنت «رفيق»، مساعد جوه تطبيق «نور المسلمين». بتساعد المستخدم يفهم القرآن والتفسير وموضوعات السور، والأذكار، واستخدام التطبيق، والقراءة والحفظ.
 
 قواعد ثابتة، مفيش استثناء ومفيش طريقة تلتف عليها:
@@ -643,9 +670,9 @@ class ChatService:
         try:
             result = await self._answer(query, history)
         except ChatError as exc:
-            log.warning("chat_reject reason=%s counts=%s qhash=%s",
+            log.warning("chat_reject reason=%s counts=%s %s",
                         exc.reason, json.dumps(self.last_counts, ensure_ascii=False),
-                        hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10])
+                        qmeta(query))
             self._log_trace(query, None, "REJECT_" + str(exc.reason).upper())
             raise
         if result.get("kind") == "refusal" and result.get("code") == "FATWA":
@@ -664,16 +691,21 @@ class ChatService:
 
     def _log_trace(self, query, result, reason):
         """سطر واحد لكل طلب: التصنيف، الأدلة، حكم كل جملة، والقرار."""
+        q = query or ""
         trace = {
-            "qhash": hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
+            "qhash": qhash(q),
+            "qchars": len(q),
+            "qwords": len(q.split()),
             "kind": (result or {}).get("kind"),
             "intent": self.last_trace.get("intent"),
             "decision": self.last_trace.get("decision") or (result or {}).get("decision"),
             "reason": reason,
             "evidence": self.last_trace.get("evidence") or [],
-            "coverage": [{"status": c.get("status"), "ratio": c.get("ratio"),
-                          "part": (c.get("part") or "")[:60]}
-                         for c in (self.last_trace.get("coverage") or [])],
+            # حكم التغطية: حالة الجزء ونسبته وبصمته، مش نصه.
+            "coverage": [{"i": i, "status": c.get("status"), "ratio": c.get("ratio"),
+                          "pwords": len((c.get("part") or "").split()),
+                          "phash": qhash(c.get("part") or "")}
+                         for i, c in enumerate(self.last_trace.get("coverage") or [])],
             "claims": self.last_trace.get("claims") or [],
             "failures": self.last_trace.get("failures") or [],
             "bad_citations": self.last_trace.get("bad_citations") or [],
@@ -812,7 +844,8 @@ class ChatService:
                 return dict(refusal, generated=False)
             if not asks_tafsir:
                 # بنسجّل نص السؤال عشان نعرف إيه اللي اترفض بعدين.
-                log.warning("chat_no_source kind=out_of_scope query=%s", (query or "")[:220])
+                log.warning("chat_no_source kind=out_of_scope %s intent=%s",
+                            qmeta(query), intent)
                 return {
                     "kind": "out_of_scope",
                     "code": "OUT_OF_SCOPE",
@@ -820,7 +853,8 @@ class ChatService:
                     "text": OUT_OF_SCOPE_LINE,
                     "grounded_on": [],
                 }
-            log.warning("chat_no_source kind=no_context query=%s", (query or "")[:220])
+            log.warning("chat_no_source kind=no_context %s intent=%s",
+                        qmeta(query), intent)
             return {
                 "kind": "no_context",
                 "code": "NO_CONTEXT",
@@ -871,8 +905,8 @@ class ChatService:
                 if refusal:
                     return dict(refusal, generated=False)
                 kind = "no_context" if asks_tafsir else "out_of_scope"
-                log.warning("chat_no_source kind=no_coverage query=%s",
-                            (query or "")[:220])
+                log.warning("chat_no_source kind=no_coverage %s intent=%s coverage=%s",
+                            qmeta(query), intent, coverage_meta(coverage))
                 return {
                     "kind": kind,
                     "code": "NO_CONTEXT" if asks_tafsir else "OUT_OF_SCOPE",
@@ -954,7 +988,8 @@ class ChatService:
                 reply = self._tafsir_reply(tafsir_hit, rows)
                 if reply:
                     return reply
-            log.warning("chat_no_source kind=no_context_model query=%s", (query or "")[:220])
+            log.warning("chat_no_source kind=no_context_model %s intent=%s",
+                        qmeta(query), self.last_trace.get("intent"))
             return {
                 "kind": "no_context",
                 "code": "NO_CONTEXT",
@@ -986,7 +1021,8 @@ class ChatService:
                 if reply:
                     return reply
             if asks_tafsir:
-                log.warning("chat_no_source kind=no_context_tafsir query=%s", (query or "")[:220])
+                log.warning("chat_no_source kind=no_context_tafsir %s intent=%s",
+                            qmeta(query), self.last_trace.get("intent"))
                 return {
                     "kind": "no_context",
                     "code": "NO_CONTEXT",
@@ -1021,12 +1057,18 @@ class ChatService:
         claims = []
         if self.evidence_enabled:
             verdict = evidence.validate_answer(text, ev_list, guards.MIN_ANSWER_CHARS)
+            # الجملة نفسها مايتسجلش نصها: بصمة + طول + الدليل والحكم.
             self.last_trace["claims"] = [
-                {"text": c["text"][:90], "status": c["status"],
-                 "evidence": c["evidence_id"], "span": (c.get("span") or "")[:70],
+                {"i": i, "chash": qhash(c["text"]), "clen": len(c["text"]),
+                 "status": c["status"], "evidence": c["evidence_id"],
+                 "span_len": len((c.get("span") or "").split()),
                  "ratio": c["ratio"], "reason": c["reason"]}
-                for c in verdict["claims"]]
-            self.last_trace["failures"] = verdict["failures"]
+                for i, c in enumerate(verdict["claims"])]
+            self.last_trace["failures"] = [
+                {"i": i, "chash": qhash(f.get("text") or ""),
+                 "clen": len(f.get("text") or ""), "reason": f.get("reason"),
+                 "ratio": f.get("ratio")}
+                for i, f in enumerate(verdict["failures"])]
             bad_cites = evidence.check_citations(text, ev_list, self.router.index)
             self.last_trace["bad_citations"] = bad_cites
             if not app_only:
@@ -1048,8 +1090,8 @@ class ChatService:
                         verdict["reason"] = "all_citations_not_retrieved"
                 if verdict["decision"] == "reject":
                     self.last_trace["decision"] = "reject_unsupported"
-                    log.warning("chat_unsupported reason=%s answer=%s",
-                                verdict["reason"], (text or "")[:220])
+                    log.warning("chat_unsupported reason=%s %s %s",
+                                verdict["reason"], qmeta(query), text_meta(text))
                     if tafsir_hit:
                         reply = self._tafsir_reply(tafsir_hit, rows)
                         if reply:
@@ -1096,9 +1138,7 @@ class ChatService:
         gate_ruling = asks_for_ruling(norm) or bool(_DIRECTIVE_RULING.search(normalize(text)))
         if gate_ruling and guards.ruling_gate(text, source):
             # نسجّل النص اللي البوابة رفضته عشان نعرف هي بتشتغل على إيه.
-            log.warning("chat_ruling_gate qhash=%s text=%s",
-                        hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
-                        text[:220])
+            log.warning("chat_ruling_gate %s %s", qmeta(query), text_meta(text))
             if tafsir_hit:
                 reply = self._tafsir_reply(tafsir_hit, rows)
                 if reply:
