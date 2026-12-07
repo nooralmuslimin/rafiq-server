@@ -61,7 +61,7 @@ GLOBAL_LIMITS = {
 DAILY_LIMITS = {
     "/chat": int(os.getenv("RAFIQ_DAILY_CHAT", "1500")),
     "/ask": int(os.getenv("RAFIQ_DAILY_ASK", "20000")),
-    "/stt": int(os.getenv("RAFIQ_DAILY_STT", "300")),
+    "/stt": int(os.getenv("RAFIQ_DAILY_STT", "600")),
     "/recitation": int(os.getenv("RAFIQ_DAILY_RECITATION", "100000")),
 }
 # سقف لكل جهاز في اليوم: ده السقف اللي بيخص المستخدم نفسه.

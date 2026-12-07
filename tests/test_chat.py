@@ -392,3 +392,19 @@ def test_endpoint_waits_out_a_429_before_giving_up(monkeypatch):
                        headers={"x-app-key": "test-key", "x-forwarded-for": "10.5.5.8"}).json()
     assert once.calls == 2
     assert body["kind"] == "answer" and body["fallback"] is False
+
+
+def test_lenient_parser_handles_broken_json():
+    # مخرجات حقيقية بيكسرها الموديل الاحتياطي
+    cases = [
+        '{"in_scope": true, "answer": "سورة الملك فيها ثلاثون آية"',
+        '{"in_scope": true, "answer": "سطر أول\nسطر تاني"',
+        '```json\n{"in_scope": true, "answer": "رد"}\n```',
+        '{"in_scope": false, "answer": ""',
+    ]
+    for c in cases:
+        got = chat_mod.parse_model_output(c) or chat_mod.parse_model_output_lenient(c)
+        assert got is not None, c
+    got = chat_mod.parse_model_output_lenient('{"in_scope": true, "answer": "سطر أول\nسطر تاني"')
+    assert got[0] is True and "سطر" in got[1]
+    assert chat_mod.parse_model_output_lenient("كلام من غير JSON") is None

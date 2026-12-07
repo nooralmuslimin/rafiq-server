@@ -253,6 +253,47 @@ def parse_model_output(text):
     return bool(data.get("in_scope")), str(data.get("answer") or "")
 
 
+_IN_SCOPE_RE = re.compile(r'"in_scope"\s*:\s*(true|false)')
+_ANSWER_RE = re.compile(r'"answer"\s*:\s*"((?:[^"\\]|\\.)*)"', re.S)
+_ANSWER_OPEN = '"answer"'
+
+
+def parse_model_output_lenient(text):
+    """نفس النتيجة، بس لما الـJSON يطلع مكسور (قوس ناقص، اقتباس مش مهروب).
+
+    الموديل الاحتياطي بيكسر الـJSON أحيانًا، وده كان بيرجّع سطر «مش بيغطي»
+    لمستخدم عادي. البوابات كلها بتشتغل على النص بعد كده زي ما هي.
+    """
+    text = text or ""
+    m = _IN_SCOPE_RE.search(text)
+    if not m:
+        return None
+    am = _ANSWER_RE.search(text)
+    if am:
+        raw = am.group(1)
+        try:
+            answer = json.loads('"' + raw + '"')
+        except ValueError:
+            answer = raw.replace('\\"', '"').replace("\\n", "\n")
+    else:
+        at = text.find(_ANSWER_OPEN)
+        if at < 0:
+            answer = ""
+        else:
+            rest = text[at + len(_ANSWER_OPEN):].lstrip()
+            if rest.startswith(":"):
+                rest = rest[1:].lstrip()
+            if rest.startswith('"'):
+                rest = rest[1:]
+            rest = rest.rstrip()
+            if rest.endswith("}"):
+                rest = rest[:-1].rstrip()
+            if rest.endswith('"'):
+                rest = rest[:-1]
+            answer = rest
+    return m.group(1) == "true", answer.strip()
+
+
 def tafsir_part(query):
     """الجزء التفسيري بس من سؤال مختلط، عشان البحث يلاقي مصدره."""
     parts = re.split(r"[،,؟?]| و(?=\S)", query or "")
@@ -492,7 +533,7 @@ class ChatService:
                 if reply:
                     return reply
             raise
-        parsed = parse_model_output(raw)
+        parsed = parse_model_output(raw) or parse_model_output_lenient(raw)
         if parsed is None:
             # محاولة إصلاح واحدة: نطلب منه JSON صريح تاني قبل ما نستسلم.
             try:
@@ -500,7 +541,7 @@ class ChatService:
                     "role": "user",
                     "content": "ردّك لازم يكون JSON بس بالشكل ده: {\"in_scope\": true, \"answer\": \"...\"} من غير أي كلام حواليه.",
                 }])
-                parsed = parse_model_output(raw)
+                parsed = parse_model_output(raw) or parse_model_output_lenient(raw)
                 log.warning("chat_repair_json ok=%s", parsed is not None)
             except ChatError:
                 parsed = None
