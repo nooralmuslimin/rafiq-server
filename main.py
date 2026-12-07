@@ -24,6 +24,7 @@ from rafiq import chat as chat_mod
 from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
 from rafiq import tts as tts_mod
+from rafiq.adhkar import AdhkarIndex
 from rafiq.app_help import APP_HELP
 from rafiq.core import (
     CLARIFY_DEFAULT,
@@ -100,11 +101,12 @@ index = SurahIndex()
 store = TafsirStore()
 router = Router(index, store)
 quran = QuranText()
+adhkar = AdhkarIndex()
 retriever = Retriever(index, store, router)
 chat_service = chat_mod.ChatService(
     router, retriever, quran, APP_HELP, GROQ_API_KEY,
     model=CHAT_MODEL, gate_model=CHAT_GATE_MODEL, max_tokens=CHAT_MAX_TOKENS,
-    fallback_model=CHAT_FALLBACK_MODEL,
+    fallback_model=CHAT_FALLBACK_MODEL, adhkar=adhkar,
 )
 
 API_VERSION = "1.1"
