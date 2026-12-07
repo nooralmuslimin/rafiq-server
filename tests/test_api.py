@@ -321,3 +321,14 @@ def test_client_ip_prefers_real_connection_over_spoofed_header():
     assert main._client_ip(_FakeReq("127.0.0.1", "1.2.3.4, 9.9.9.9")) == "1.2.3.4"
     # عميل اختبار مش IP: آخر هوب
     assert main._client_ip(_FakeReq("testclient", "10.0.0.5")) == "10.0.0.5"
+
+
+def test_global_cap_bounds_abuse_even_when_every_ip_is_faked(monkeypatch):
+    # مفيش حد لكل IP ممكن نعتمد عليه (العميل بيكتب XFF). السقف الكلي هو الشبكة.
+    monkeypatch.setitem(main.GLOBAL_LIMITS, "/ask", 5)
+    def post(i):
+        h = dict(KEY, **{"x-forwarded-for": "203.0.113.%d" % i})
+        return client.post("/ask", json={"query": "تفسير الفاتحة"}, headers=h).status_code
+    codes = [post(i) for i in range(1, 12)]
+    assert 429 in codes
+    assert codes.count(200) <= 6

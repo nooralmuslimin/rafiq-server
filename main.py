@@ -42,6 +42,15 @@ MAX_QUERY = 500
 
 # سقوف يومية: مفتاح التطبيق موجود جوه الـAPK، فأي حد يقدر يستخرجه.
 # السقف اليومي هو اللي بيمنع إن حد يحرق رصيد Groq بتاع أحمد (نفس حساب التسميع).
+# سقف كلي لكل المسارات: مفيش حد لكل IP ممكن نعتمد عليه، لأن العميل بيقدر
+# يكتب X-Forwarded-For بنفسه (اتجرب لايف: ٣٢ طلب بـ٣٢ قيمة مختلفة كلهم عدّوا).
+# السقف ده بيحد أقصى الضرر لو حد لف على حد الـIP.
+GLOBAL_LIMITS = {
+    "/ask": int(os.getenv("RAFIQ_GLOBAL_ASK_PER_MIN", "240")),
+    "/stt": int(os.getenv("RAFIQ_GLOBAL_STT_PER_MIN", "20")),
+    "/recitation": int(os.getenv("RAFIQ_GLOBAL_RECITATION_PER_MIN", "900")),
+}
+
 DAILY_LIMITS = {
     "/ask": int(os.getenv("RAFIQ_DAILY_ASK", "20000")),
     "/stt": int(os.getenv("RAFIQ_DAILY_STT", "300")),
@@ -127,6 +136,28 @@ def _limited(bucket, ip):
     return 0
 
 
+def _over_global(bucket):
+    """True لو السقف الكلي للمسار اتعدّى في الدقيقة الأخيرة."""
+    limit = GLOBAL_LIMITS.get(bucket)
+    if not limit:
+        return False
+    now = time.time()
+    key = (bucket, "*")
+    with _hits_lock:
+        q = _hits.get(key)
+        if q is None:
+            q = deque()
+            _hits[key] = q
+        else:
+            _hits.move_to_end(key)
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= limit:
+            return True
+        q.append(now)
+    return False
+
+
 def _seconds_to_midnight():
     now = time.localtime()
     return max(60, 24 * 3600 - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec))
@@ -195,6 +226,12 @@ async def guard(request: Request, call_next):
                 {"detail": "طلبات كتير في وقت قصير. جرّب بعد شوية."},
                 status_code=429,
                 headers={"Retry-After": str(wait)},
+            )
+        if _over_global(bucket):
+            return JSONResponse(
+                {"detail": "السيرفر مشغول دلوقتي. جرّب بعد شوية."},
+                status_code=429,
+                headers={"Retry-After": "30"},
             )
         wait = _daily_limited(bucket, ip)
         if wait:
