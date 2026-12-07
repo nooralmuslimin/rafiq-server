@@ -7,16 +7,27 @@
 import hmac
 import logging
 import os
+import threading
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
-from rafiq.core import Router, SurahIndex, TafsirStore
+from rafiq.core import (
+    CLARIFY_DEFAULT,
+    FATWA_REPLY,
+    NOTFOUND_TEXT,
+    SOURCE_ID,
+    SOURCE_LABEL,
+    Router,
+    SurahIndex,
+    TafsirStore,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("rafiq")
@@ -28,30 +39,103 @@ MAX_BODY = 12 * 1024 * 1024
 RATE_LIMITS = {"/ask": (30, 60), "/stt": (10, 60), "/recitation": (120, 60)}
 MAX_QUERY = 500
 
+# سقوف يومية: مفتاح التطبيق موجود جوه الـAPK، فأي حد يقدر يستخرجه.
+# السقف اليومي هو اللي بيمنع إن حد يحرق رصيد Groq بتاع أحمد (نفس حساب التسميع).
+DAILY_LIMITS = {
+    "/ask": int(os.getenv("RAFIQ_DAILY_ASK", "20000")),
+    "/stt": int(os.getenv("RAFIQ_DAILY_STT", "300")),
+    "/recitation": int(os.getenv("RAFIQ_DAILY_RECITATION", "100000")),
+}
+DAILY_PER_IP = {"/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "60"))}
+# أقصى عدد مفاتيح في عدّاد الدقيقة، عشان الهيدر المزوّر ميكبّرش الذاكرة.
+MAX_BUCKETS = 5000
+# CORS مقفول افتراضيًا. لو صفحة الاختبار محتاجاه، حدد الأوريجن بالظبط:
+# RAFIQ_CORS_ORIGINS=https://example.com
+CORS_ORIGINS = [o.strip() for o in os.getenv("RAFIQ_CORS_ORIGINS", "").split(",") if o.strip()]
+
 index = SurahIndex()
 store = TafsirStore()
 router = Router(index, store)
 
-app = FastAPI(title="Rafiq backend", version="1.0")
-_hits = defaultdict(deque)
+API_VERSION = "1.1"
+app = FastAPI(title="Rafiq backend", version=API_VERSION)
+if CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=CORS_ORIGINS,
+        allow_methods=["GET", "POST"],
+        allow_headers=["X-App-Key", "Content-Type"],
+        max_age=600,
+    )
+_hits = OrderedDict()
+_hits_lock = threading.Lock()
+_daily = {}
+_daily_lock = threading.Lock()
+_day = {"date": ""}
 
 
 def _client_ip(request):
+    """IP العميل الحقيقي.
+
+    أول قيمة في X-Forwarded-For هي اللي العميل نفسه كتبها، فأي حد يقدر يغيّرها
+    ويعدّي حد الطلبات (اتأكد بالتجربة: ٣٢ طلب بـ٣٢ IP مزوّر كلهم عدّوا).
+    الاستضافة بتضيف IP الحقيقي في آخر القايمة، فبناخد آخر قيمة.
+    """
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        if hops:
+            return hops[-1]
     return request.client.host if request.client else "unknown"
 
 
 def _limited(bucket, ip):
     limit, window = RATE_LIMITS[bucket]
     now = time.time()
-    q = _hits[(bucket, ip)]
-    while q and now - q[0] > window:
-        q.popleft()
-    if len(q) >= limit:
-        return int(window - (now - q[0])) + 1
-    q.append(now)
+    key = (bucket, ip)
+    with _hits_lock:
+        q = _hits.get(key)
+        if q is None:
+            q = deque()
+            _hits[key] = q
+            while len(_hits) > MAX_BUCKETS:
+                _hits.popitem(last=False)
+        else:
+            _hits.move_to_end(key)
+        while q and now - q[0] > window:
+            q.popleft()
+        if len(q) >= limit:
+            return int(window - (now - q[0])) + 1
+        q.append(now)
+    return 0
+
+
+def _seconds_to_midnight():
+    now = time.localtime()
+    return max(60, 24 * 3600 - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec))
+
+
+def _daily_limited(bucket, ip):
+    """سقف يومي عام لكل مسار، وسقف يومي لكل IP للمسارات اللي بتصرف فلوس."""
+    limit = DAILY_LIMITS.get(bucket)
+    per_ip = DAILY_PER_IP.get(bucket)
+    if not limit and not per_ip:
+        return 0
+    day = time.strftime("%Y-%m-%d")
+    with _daily_lock:
+        if _day["date"] != day:
+            _day["date"] = day
+            _daily.clear()
+        if limit:
+            key = (bucket, "global")
+            _daily[key] = _daily.get(key, 0) + 1
+            if _daily[key] > limit:
+                return _seconds_to_midnight()
+        if per_ip:
+            key = (bucket, "ip", ip)
+            _daily[key] = _daily.get(key, 0) + 1
+            if _daily[key] > per_ip:
+                return _seconds_to_midnight()
     return 0
 
 
@@ -63,6 +147,18 @@ async def guard(request: Request, call_next):
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > MAX_BODY:
             return JSONResponse({"detail": "الطلب أكبر من الحد المسموح."}, status_code=413)
+        # الحجم بيتقاس من البايتات الفعلية كمان، مش من الهيدر بس،
+        # عشان الطلب المقسّم (chunked) من غير content-length ميتعداش الحد.
+        body = bytearray()
+        try:
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > MAX_BODY:
+                    return JSONResponse({"detail": "الطلب أكبر من الحد المسموح."}, status_code=413)
+        except Exception:
+            return JSONResponse({"detail": "الطلب اتقطع."}, status_code=400)
+        # بنحفظ اللي قرياه عشان الـendpoint تقراه من غير ما تستهلك الـstream تاني.
+        request._body = bytes(body)
     if path != "/health":
         if not APP_KEY:
             return JSONResponse({"detail": "السيرفر مش متظبط: مفتاح التطبيق ناقص."}, status_code=503)
@@ -75,10 +171,18 @@ async def guard(request: Request, call_next):
             bucket = "/recitation"
         else:
             bucket = "/ask"
-        wait = _limited(bucket, _client_ip(request))
+        ip = _client_ip(request)
+        wait = _limited(bucket, ip)
         if wait:
             return JSONResponse(
                 {"detail": "طلبات كتير في وقت قصير. جرّب بعد شوية."},
+                status_code=429,
+                headers={"Retry-After": str(wait)},
+            )
+        wait = _daily_limited(bucket, ip)
+        if wait:
+            return JSONResponse(
+                {"detail": "الحد اليومي خلص. جرّب بكرة."},
                 status_code=429,
                 headers={"Retry-After": str(wait)},
             )
@@ -95,11 +199,25 @@ class AskBody(BaseModel):
 def health():
     return {
         "status": "ok",
+        "api": API_VERSION,
         "surahs": len(index.names),
         "tafsir_records": len(store),
         "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
         "recitation": "quran-foundation",
         "recitation_cache": recitation_mod.cache_stats(),
+    }
+
+
+@app.get("/copy")
+def copy_codes():
+    """النصوص الثابتة اللي التطبيق بيعرضها، من مكان واحد عشان مفيش نسختين."""
+    return {
+        "codes": {
+            "FATWA": FATWA_REPLY,
+            "NO_ANCHOR": CLARIFY_DEFAULT,
+            "NO_TAFSIR": NOTFOUND_TEXT,
+        },
+        "source": {"id": SOURCE_ID, "label": SOURCE_LABEL},
     }
 
 

@@ -54,6 +54,14 @@ def normalize(text):
     return re.sub(" +", " ", "".join(out)).strip()
 
 
+def _stem(word):
+    """تطبيع الكلمة وشيل "ال" من أولها: الميراث -> ميراث."""
+    w = normalize(word)
+    if w.startswith("ال") and len(w) > 3:
+        w = w[2:]
+    return w
+
+
 CUE = [
     "تفسير", "فسر", "تفسار", "اشرح", "اشرحلي", "شرح", "معنى", "معنا", "معناها",
     "اقرا", "اقرالي", "تلاوة", "اتل", "عايز اعرف", "عاوز اعرف", "عايز افهم",
@@ -64,14 +72,36 @@ CUE = [
 
 WORDQ = ["كلمة", "كلمتين", "كلمات", "معنى كلمة", "معناها", "المعنى"]
 
-FATWA = ["يجوز", "حكم", "حرام", "حلال", "فتوى", "فتوي", "بدعة", "تكفير", "مكروه", "كفارة", "ميراث", "طلاق"]
+# كلمات تدل على سؤال حكم. بتتقارن بعد التطبيع وشيل "ال" (شوف _stem)، فالمهم
+# تكون مكتوبة زي ما بتتكتب في السؤال مش بالتشكيل.
+FATWA = [
+    # صيغ السؤال عن الحكم
+    "يجوز", "تجوز", "حكم", "حلال", "حرام", "فتوى", "فتوي", "افتني", "مفتي",
+    "بدعة", "تكفير", "مكروه", "كفارة", "ميراث", "طلاق",
+    # وجوب وصحة
+    "يجب", "تجب", "واجب", "واجبه", "وجوب", "يصح", "تصح", "صحيح", "باطل", "يبطل",
+    "جائز", "مباح", "ناقض", "ينقض", "شروط", "اثم", "نفقه", "عده", "ركعه", "ركعات",
+    # مواضيع الأحكام نفسها
+    "ربا", "خمر", "خنزير", "ميسر", "غرر", "عقد", "بيع", "اجاره", "وقف", "وصيه",
+    "نكاح", "زواج",
+]
 
+# النص الثابت للرفض. التطبيق بياخده من /copy عشان مفيش نسختين مختلفتين.
 FATWA_REPLY = (
-    "أنا مش بفتي ومش برد على أسئلة الأحكام. اسأل الجهات المختصة: "
-    "دار الإفتاء المصرية أو الأزهر الشريف."
+    "أنا مش بفتي ومش برد على أسئلة الأحكام الشرعية. اسأل الجهات المختصة: "
+    "دار الإفتاء المصرية (١٠٧ من داخل مصر، أو dar-alifta.org) أو الأزهر الشريف."
 )
 
+SOURCE_LABEL = "التفسير الميسر"
+SOURCE_ID = "muyassar-arabic-v1"
+
+CLARIFY_DEFAULT = "مش واضح لي أي سورة أو آية تقصد. جرّب واحدة من دول:"
+NOTFOUND_TEXT = "مفيش تفسير محفوظ للموضع ده."
+
 MAX_AYAT = 15
+# سورة كاملة من غير رقم بترجع MAX_AYAT آية، والعنوان بيقول "١–١٥ من ٢٨٦"
+# ومعاها next_query، فمفيش قص ساكت.
+WHOLE_SURAH_DEFAULT = MAX_AYAT
 
 ALIASES = [
     ("قل هو الله أحد", (112,)),
@@ -124,6 +154,24 @@ class SurahIndex:
         self._ayah = [(normalize(n), s, a) for n, s, a in AYAH_ALIASES]
         self._cue = [normalize(w) for w in CUE]
         self._wordq = [normalize(w) for w in WORDQ]
+
+    def alias_span(self, text, surah):
+        """أرقام الكلمات اللي هي اسم السورة في النص المطبع.
+
+        ده اللي بيسمح بـ"تفسير سورة الطلاق" من غير ما نعتبر "الطلاق" سؤال حكم،
+        وبيمنع إن كلمة حكم في أول السؤال تتشال بالغلط.
+        """
+        pad = " " + text + " "
+        best = None
+        for alias, surahs in self._entries:
+            if surah in surahs and (" " + alias + " ") in pad:
+                if best is None or len(alias) > len(best):
+                    best = alias
+        if not best:
+            return set()
+        pos = pad.find(" " + best + " ")
+        start = len(pad[:pos].split())
+        return set(range(start, start + len(best.split(" "))))
 
     def name(self, surah):
         return self.names[surah - 1]
@@ -191,6 +239,7 @@ class Router:
     def __init__(self, index, store):
         self.index = index
         self.store = store
+        self._fatwa = {_stem(w) for w in FATWA}
 
     def route(self, query):
         t = normalize(query)
@@ -198,16 +247,10 @@ class Router:
             return self._clarify_default()
         tokens = t.split(" ")
         hit = self.index.find(query)
-        inside = set()
-        if hit:
-            alias_words = 0
-            for alias, surahs in self.index._entries:
-                if surahs[0] == hit[0] and (" " + alias + " ") in (" " + t + " "):
-                    alias_words = max(alias_words, len(alias.split(" ")))
-            inside = set(range(0, min(len(tokens), alias_words)))
+        inside = self.index.alias_span(t, hit[0]) if hit else set()
         outside = [w for i, w in enumerate(tokens) if i not in inside]
-        if any(w in FATWA for w in outside):
-            return {"kind": "refusal", "text": FATWA_REPLY}
+        if any(_stem(w) in self._fatwa for w in outside):
+            return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY}
         if not hit:
             return self._clarify_default()
         surah, also, ayah = hit
@@ -225,48 +268,72 @@ class Router:
             return self._bad_ayah(surah, ayah)
         text = self.store.get(surah, ayah)
         if not text:
-            return {"kind": "notfound", "text": "مفيش تفسير محفوظ للموضع ده."}
+            return self._notfound()
         return {
             "kind": "tafsir",
+            "generated": False,
+            "source": SOURCE_LABEL,
+            "source_id": SOURCE_ID,
             "title": "تفسير سورة %s، الآية %s" % (self.index.name(surah), _ar(ayah)),
             "surah": surah,
             "ayah": ayah,
             "ayahs": [{"surah": surah, "ayah": ayah, "text": text}],
-            "source": "التفسير الميسر",
+            "truncated": False,
+            "first_ayah": ayah,
+            "last_ayah": ayah,
+            "total_ayahs": self.index.count(surah),
         }
 
     def _range(self, surah, start, end):
         n = self.index.count(surah)
+        cap = MAX_AYAT
         if start is None:
             start = 1
-            end = n if n <= MAX_AYAT else 5
+            end = n
+            # سورة قصيرة بتطلع كاملة؛ الطويلة بترجع أول MAX_AYAT آية.
+            cap = MAX_AYAT if n <= MAX_AYAT else WHOLE_SURAH_DEFAULT
         if not 1 <= start <= n:
             return self._bad_ayah(surah, start)
         end = start if end is None else max(start, min(end, n))
-        if end - start + 1 > MAX_AYAT:
-            end = start + MAX_AYAT - 1
+        wanted_end = end
+        # مش بنقص الرد في السر: لو الطلب أكبر من الحد بنرجّع أول جزء
+        # وبقولها صريحة في truncated و title، ومعاها next_query للتكملة.
+        truncated = wanted_end - start + 1 > cap
+        if truncated:
+            end = start + cap - 1
         rows = []
         for a in range(start, end + 1):
             text = self.store.get(surah, a)
             if text:
                 rows.append({"surah": surah, "ayah": a, "text": text})
         if not rows:
-            return {"kind": "notfound", "text": "مفيش تفسير محفوظ للموضع ده."}
+            return self._notfound()
         name = self.index.name(surah)
         if start == end:
             title = "تفسير سورة %s، الآية %s" % (name, _ar(start))
         elif start == 1 and end == n:
             title = "تفسير سورة %s" % name
+        elif truncated:
+            title = "تفسير سورة %s، الآيات %s–%s من %s" % (name, _ar(start), _ar(end), _ar(n))
         else:
             title = "تفسير سورة %s، الآيات %s–%s" % (name, _ar(start), _ar(end))
-        return {
+        result = {
             "kind": "tafsir",
+            "generated": False,
+            "source": SOURCE_LABEL,
+            "source_id": SOURCE_ID,
             "title": title,
             "surah": surah,
             "ayah": start,
             "ayahs": rows,
-            "source": "التفسير الميسر",
+            "truncated": truncated,
+            "first_ayah": start,
+            "last_ayah": end,
+            "total_ayahs": n,
         }
+        if truncated:
+            result["next_query"] = "تفسير سورة %s %d" % (name, end + 1)
+        return result
 
     def _multi(self, surahs):
         rows = []
@@ -276,21 +343,29 @@ class Router:
                 if text:
                     rows.append({"surah": s, "ayah": a, "text": text})
         if not rows:
-            return {"kind": "notfound", "text": "مفيش تفسير محفوظ للموضع ده."}
+            return self._notfound()
         return {
             "kind": "tafsir",
+            "generated": False,
+            "source": SOURCE_LABEL,
+            "source_id": SOURCE_ID,
             "title": "تفسير " + " و".join("سورة %s" % self.index.name(s) for s in surahs),
             "surah": surahs[0],
             "ayah": 1,
             "ayahs": rows,
-            "source": "التفسير الميسر",
+            "truncated": False,
+            "total_ayahs": sum(self.index.count(s) for s in surahs),
         }
+
+    def _notfound(self):
+        return {"kind": "notfound", "code": "NO_TAFSIR", "text": NOTFOUND_TEXT}
 
     def _bad_ayah(self, surah, ayah):
         n = self.index.count(surah)
         name = self.index.name(surah)
         return {
             "kind": "clarify",
+            "code": "NO_ANCHOR",
             "question": "سورة %s فيها %s آية بس، فمفيش آية رقم %s. أي آية تقصد؟" % (name, _ar(n), _ar(ayah)),
             "candidates": [
                 {"label": "الآية %s" % _ar(1), "query": "تفسير سورة %s آية 1" % name},
@@ -301,7 +376,8 @@ class Router:
     def _clarify_default(self):
         return {
             "kind": "clarify",
-            "question": "مش واضح لي أي سورة أو آية تقصد. جرّب واحدة من دول:",
+            "code": "NO_ANCHOR",
+            "question": CLARIFY_DEFAULT,
             "candidates": [
                 {"label": "سورة الفاتحة", "query": "تفسير سورة الفاتحة"},
                 {"label": "آية الكرسي", "query": "تفسير آية الكرسي"},

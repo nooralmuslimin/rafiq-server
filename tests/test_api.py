@@ -163,3 +163,144 @@ def test_absolute_url():
     assert rec._absolute("Alafasy/mp3/001001.mp3") == "https://verses.quran.com/Alafasy/mp3/001001.mp3"
     assert rec._absolute("//mirrors.quranicaudio.com/everyayah/x.mp3") == "https://mirrors.quranicaudio.com/everyayah/x.mp3"
     assert rec._absolute("https://audio.qurancdn.com/a.mp3") == "https://audio.qurancdn.com/a.mp3"
+
+
+# ---------- الفلتر الشرعي ----------
+
+def test_fatwa_keyword_normalized():
+    # "كفارة" بتتطبع لـ"كفاره"، فكانت مش بتتطابق قبل كده
+    b = ask("ما كفارة اليمين").json()
+    assert b["kind"] == "refusal"
+    assert b["code"] == "FATWA"
+    assert "الجهات المختصة" in b["text"]
+    assert "دار الإفتاء" in b["text"]
+
+
+def test_fatwa_first_word_not_skipped():
+    # كلمة الحكم في أول السؤال كانت بتتشال مع اسم السورة
+    assert ask("حكم سورة البقرة").json()["kind"] == "refusal"
+    assert ask("ميراث سورة النساء").json()["kind"] == "refusal"
+
+
+def test_fatwa_obligation_phrasings():
+    for q in [
+        "هل يجب الغسل من الجنابة",
+        "هل تجب الزكاة على الفقير",
+        "هل الصلاة واجبة",
+        "هل تصح صلاة من لم يقرأ الفاتحة",
+        "ما شروط الصلاة",
+        "كيف أقسم الميراث",
+        "أفتني في الطلاق",
+    ]:
+        assert ask(q).json()["kind"] == "refusal", q
+
+
+def test_surah_name_is_not_fatwa():
+    for q, s in [("تفسير سورة الطلاق", 65), ("سورة الطلاق", 65), ("تفسير سورة الحج", 22)]:
+        b = ask(q).json()
+        assert b["kind"] == "tafsir" and b["surah"] == s, q
+
+
+def test_number_first_is_not_skipped():
+    b = ask("255 سورة البقرة").json()
+    assert b["kind"] == "tafsir" and b["ayah"] == 255
+
+
+# ---------- شكل الرد ----------
+
+def test_tafsir_is_marked_ungenerated():
+    b = ask("تفسير آية الكرسي").json()
+    assert b["generated"] is False
+    assert b["source_id"] == "muyassar-arabic-v1"
+    assert b["source"] == "التفسير الميسر"
+    assert b["truncated"] is False
+
+
+def test_whole_surah_truncation_is_explicit():
+    b = ask("تفسير سورة البقرة").json()
+    assert b["kind"] == "tafsir"
+    assert b["truncated"] is True
+    assert b["total_ayahs"] == 286
+    assert len(b["ayahs"]) == 15
+    assert "من ٢٨٦" in b["title"]
+    assert b["next_query"] == "تفسير سورة البقرة 16"
+    assert (b["first_ayah"], b["last_ayah"]) == (1, 15)
+
+
+def test_mid_surah_range_reports_real_bounds():
+    b = ask("تفسير سورة البقرة 20 40").json()
+    assert b["truncated"] is True
+    assert (b["first_ayah"], b["last_ayah"]) == (20, 34)
+    assert b["ayahs"][0]["ayah"] == 20 and b["ayahs"][-1]["ayah"] == 34
+    assert b["next_query"] == "تفسير سورة البقرة 35"
+
+
+def test_whole_short_surah_returns_everything():
+    b = ask("تفسير سورة الفاتحة").json()
+    assert b["truncated"] is False
+    assert len(b["ayahs"]) == 7
+    assert b["title"] == "تفسير سورة الفاتحة"
+
+
+def test_short_surah_not_truncated():
+    b = ask("تفسير سورة الإخلاص").json()
+    assert b["truncated"] is False
+    assert len(b["ayahs"]) == 4
+
+
+def test_copy_matches_refusal():
+    refusal = ask("ما حكم الطلاق").json()
+    codes = client.get("/copy", headers=dict(KEY, **ip())).json()["codes"]
+    assert codes["FATWA"] == refusal["text"]
+    # نص الرفض الثابت، ومعاه رقم دار الإفتاء
+    assert "دار الإفتاء" in codes["FATWA"]
+    assert "١٠٧" in codes["FATWA"]
+
+
+# ---------- الحماية ----------
+
+def test_rate_limit_uses_last_hop():
+    # أول قيمة في X-Forwarded-For بيكتبها العميل؛ الحد لازم يتحسب على آخر قيمة
+    def post(first):
+        h = dict(KEY, **{"x-forwarded-for": "%s, 7.7.7.9" % first})
+        return client.post("/ask", json={"query": "تفسير الفاتحة"}, headers=h).status_code
+
+    codes = [post("10.1.1.%d" % i) for i in range(32)]
+    assert 429 in codes
+
+
+def test_cors_closed_by_default():
+    r = client.get("/health", headers={"origin": "https://example.com"})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_body_limit_from_actual_bytes():
+    def chunks():
+        for _ in range(13):
+            yield b"x" * (1024 * 1024)
+
+    r = client.post("/ask", content=chunks(), headers=dict(KEY, **ip()))
+    assert r.status_code == 413
+
+
+def test_recitation_host_allowlist():
+    from rafiq import recitation as rec
+
+    assert rec._host_ok("https://verses.quran.com/Alafasy/mp3/001001.mp3")
+    assert not rec._host_ok("https://evil.example/x.mp3")
+    assert not rec._host_ok("http://127.0.0.1/x.mp3")
+
+    class FakeResp:
+        status_code = 302
+        headers = {"location": "https://evil.example/x.mp3"}
+        content = b""
+
+    class FakeClient:
+        async def get(self, url):
+            return FakeResp()
+
+    import asyncio
+    import pytest
+
+    with pytest.raises(rec.RecitationError):
+        asyncio.get_event_loop().run_until_complete(rec._fetch_checked(FakeClient(), "https://verses.quran.com/a.mp3"))

@@ -10,6 +10,7 @@ import json
 import os
 import time
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
@@ -23,6 +24,22 @@ CACHE_DIR = Path(os.getenv("RAFIQ_CACHE_DIR", "/tmp/rafiq-cache")) / "recitation
 TTL_SECONDS = 6 * 24 * 3600
 MAX_CACHE_BYTES = 400 * 1024 * 1024
 HTTP_TIMEOUT = 25.0
+
+# المضيفين المسموح نجيب منهم صوت. الرابط بييجي من واجهة المؤسسة، لكن لو
+# الواجهة اتهاجمت أو اتغيّرت مش عايزين السيرفر يجيب من أي عنوان في الدنيا.
+ALLOWED_HOSTS = {
+    "verses.quran.com",
+    "audio.qurancdn.com",
+    "mirrors.quranicaudio.com",
+    "download.quranicaudio.com",
+    "quranicaudio.com",
+}
+ALLOWED_HOSTS |= {
+    h.strip().lower()
+    for h in os.getenv("QURAN_AUDIO_HOSTS", "").split(",")
+    if h.strip()
+}
+MAX_REDIRECTS = 3
 
 ATTRIBUTION = (
     "Recitations from Quran Foundation (quran.foundation). "
@@ -127,6 +144,35 @@ async def _resolve_url(client, reciter_id, surah, ayah):
     return rel, _absolute(rel)
 
 
+def _host_ok(url):
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return host in ALLOWED_HOSTS
+
+
+async def _fetch_checked(client, url):
+    """بينزّل من عنوان مسموح بس، ويتابع التحويلات بإيده مع فحص كل خطوة."""
+    for _ in range(MAX_REDIRECTS + 1):
+        if not _host_ok(url):
+            raise RecitationError(502, "مصدر التلاوة مش مسموح.")
+        try:
+            resp = await client.get(url)
+        except httpx.HTTPError:
+            raise RecitationError(502, "ملف التلاوة مش متاح دلوقتي.")
+        if resp.status_code in (301, 302, 303, 307, 308):
+            location = resp.headers.get("location")
+            if not location:
+                raise RecitationError(502, "ملف التلاوة مش متاح دلوقتي.")
+            url = urljoin(url, location)
+            continue
+        if resp.status_code < 400 and resp.content:
+            return resp
+        raise RecitationError(502, "ملف التلاوة مش متاح دلوقتي.")
+    raise RecitationError(502, "ملف التلاوة مش متاح دلوقتي.")
+
+
 async def _download(client, rel, url):
     """بينزّل الملف، ولو الأصل فشل بيجرّب المرآة البديلة لو الرابط نسبي."""
     targets = [url]
@@ -134,11 +180,9 @@ async def _download(client, rel, url):
         targets.append(f"{ALT_AUDIO_BASE}/{rel.lstrip('/')}")
     for target in targets:
         try:
-            resp = await client.get(target)
-        except httpx.HTTPError:
+            return await _fetch_checked(client, target)
+        except RecitationError:
             continue
-        if resp.status_code < 400 and resp.content:
-            return resp
     raise RecitationError(502, "ملف التلاوة مش متاح دلوقتي.")
 
 
@@ -165,7 +209,7 @@ async def get_audio(surah, ayah, reciter_slug):
             return mp3, "hit", source
 
         async with httpx.AsyncClient(
-            timeout=HTTP_TIMEOUT, follow_redirects=True, headers={"User-Agent": UA}
+            timeout=HTTP_TIMEOUT, follow_redirects=False, headers={"User-Agent": UA}
         ) as client:
             rel, url = await _resolve_url(client, rid, surah, ayah)
             audio = await _download(client, rel, url)
