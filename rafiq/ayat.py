@@ -202,3 +202,24 @@ def parse(query, quran, index):
         return not_in_file(index, surah, ayah)
     out = render(quran, index, surah, ayah)
     return out if out is not None else not_in_file(index, surah, ayah)
+
+
+def tafsir_target(query, index):
+    """(surah, ayah أو None) لو السؤال طلب تفسير آية/سورة، وإلا None.
+
+    بيستخدمه الشات عشان يضمن إن رد التفسير فيه نص حقيقي: الآية من quran.json
+    والتفسير من tafsir_muyassar.json، حتى لو الموديل كتب نص الآية فاتشال بالبوابة.
+    """
+    norm = normalize(query or "")
+    if not norm or index is None:
+        return None
+    words = _tokens(norm)
+    if any(w in HADITH_CUES for w in words):
+        return None
+    if not any(w in TAFSIR_CUES for w in words):
+        return None
+    hit = index.find(query)
+    if not hit:
+        return None
+    ayah = hit[2] if hit[2] is not None else _ayah_number(words)
+    return hit[0], ayah

@@ -110,6 +110,12 @@ SURAH_HINT = (
     "اكتب نبذة قصيرة عن موضوع السورة ومقاصدها من الآيات اللي في المصدر بس، "
     "واذكر إن التطبيق بيعرض باقي السورة. متقولش إن المصدر مش بيغطي السؤال."
 )
+# سؤال تفسير لآية محددة: النص القرآني بيتعرض من quran.json، فالموديل يشرح بس.
+TAFSIR_AYAH_HINT = (
+    "المستخدم بيسأل عن تفسير آية محددة. النص الكامل للآية بيتعرض من التطبيق نفسه، "
+    "فمتكتبش نص الآية ولا جزء منه ولا تقتبسه. اشرح معناها من التفسير اللي في المصدر بس."
+)
+
 # صيغ سؤال حكم مش في قايمة السيرفر الأصلية، وبنرفضها هنا في الشات بس.
 EXTRA_RULING_CUES = (
     "ينفع", "راي الدين", "الدين بيقول", "اعمل ايه", "أعمل إيه", "اذنب", "ذنب",
@@ -276,10 +282,12 @@ class ChatService:
         norm = normalize(query)
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)
         # طلب نص آية: النص بييجي من quran.json حرف بحرف، من غير نداء للموديل.
+        tafsir_hit = None
         if not refusal:
             ayah_reply = ayat.parse(query, self.quran, self.router.index)
             if ayah_reply:
                 return ayah_reply
+            tafsir_hit = ayat.tafsir_target(query, self.router.index)
         # سؤال مختلط: جزء تفسير + جزء حكم. بنجاوب التفسير وبنسيب الحكم
         # للسطر الثابت، بدل ما نرفض السؤال كله ونضيّع التفسير.
         mixed = bool(refusal) and asks_tafsir
@@ -320,18 +328,36 @@ class ChatService:
         surah_level = bool(hit) and hit[2] is None and not any(
             t.isdigit() for t in norm.split(" "))
         hint = SURAH_HINT if surah_level else ""
+        if tafsir_hit and not surah_level:
+            hint = TAFSIR_AYAH_HINT
         messages = build_messages(model_query, clean_history(history), source, hint)
-        raw = await self.client.complete(
-            messages, self.model, max_tokens=self.max_tokens,
-            reasoning_effort="low" if "gpt-oss" in self.model else None)
+        try:
+            raw = await self.client.complete(
+                messages, self.model, max_tokens=self.max_tokens,
+                reasoning_effort="low" if "gpt-oss" in self.model else None)
+        except ChatError:
+            # سؤال تفسير لآية: منسيبش المستخدم بجسم فاضي، التفسير المحفوظ موجود.
+            if tafsir_hit:
+                reply = self._tafsir_reply(tafsir_hit, rows)
+                if reply:
+                    return reply
+            raise
         parsed = parse_model_output(raw)
         if parsed is None:
+            if tafsir_hit:
+                reply = self._tafsir_reply(tafsir_hit, rows)
+                if reply:
+                    return reply
             raise ChatError("unparseable")
         in_scope, answer = parsed
         # الموديل ساعات بيكتب جملة «المصدر مش بيغطي» أو جملة الرفض بنفسه
         # جوه answer. لازم تتحوّل لنوعها الصح، مش تفضل answer مع آيات مالها علاقة.
         norm_answer = normalize(answer)
         if normalize(NO_CONTEXT_LINE) in norm_answer:
+            if tafsir_hit:
+                reply = self._tafsir_reply(tafsir_hit, rows)
+                if reply:
+                    return reply
             return {
                 "kind": "no_context",
                 "code": "NO_CONTEXT",
@@ -350,6 +376,10 @@ class ChatService:
         if not in_scope:
             # سؤال تفسير/قرآن ما ينفعش يترد عليه بـout_of_scope: إما نجاوب،
             # أو نقول إن المصدر مش بيغطيه. out_of_scope معناه "ده مش موضوعي".
+            if tafsir_hit:
+                reply = self._tafsir_reply(tafsir_hit, rows)
+                if reply:
+                    return reply
             if asks_tafsir:
                 return {
                     "kind": "no_context",
@@ -370,6 +400,15 @@ class ChatService:
         text, quran_text_dropped = guards.strip_quran_sentences(text, self.quran)
         text, hadith_dropped = guards.strip_hadith_sentences(text)
         text = guards.cap_length(text)
+        if tafsir_hit:
+            # آية قصيرة ممكن الموديل يكتبها من غير ما البوابة العادية تشوفها،
+            # فبنشيل الجملة اللي فيها نص الآية قبل ما نعرض النص من الملف.
+            target_text = None
+            if tafsir_hit[1] and getattr(self.quran, "ready", False) and callable(getattr(self.quran, "get", None)):
+                target_text = self.quran.get(tafsir_hit[0], tafsir_hit[1])
+            text, ayah_sentences = guards.strip_ayah_sentences(text, self.quran, target_text)
+            if ayah_sentences:
+                quran_text_dropped += ayah_sentences
         self.last_counts = {
             "quotes_removed": quotes_stripped,
             "hadith_removed": hadith_dropped,
@@ -377,9 +416,19 @@ class ChatService:
             "text_after_gates": text,
         }
         if len(text) < guards.MIN_ANSWER_CHARS:
+            # البوابة شالت كل كلام الموديل (غالبًا لأنه اقتبس الآية): بنعرض
+            # نص الآية من الملف + التفسير المحفوظ بدل رد فاضي.
+            if tafsir_hit:
+                reply = self._tafsir_reply(tafsir_hit, rows)
+                if reply:
+                    return reply
             raise ChatError("too_short_after_gates")
 
         if guards.ruling_gate(text, source):
+            if tafsir_hit:
+                reply = self._tafsir_reply(tafsir_hit, rows)
+                if reply:
+                    return reply
             return {
                 "kind": "refusal",
                 "code": "FATWA",
@@ -398,6 +447,11 @@ class ChatService:
 
         if mixed:
             text = (text + " " + RULING_NOTE).strip()
+
+        if tafsir_hit:
+            reply = self._tafsir_reply(tafsir_hit, rows, prose=text, note="")
+            if reply:
+                return reply
         grounded = [{"surah": r["surah"], "ayah": r["ayah"]} for r in rows]
         for pos in quotes_kept:
             item = {"surah": pos[0], "ayah": pos[1]}
@@ -414,6 +468,45 @@ class ChatService:
             "hadith_removed": hadith_dropped,
             "mixed": mixed,
         }
+
+    def _tafsir_reply(self, target, rows, prose="", note=""):
+        """رد تفسير آية: النص القرآني حرفيًا من quran.json، والتفسير من الملف المحفوظ.
+
+        كلام الموديل (لو عدّى البوابات) بيتحط الأول كشرح، وبعده نص الآية بسطر
+        مرجعها. لو الموديل ما كتبش حاجة، الرد بيبقى التفسير المحفوظ نفسه.
+        """
+        surah, ayah = target
+        focus = [r for r in rows if (r["surah"], r["ayah"]) == (surah, ayah)] if ayah else []
+        source_rows = focus or rows
+        bundled = "\n\n".join(r["text"] for r in source_rows if r.get("text"))
+        ayah_text = None
+        if ayah and getattr(self.quran, "ready", False) and callable(getattr(self.quran, "get", None)):
+            ayah_text = self.quran.get(surah, ayah)
+        body = (prose or "").strip()
+        if note:
+            body = (body + " " + note).strip()
+        if ayah_text:
+            ref = "سورة %s، الآية %s\n%s" % (self.router.index.name(surah), _ar(ayah), ayah_text)
+            body = (body + "\n\n" + ref).strip() if body else ref
+        if not body:
+            body = bundled
+        if not body:
+            return None
+        out = {
+            "kind": "answer" if prose else "tafsir",
+            "generated": bool(prose),
+            "text": body,
+            "tafsir": bundled or body,
+            "grounded_on": [{"surah": r["surah"], "ayah": r["ayah"]} for r in source_rows],
+            "source": "tafsir_muyassar.json",
+        }
+        if ayah_text:
+            out["ayah_text"] = ayah_text
+            out["surah"] = surah
+            out["ayah"] = ayah
+        if prose:
+            out["model"] = self.model
+        return out
 
     async def _reads_like_ruling(self, text):
         """بوابة تانية على المخرج نفسه. لو فشلت، البوابة الحتمية اللي فوق بتفضل شغالة."""

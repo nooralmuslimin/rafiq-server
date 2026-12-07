@@ -43,6 +43,9 @@ Always HTTP 200 for a question the server handled, including refusals. The body 
 | `quotes_removed` | int | Present only on `answer`. Quoted passages that did not match the bundled Quran text and were deleted. |
 | `hadith_removed` | int | Present only on `answer`. Sentences carrying a hadith or ulema marker that were deleted. |
 | `quran_text_removed` | int | Present only on `answer`. Sentences containing Quran text that were deleted. |
+| `tafsir` | string | Present on a tafsir answer for a named ayah or surah (`answer` or `tafsir`). The tafsir text itself, copied from the bundled `tafsir_muyassar.json`, never empty. |
+| `ayah_text` | string | Present on a tafsir answer for one named ayah. The ayah verbatim from `quran.json`, and the same text also appears at the end of `text` after its `سورة X، الآية Y` line. |
+| `surah`, `ayah` | int | Present on a tafsir answer for one named ayah. The position the answer is about. |
 | `source` | string | Present only on `ayah_text` and `ayah_not_found`. Always `"quran.json"`: the text came from the bundled mushaf file, not from the model. |
 | `mixed` | bool | Present only on `answer`. true when the question had both a tafsir part and a ruling part; the tafsir was answered and the fixed ruling note is appended to `text`. |
 
@@ -57,6 +60,7 @@ When `fallback` is true the body is the `/ask` response plus `fallback`, `fallba
 - `no_context`: in scope, but the bundled tafsir does not cover it. `text` is the fixed "the source I have does not cover this" line.
 - `ayah_text`: the user asked for the text of an ayah (اكتب آية الكرسي، سورة البقرة الآية ٢٥٥، أول خمس آيات من سورة البقرة، اكتب سورة الفاتحة). `text` is the ayah text copied byte for byte from the bundled `quran.json`, each ayah preceded by its own line `سورة X، الآية Y`, in mushaf order for a range. `grounded_on` lists exactly the ayahs served. No model call happens on this path, so `generated` is false and no gate runs.
 - `ayah_not_found`: the request named an ayah the file does not contain (for example سورة البقرة الآية ٣٠٠). `text` says so plainly and names how many ayahs the surah has. A request that also carries a ruling part is not served as text; it goes through the normal ruling path.
+- `tafsir` on `/chat`: a tafsir question the server answered without model prose that survived the gates (model down, or it only quoted the ayah). `text` and `tafsir` are both non-empty, built from the bundled files. When model prose does survive, the same response comes back as `answer` with `generated: true`, and `text` is that prose followed by the ayah verbatim from `quran.json`.
 - `/ask` kinds when `fallback` is true.
 
 ## HTTP status codes

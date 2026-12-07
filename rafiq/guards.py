@@ -6,6 +6,7 @@
 import re
 
 from .core import _ar, _stem, normalize
+from .quran import _clean
 
 # كلمات الحكم. بتتقارن بعد التطبيع وشيل "ال"، زي الفلتر الشرعي.
 RULING_WORDS = [
@@ -139,3 +140,24 @@ def cap_length(text, limit=MAX_ANSWER_CHARS):
         if idx > limit * 0.5:
             return cut[: idx + 1].strip()
     return cut.rsplit(" ", 1)[0].strip() + "…"
+
+
+def strip_ayah_sentences(text, quran, ayah_text=None, min_hits=1):
+    """زي strip_quran_sentences بس بيلقط الآيات القصيرة كمان.
+
+    آية قصيرة زي «قل هو الله أحد» مالهاش ٦ كلمات متتالية، فالبوابة العادية
+    مش بتشوفها. هنا بنشيل الجملة لو فيها أي مقطع مطابق للمصحف، أو لو فيها نص
+    الآية المستهدفة نفسها.
+    """
+    if quran is None or not getattr(quran, "ready", False):
+        return text or "", 0
+    target = _clean(ayah_text) if ayah_text else ""
+    parts = [p for p in SENTENCE_SPLIT.split(text or "") if p.strip()]
+    kept, dropped = [], 0
+    for part in parts:
+        hits, _pos = quran.match_count(part)
+        if hits >= min_hits or (target and target in _clean(part)):
+            dropped += 1
+            continue
+        kept.append(part)
+    return " ".join(kept).strip(), dropped
