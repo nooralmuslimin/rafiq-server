@@ -304,3 +304,18 @@ def test_recitation_host_allowlist():
 
     with pytest.raises(rec.RecitationError):
         asyncio.get_event_loop().run_until_complete(rec._fetch_checked(FakeClient(), "https://verses.quran.com/a.mp3"))
+
+
+class _FakeReq:
+    def __init__(self, host, xff=""):
+        self.client = type("C", (), {"host": host})()
+        self.headers = {"x-forwarded-for": xff} if xff else {}
+
+
+def test_client_ip_prefers_real_connection_over_spoofed_header():
+    # اتصال حقيقي من IP عام: الـXFF المزوّر بيتجاهل
+    assert main._client_ip(_FakeReq("8.8.8.8", "1.2.3.4")) == "8.8.8.8"
+    # سيرفر وسيط محلي: بنرجع لآخر هوب
+    assert main._client_ip(_FakeReq("127.0.0.1", "1.2.3.4, 9.9.9.9")) == "9.9.9.9"
+    # عميل اختبار مش IP: آخر هوب
+    assert main._client_ip(_FakeReq("testclient", "10.0.0.5")) == "10.0.0.5"

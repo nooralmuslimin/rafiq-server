@@ -5,6 +5,7 @@
 - المصادقة بمفتاح تطبيق، حد لحجم الطلب، وحد لعدد الطلبات لكل IP.
 """
 import hmac
+import ipaddress
 import logging
 import os
 import threading
@@ -74,19 +75,34 @@ _daily_lock = threading.Lock()
 _day = {"date": ""}
 
 
+def _is_public_ip(value):
+    try:
+        addr = ipaddress.ip_address(value)
+    except (ValueError, TypeError):
+        return False
+    return addr.is_global
+
+
 def _client_ip(request):
     """IP العميل الحقيقي.
 
-    أول قيمة في X-Forwarded-For هي اللي العميل نفسه كتبها، فأي حد يقدر يغيّرها
-    ويعدّي حد الطلبات (اتأكد بالتجربة: ٣٢ طلب بـ٣٢ IP مزوّر كلهم عدّوا).
-    الاستضافة بتضيف IP الحقيقي في آخر القايمة، فبناخد آخر قيمة.
+    X-Forwarded-For كله بيتكتب من العميل، ومفيش ضمان إن الاستضافة تضيف IP
+    الحقيقي في آخر القايمة: اتجرب على Render بـ٣٢ طلب، كل واحد بـXFF مزوّر
+    مختلف، وكلهم عدّوا (٣٢×200). فالأساس هو IP الاتصال نفسه
+    (request.client.host)، وهو اللي الاستضافة بتحطه ومحدش يقدر يزوّره.
+
+    بنرجع لآخر هوب في XFF في حالتين بس: لما الاتصال نفسه جاي من IP خاص
+    أو محلي (سيرفر وسيط على نفس الجهاز)، أو لما يكون مش IP أصلاً.
     """
+    host = request.client.host if request.client else ""
+    if _is_public_ip(host):
+        return host
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
         hops = [h.strip() for h in forwarded.split(",") if h.strip()]
         if hops:
             return hops[-1]
-    return request.client.host if request.client else "unknown"
+    return host or "unknown"
 
 
 def _limited(bucket, ip):
