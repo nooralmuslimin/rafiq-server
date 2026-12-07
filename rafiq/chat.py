@@ -307,6 +307,12 @@ def query_gate(router, query):
     for cue in EXTRA_RULING_CUES:
         if normalize(cue) in norm:
             return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY, "grounded_on": []}
+    # سؤال بيطلب حكم صريح: يجوز/حرام/حلال/حكم/مكروه/واجب. لازم يترفض بالسطر
+    # الثابت، مش يوصل للموديل ويرجع «المصدر مش بيغطي».
+    if any(cue in norm for cue in RULING_QUERY_CUES):
+        tafsir_like = bool(router.index.find(query)) and any(cue in norm for cue in TAFSIR_CUES)
+        if not tafsir_like:
+            return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY, "grounded_on": []}
     verdict = router.refusal(query)
     if not verdict:
         return None
