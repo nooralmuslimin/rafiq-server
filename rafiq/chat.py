@@ -3,11 +3,12 @@ import asyncio
 import hashlib
 import json
 import logging
+import os
 import re
 
 import httpx
 
-from . import ayat, guards
+from . import ayat, evidence, guards, intents
 from .core import FATWA, FATWA_REPLY, _ar, _stem, normalize
 
 log = logging.getLogger("rafiq.chat")
@@ -225,6 +226,33 @@ BUSY_LINE = (
 
 NO_CONTEXT_LINE = "الْمَصْدَرُ الْمُتَاحُ عِنْدِي مِشْ بِيّغَطِّي السُّؤَالَ دَهْ."
 
+# الجزء اللي المصادر مش بتغطيه بيتقال صريح ورا الرد، مش بيتسكت عليه.
+UNCOVERED_LINE = "أَمَّا «%s» فَمَشْ لَاقِي عِنْدِي مَصْدَرًا يِغَطِّيهِ، فَمِشْ هَزُودْ فِيهِ كَلَامًا."
+
+# رفض الحكم: نفس السطر الثابت، وبعده جملة بتسمّي الناقص وتعرض الموضع
+# وتفسيره من غير ما تطلع منه حكم.
+FATWA_MISSING_LINE = (
+    "اللِّي نَاقِصٌ عِنْدِي هُوَ الْحُكْمُ الشَّرْعِيُّ نَفْسُهُ، مِشِ الْمَوْضِعُ وَلَا تَفْسِيرُهُ."
+)
+FATWA_OFFER_LINE = (
+    "اللِّي أَقْدَرُ أَعْرِضُهُ عَلَيْكَ هُوَ تَفْسِيرُ الْمَوْضِعِ (%s) "
+    "مِنْ غَيْرِ مَا أَسْتَخْرِجُ مِنْهُ حُكْمًا."
+)
+
+# كلمات معناها إن السؤال عايز حاجة مش في المجموعة (فضل، ثواب، وقت، سبب نزول).
+# الجزء اللي فيه واحدة منهم مابيتغطّاش بمجرد إنه سمّى سورة أو آية.
+CORPUS_ABSENT_CUES = (
+    "فضل", "ثواب", "اجر", "وقت", "متي", "امتي", "سبب نزول", "نزول",
+    "مكي", "مدني", "بدعه", "حديث", "سنه", "كم مره", "عدد", "نزل", "نزلت",
+)
+
+
+def fatwa_text(refs=None):
+    """سطر الرفض: ثابت، وبعده الناقص بالاسم، ويعرض الموضع لو عنده موضع."""
+    if refs:
+        return FATWA_REPLY + " " + FATWA_OFFER_LINE % refs
+    return FATWA_REPLY + " " + FATWA_MISSING_LINE
+
 # السطر الثابت اللي بيتحط ورا أي رد فيه جزء حكم. ثابت في السيرفر،
 # مش من كلام الموديل، ومفيهوش أي كلمة حكم عشان مايتحسبش فتوى.
 RULING_NOTE = (
@@ -281,7 +309,21 @@ EXTRA_RULING_CUES = (
 _FATWA_STEMS = {_stem(w) for w in FATWA}
 _TOPIC_STEMS = {_stem(w) for w in TOPIC_ONLY}
 
+# طبقة الأدلة (تغطية الأجزاء + تحقق كل جملة) شغالة افتراضيًا، ومفتاح إيقاف
+# من البيئة عشان نقدر نطفيها من غير نشر كود لو حصلت مشكلة في الإنتاج.
+EVIDENCE_DEFAULT = os.getenv("RAFIQ_EVIDENCE", "1").strip().lower() not in ("0", "false", "no", "off")
+
 MAX_HISTORY_TURNS = 6
+
+# سبب كل نوع رد بيتسجل مع الطلب، عشان مراجعة بعدين تعرف ليه اتاخد القرار.
+_REASON_CODES = {
+    "greeting": "CONVERSATION",
+    "refusal": "FATWA_REQUEST",
+    "no_context": "NO_SOURCE",
+    "out_of_scope": "OUT_OF_SCOPE",
+    "tafsir": "DETERMINISTIC_TAFSIR",
+    "ayah_text": "DETERMINISTIC_AYAH",
+}
 MAX_HISTORY_CHARS = 400
 MAX_QUERY_CHARS = 500
 
@@ -574,7 +616,7 @@ class ChatService:
     def __init__(self, router, retriever, quran, app_help, api_key,
                  model="openai/gpt-oss-120b", gate_model="qwen/qwen3.8-27b",
                  max_tokens=600, client=None, use_llm_gate=False,
-                 fallback_model="", adhkar=None):
+                 fallback_model="", adhkar=None, evidence_enabled=None):
         self.router = router
         self.retriever = retriever
         self.quran = quran
@@ -588,17 +630,53 @@ class ChatService:
         self.fallback_model = fallback_model
         # الأذكار: مصدر التطبيق نفسه، بيتسأل قبل البحث في التفسير.
         self.adhkar = adhkar
+        # طبقة الأدلة: تغطية أجزاء السؤال وتحقق كل جملة بمقطع حرفي.
+        self.evidence_enabled = (EVIDENCE_DEFAULT if evidence_enabled is None
+                                 else evidence_enabled)
         self.last_counts = {}
+        self.last_trace = {}
 
     async def answer(self, query, history=None):
         """يرجّع dict جاهز للـendpoint، أو بيرمي ChatError للرجوع للسلوك القديم."""
         try:
-            return await self._answer(query, history)
+            result = await self._answer(query, history)
         except ChatError as exc:
             log.warning("chat_reject reason=%s counts=%s qhash=%s",
                         exc.reason, json.dumps(self.last_counts, ensure_ascii=False),
                         hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10])
+            self._log_trace(query, None, "REJECT_" + str(exc.reason).upper())
             raise
+        if result.get("kind") == "refusal" and result.get("code") == "FATWA":
+            # سطر الرفض الثابت + الناقص بالاسم + عرض الموضع من غير حكم.
+            result["text"] = fatwa_text(self.last_trace.get("offer_refs"))
+        if "reason_code" not in result:
+            result["reason_code"] = _REASON_CODES.get(
+                result.get("kind"),
+                "ANSWER_VERIFIED" if result.get("generated") else "DETERMINISTIC")
+        if result.get("kind") == "refusal":
+            # نوع الرفض لوحده عشان نقدر نراجع بعدين هل البوابة عرفت الحد.
+            result.setdefault("boundary", "FATWA_REQUEST")
+            result.setdefault("missing", ["الحكم الشرعي"])
+        self._log_trace(query, result, result["reason_code"])
+        return result
+
+    def _log_trace(self, query, result, reason):
+        """سطر واحد لكل طلب: التصنيف، الأدلة، حكم كل جملة، والقرار."""
+        trace = {
+            "qhash": hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
+            "kind": (result or {}).get("kind"),
+            "intent": self.last_trace.get("intent"),
+            "decision": self.last_trace.get("decision") or (result or {}).get("decision"),
+            "reason": reason,
+            "evidence": self.last_trace.get("evidence") or [],
+            "coverage": [{"status": c.get("status"), "ratio": c.get("ratio"),
+                          "part": (c.get("part") or "")[:60]}
+                         for c in (self.last_trace.get("coverage") or [])],
+            "claims": self.last_trace.get("claims") or [],
+            "failures": self.last_trace.get("failures") or [],
+            "bad_citations": self.last_trace.get("bad_citations") or [],
+        }
+        log.info("chat_trace %s", json.dumps(trace, ensure_ascii=False)[:1800])
 
 
     async def _complete(self, messages):
@@ -617,6 +695,7 @@ class ChatService:
 
     async def _answer(self, query, history=None):
         self.last_counts = {}
+        self.last_trace = {}
         rest = strip_greeting(query)
         if rest:
             # تحية + سؤال في نفس الرسالة: بنكمّل بالسؤال بس
@@ -634,6 +713,14 @@ class ChatService:
             }
         refusal = query_gate(self.router, query)
         norm = normalize(query)
+        # الموضع اللي بنعرضه مع رفض الحكم، لو السؤال سمّى سورة أو آية عندنا.
+        offer_refs = ""
+        target = self.router.index.find(query)
+        if target:
+            offer_refs = "سُورَةُ %s" % self.router.index.name(target[0])
+            if target[2]:
+                offer_refs += "، الْآيَةُ %s" % _ar(target[2])
+        self.last_trace["offer_refs"] = offer_refs
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)
         # طلب نص آية: النص بييجي من quran.json حرف بحرف، من غير نداء للموديل.
         tafsir_hit = None
@@ -656,21 +743,41 @@ class ChatService:
         if refusal and not mixed:
             return dict(refusal, generated=False)
 
+        # نوع السؤال بيحدد ترتيب قنوات الاسترجاع: كل مصدر قناة لوحده،
+        # والترتيب بيتبع نية السؤال مش ترتيب ثابت.
+        hit = self.router.index.find(query)
+        surah_level = bool(hit) and hit[2] is None and not any(
+            t.isdigit() for t in norm.split(" "))
+        app_like = looks_like_app_question(norm)
+        # سؤال عن التطبيق نفسه: المصدر هو دليل التطبيق بس، من غير آيات
+        # مسترجعة بالكلمة المشتركة، عشان الرد مايتحولش لـ«المصدر مش بيغطي».
+        app_only = not tafsir_hit and not asks_tafsir and app_like
+        intent = intents.classify(
+            norm,
+            has_ayah_target=bool(tafsir_hit or hit),
+            surah_level=surah_level,
+            asks_tafsir=asks_tafsir,
+            app_like=app_like,
+            ruling=bool(refusal),
+        )
+        if surah_level and not refusal:
+            # سورة كاملة: قناة المرساة بس، مش بحث موضوعي يجيب آيات من سور تانية.
+            intent = intents.SURAH_TOPIC
         model_query = query
-        rows = self.retriever.ground(query, k=6)
+        rows = [] if app_only else self.retriever.ground_planned(query, intent)
         if mixed:
             # الموديل بيشوف الجزء التفسيري بس، عشان مايتسألش عن حكم أصلاً
             trimmed = tafsir_part(query)
             if trimmed:
-                found = self.retriever.ground(trimmed, k=6)
+                found = self.retriever.ground_planned(trimmed, intents.AYAH_MEANING)
                 if found:
                     rows = found
                     model_query = trimmed
-        # سؤال عن التطبيق نفسه: المصدر هو دليل التطبيق بس، من غير آيات
-        # مسترجعة بالكلمة المشتركة، عشان الرد مايتحولش لـ«المصدر مش بيغطي».
-        app_only = not tafsir_hit and not asks_tafsir and looks_like_app_question(norm)
-        if app_only:
-            rows = []
+        ev_list = evidence.from_rows(rows, "tafsir") if self.evidence_enabled else []
+        if app_only and self.app_help:
+            ev_list = [evidence.make_evidence("app", "guide", self.app_help, 0)]
+        self.last_trace["intent"] = intent
+        self.last_trace["evidence"] = evidence.public(ev_list)
         source = self.retriever.render_source(rows, self.app_help)
         if not rows and not app_only:
             if refusal:
@@ -694,9 +801,78 @@ class ChatService:
                 "grounded_on": [],
             }
 
-        hit = self.router.index.find(query)
-        surah_level = bool(hit) and hit[2] is None and not any(
-            t.isdigit() for t in norm.split(" "))
+        # تغطية أجزاء السؤال: كل جزء بياخد حالته، والرد بيقول صريح الجزء اللي
+        # المصادر مش بتغطيه بدل ما يسكت عليه.
+        coverage = []
+        missing_parts = []
+        if self.evidence_enabled:
+            coverage = evidence.classify_parts(
+                evidence.split_question(model_query), ev_list)
+            for item in coverage:
+                if item["status"] == evidence.SUPPORTED:
+                    continue
+                if any(cue in normalize(item["part"]) for cue in CORPUS_ABSENT_CUES):
+                    # سمّى سورة أو آية بس السؤال عايز حاجة المجموعة مش فيها.
+                    continue
+                if self.router.index.find(item["part"]):
+                    item["status"] = evidence.SUPPORTED
+                    item["routed"] = True
+            # الجزء اللي بيطلب حاجة المجموعة مش فيها (فضل، وقت، نزول، عدد)
+            # محتاج دعم نصي قوي؛ التطابق الضعيف مش كفاية عشان نجاوب عليه.
+            def _gap(item):
+                # الجزء اللي بيطلب حاجة المجموعة مش فيها (فضل، ثواب، وقت،
+                # سبب نزول، عدد) دايمًا فجوة: التشابه اللفظي مش دليل عليها.
+                if any(cue in normalize(item["part"]) for cue in CORPUS_ABSENT_CUES):
+                    return True
+                if item["status"] == evidence.NOT_FOUND:
+                    return True
+                if item["status"] == evidence.AMBIGUOUS:
+                    # جزء بكلمة واحدة معتبرة: مفيش دليل كافي نتحقق منه، وأي آية
+                    # فيها الكلمة مش معناها إنها بتجاوب السؤال.
+                    return True
+                if item["status"] == evidence.PARTIAL:
+                    # تطابق ضعيف جدًا: مفيش دليل حقيقي على الجزء ده.
+                    return item.get("ratio", 0.0) < 0.34
+                return False
+
+            covered = [c for c in coverage if not _gap(c)]
+            missing_parts = [c for c in coverage if _gap(c)]
+            self.last_trace["uncovered"] = [c["part"] for c in missing_parts]
+            self.last_trace["coverage"] = coverage
+            if coverage and not covered and not app_only:
+                if refusal:
+                    return dict(refusal, generated=False)
+                kind = "no_context" if asks_tafsir else "out_of_scope"
+                log.warning("chat_no_source kind=no_coverage query=%s",
+                            (query or "")[:220])
+                return {
+                    "kind": kind,
+                    "code": "NO_CONTEXT" if asks_tafsir else "OUT_OF_SCOPE",
+                    "generated": False,
+                    "text": NO_CONTEXT_LINE if asks_tafsir else OUT_OF_SCOPE_LINE,
+                    "grounded_on": [],
+                    "coverage": coverage,
+                }
+            if missing_parts and covered:
+                # بنجاوب الجزء المغطّى بس، ونقول الجزء اللي مش مغطّى. والاسترجاع
+                # بيتعاد على الجزء ده، وإلا المصدر يبقى عن حاجة تانية خالص.
+                model_query = " و ".join(c["part"] for c in covered) or model_query
+                if model_query != query:
+                    rows = self.retriever.ground_planned(model_query, intent)
+                    ev_list = evidence.from_rows(rows, "tafsir")
+                    source = self.retriever.render_source(rows, self.app_help)
+                    self.last_trace["evidence"] = evidence.public(ev_list)
+                    self.last_trace["reretrieved_on"] = model_query
+        if self.evidence_enabled and surah_level and rows:
+            # سؤال عن سورة كاملة: التلخيص من الموديل جمل عامة مالهاش مقطع حرفي
+            # في التفسير، فبنعرض تفسير أول آيات السورة من الملف المحفوظ بدل
+            # ما نستخرج كلامًا غير مدعوم أو نرجع «المصدر مش بيغطي».
+            reply = self._tafsir_reply((hit[0], None), rows)
+            if reply:
+                reply["decision"] = "deterministic_surah"
+                reply["coverage"] = coverage
+                self.last_trace["decision"] = "deterministic_surah"
+                return reply
         hint = SURAH_HINT if surah_level else ""
         if tafsir_hit and not surah_level:
             hint = TAFSIR_AYAH_HINT
@@ -812,6 +988,65 @@ class ChatService:
             text, ayah_sentences = guards.strip_ayah_sentences(text, self.quran, target_text)
             if ayah_sentences:
                 quran_text_dropped += ayah_sentences
+        # تحقق الجملة: كل جملة لازم تلاقي مقطع حرفي في دليل مسترجع، وإلا تتشال.
+        claims = []
+        if self.evidence_enabled:
+            verdict = evidence.validate_answer(text, ev_list, guards.MIN_ANSWER_CHARS)
+            self.last_trace["claims"] = [
+                {"text": c["text"][:90], "status": c["status"],
+                 "evidence": c["evidence_id"], "span": (c.get("span") or "")[:70],
+                 "ratio": c["ratio"], "reason": c["reason"]}
+                for c in verdict["claims"]]
+            self.last_trace["failures"] = verdict["failures"]
+            bad_cites = evidence.check_citations(text, ev_list, self.router.index)
+            self.last_trace["bad_citations"] = bad_cites
+            if not app_only:
+                if bad_cites:
+                    bad = {(b["surah"], b["ayah"]) for b in bad_cites}
+                    kept = []
+                    for sentence in evidence.split_claims(text):
+                        cites = evidence.citations_in(sentence, self.router.index)
+                        if any(c in bad for c in cites):
+                            continue
+                        kept.append(sentence)
+                    if kept:
+                        verdict["kept_text"] = " ".join(kept).strip()
+                        if verdict["decision"] == "accept":
+                            verdict["decision"] = "strip"
+                            verdict["reason"] = "citation_not_retrieved"
+                    else:
+                        verdict["decision"] = "reject"
+                        verdict["reason"] = "all_citations_not_retrieved"
+                if verdict["decision"] == "reject":
+                    self.last_trace["decision"] = "reject_unsupported"
+                    log.warning("chat_unsupported reason=%s answer=%s",
+                                verdict["reason"], (text or "")[:220])
+                    if tafsir_hit:
+                        reply = self._tafsir_reply(tafsir_hit, rows)
+                        if reply:
+                            reply["decision"] = "deterministic_tafsir"
+                            return reply
+                    if surah_level and hit and rows:
+                        reply = self._tafsir_reply((hit[0], None), rows)
+                        if reply:
+                            reply["decision"] = "deterministic_surah"
+                            return reply
+                    return {
+                        "kind": "no_context",
+                        "code": "NO_CONTEXT",
+                        "generated": False,
+                        "text": NO_CONTEXT_LINE,
+                        "grounded_on": [],
+                        "coverage": coverage,
+                        "claims": self.last_trace["claims"],
+                        "decision": "reject",
+                    }
+                text = verdict["kept_text"]
+                self.last_trace["decision"] = verdict["decision"]
+                claims = self.last_trace["claims"]
+            else:
+                # رد دليل التطبيق: الحكم بيتسجل، بس مش بنقص نص الموديل.
+                self.last_trace["decision"] = "advisory"
         self.last_counts = {
             "quotes_removed": quotes_stripped,
             "hadith_removed": hadith_dropped,
@@ -855,6 +1090,9 @@ class ChatService:
                 "grounded_on": [],
             }
 
+        if missing_parts and covered:
+            # الجزء اللي المصادر مش بتغطيه بيتقال صريح ورا الرد.
+            text = (text + " " + UNCOVERED_LINE % missing_parts[0]["part"]).strip()
         if mixed:
             text = (text + " " + RULING_NOTE).strip()
 
@@ -877,6 +1115,11 @@ class ChatService:
             "quran_text_removed": quran_text_dropped,
             "hadith_removed": hadith_dropped,
             "mixed": mixed,
+            "evidence": evidence.public(ev_list),
+            "coverage": coverage,
+            "claims": claims,
+            "decision": self.last_trace.get("decision") or "accept",
+            "uncovered": [c["part"] for c in missing_parts],
         }
 
     def _tafsir_reply(self, target, rows, prose="", note=""):
@@ -916,6 +1159,12 @@ class ChatService:
             out["ayah"] = ayah
         if prose:
             out["model"] = self.model
+        # رد التفسير المحفوظ برضه بيشيل أدلته وحكمه، عشان الرد يبقى قابل للمراجعة.
+        out.setdefault("evidence", evidence.public(evidence.from_rows(source_rows, "tafsir")))
+        out.setdefault("coverage", self.last_trace.get("coverage") or [])
+        out.setdefault("claims", self.last_trace.get("claims") or [])
+        out.setdefault("decision", self.last_trace.get("decision") or "deterministic_tafsir")
+        out.setdefault("uncovered", self.last_trace.get("uncovered") or [])
         return out
 
     async def _reads_like_ruling(self, text):

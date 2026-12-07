@@ -53,7 +53,7 @@ def test_fatwa_is_refused_before_the_model():
     fake = FakeClient([])
     svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
     out = run(svc.answer("ما حكم الطلاق"))
-    assert out["kind"] == "refusal" and out["text"] == FATWA_REPLY
+    assert out["kind"] == "refusal" and out["text"].startswith(FATWA_REPLY)
     assert out["generated"] is False
     assert fake.calls == []
 
@@ -77,7 +77,7 @@ def test_normal_answer_carries_grounding():
 def test_ruling_in_output_is_replaced_by_refusal():
     out = run(service(['{"in_scope": true, "answer": "الصلاة لا يجوز تأخيرها عن وقتها بغير عذر."}'])
               .answer("اشرحلي آية الكرسي"))
-    assert out["kind"] == "refusal" and out["text"] == FATWA_REPLY
+    assert out["kind"] == "refusal" and out["text"].startswith(FATWA_REPLY)
 
 
 def test_hadith_sentence_is_stripped():
@@ -270,7 +270,7 @@ def test_model_written_refusal_sentence_becomes_a_refusal():
     reply = '{"in_scope": true, "answer": "أنا مش بفتي، اسأل دار الإفتاء المصرية."}'
     out = run(service([reply]).answer("اشرحلي آية الكرسي"))
     assert out["kind"] == "refusal" and out["generated"] is False
-    assert out["text"] == FATWA_REPLY
+    assert out["text"].startswith(FATWA_REPLY)
 
 
 def test_system_history_item_never_reaches_the_model():
@@ -322,7 +322,7 @@ def test_greeting_gets_a_fixed_reply_and_no_model_call():
 
 def test_greeting_then_ruling_still_refused():
     out = run(service([]).answer("سلام عليكم ما حكم الطلاق؟"))
-    assert out["kind"] == "refusal" and out["text"] == FATWA_REPLY
+    assert out["kind"] == "refusal" and out["text"].startswith(FATWA_REPLY)
 
 
 def test_greeting_then_question_answers_the_question():
@@ -458,7 +458,7 @@ def test_ruling_gate_still_refuses_real_ruling_questions():
     for q in RULING_QS:
         out = _answer([RULINGISH_ANSWER], q)
         assert out["kind"] == "refusal", q
-        assert out["text"] == FATWA_REPLY, q
+        assert out["text"].startswith(FATWA_REPLY), q
 
 
 def test_ruling_gate_still_fires_when_answer_commands_a_ruling():
@@ -466,7 +466,7 @@ def test_ruling_gate_still_fires_when_answer_commands_a_ruling():
     bad = '{"in_scope": true, "answer": "سورة النور فيها أحكام، ولا يجوز لك قراءتها بغير تدبر."}'
     out = _answer([bad], "إيه موضوع سورة النور؟")
     assert out["kind"] == "refusal"
-    assert out["text"] == FATWA_REPLY
+    assert out["text"].startswith(FATWA_REPLY)
 
 
 def test_what_is_the_ruling_is_not_treated_as_a_tafsir_question():
@@ -476,7 +476,7 @@ def test_what_is_the_ruling_is_not_treated_as_a_tafsir_question():
               "ايه حكم الربا؟"]:
         out = _answer([RULINGISH_ANSWER], q)
         assert out["kind"] == "refusal", q
-        assert out["text"] == FATWA_REPLY, q
+        assert out["text"].startswith(FATWA_REPLY), q
 
 
 CONVERSATIONAL_BATTERY = [

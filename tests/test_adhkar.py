@@ -72,7 +72,7 @@ def test_azkar_question_does_not_call_the_model():
 def test_ruling_gate_still_wins_over_azkar():
     out = run(service().answer("ما حكم قراءة اذكار الصباح بعد الفجر"))
     assert out["kind"] == "refusal"
-    assert out["text"] == FATWA_REPLY
+    assert out["text"].startswith(FATWA_REPLY)
 
 
 def test_quran_word_questions_are_not_swallowed_by_azkar():
@@ -82,8 +82,12 @@ def test_quran_word_questions_are_not_swallowed_by_azkar():
 
 def test_no_source_logs_the_query_text(caplog):
     import logging as _l
+    # بطبقة الأدلة شغالة: سؤال مالوش مصدر لازم يتوقف قبل الموديل ويتسجل نصه.
+    svc = chat_mod.ChatService(main.router, main.retriever, main.quran, "", "",
+                               client=FakeClient(), adhkar=main.adhkar,
+                               evidence_enabled=True)
     with caplog.at_level(_l.WARNING):
-        out = run(service().answer("كلام غريب مالوش علاقة بأي حاجة"))
+        out = run(svc.answer("كلام غريب مالوش علاقة بأي حاجة"))
     assert out["kind"] in ("out_of_scope", "no_context")
     assert "chat_no_source" in caplog.text
     assert "كلام غريب" in caplog.text

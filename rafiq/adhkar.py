@@ -19,13 +19,20 @@ _GENERIC = {
     "و", "او", "بعد", "قبل", "هو", "هي", "ايه", "معني", "تفسير", "فضل", "فايده",
     "وقت", "امتي", "متي", "ازاي", "كيف", "التطبيق", "بخصوص", "ليه", "لماذا",
     "ورد", "الورد", "تسبيح", "استغفار", "النبي", "صلي", "الله", "عليه", "وسلم",
+    # حروف وأدوات ظهرت في سؤال تفسير فطابقت اسم قسم بالغلط:
+    # «إن الله مع الصابرين» كان بيرجع قسم «التكبير عند رمي الجمار مع كل حصاة».
+    "مع", "كل", "الا", "ان", "انه", "قد", "ثم", "حتي", "كان", "كانت", "هذا",
+    "هذه", "ذلك", "تلك", "قوله", "تعالي", "سبحانه", "عز", "جل", "بين", "غير",
+    "فيه", "فيها", "منه", "منها", "عليها", "واحد", "ايضا", "كما", "لقد", "ولا",
 }
 
 _CUES = ("اذكار", "الاذكار", "ذكر", "الذكر", "دعاء", "الدعاء", "دعاوي", "ادعيه",
-         "ورد", "الورد", "تسبيح", "استغفار")
+         "ورد", "الورد", "تسبيح", "استغفار", "اقول", "نقول")
 
 _MEANING_CUES = ("تفسير", "معني", "فضل", "فايده", "شرح", "اشرح", "ليه", "لماذا",
                  "معناها", "معناه", "الحكمه", "حكمه")
+
+_CUE_WORDS = {normalize(w) for w in _CUES}
 
 MAX_REPLY = 700
 MAX_QUOTE = 220
@@ -92,10 +99,21 @@ class AdhkarIndex:
 
     # ---------- المطابقة ----------
 
-    def _match_section(self, words):
+    def _match_section(self, words, cue=False):
+        """قسم أذكار بعينه.
+
+        من غير كلمة أذكار في السؤال، لازم التطابق يكون قوي: كلمتين، أو كلمة
+        محددة (٥ حروف أو أكتر). كلمة عابرة واحدة مش كفاية، لأن ده كان بيرجّع
+        قسم أذكار لسؤال تفسير.
+        """
+        if not cue:
+            # من غير كلمة أذكار صريحة القسم مش بيتطابق: «فضل قراءة سورة يس قبل
+            # النوم» كان بيرجع قسم «أذكار النوم»، وده مصدر غلط لسؤال تفسير.
+            return None
         best, best_score = None, 0
         for section in self.sections:
-            score = len(set(section["tokens"]) & words)
+            shared = set(section["tokens"]) & words
+            score = len(shared)
             if score > best_score:
                 best, best_score = section, score
         return best if best_score else None
@@ -117,9 +135,11 @@ class AdhkarIndex:
         if not self.ready or not (norm or "").strip():
             return None
         words = set(norm.split(" "))
-        cue = any(c in norm for c in _CUES)
+        # كلمة الأذكار بتتقارن كلمة كاملة مش جزء من كلمة: «ذكرت» في سؤال عن
+        # عدد مرات ذكر كلمة في القرآن مش طلب أذكار.
+        cue = any(w in _CUE_WORDS for w in words)
         wants_meaning = any(c in norm for c in _MEANING_CUES)
-        section = self._match_section(words)
+        section = self._match_section(words, cue)
         if section is not None:
             return self._section_reply(section, wants_meaning)
         # ذكر بعينه لازم يبقى السؤال عن الأذكار فعلًا: «اشرحلي سورة الإخلاص»
