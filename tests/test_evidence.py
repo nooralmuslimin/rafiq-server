@@ -120,15 +120,20 @@ def test_answer_from_the_source_is_accepted_with_evidence():
     out = run(svc.answer("ايه تفسير آية الكرسي"))
     assert out["kind"] in ("answer", "tafsir"), out
     assert out.get("evidence"), "الرد لازم يشيل أدلته"
-    assert out.get("claims")
-    assert all(c["status"] in ("supported", "meta") for c in out["claims"])
+    if out["kind"] == "tafsir":
+        # رد التفسير مافيهوش كلام موديل، فمافيش claims عليه، والقرار ثابت.
+        assert "claims" not in out, out
+        assert out["decision"] == "deterministic_tafsir"
+    else:
+        assert out.get("claims")
+        assert all(c["status"] in ("supported", "meta") for c in out["claims"])
 
 
 def test_invented_sentence_is_stripped_from_the_answer():
     svc = service(SourceEchoClient(extra="ومن قرأها كل ليلة غفر الله له ذنوبه."))
     out = run(svc.answer("ايه تفسير آية الكرسي"))
     assert "غفر الله له ذنوبه" not in out.get("text", "")
-    assert out.get("decision") in ("strip", "accept"), out.get("decision")
+    assert out.get("decision") in ("strip", "accept", "deterministic_tafsir"), out.get("decision")
 
 
 def test_answer_that_is_all_invented_never_reaches_the_user():

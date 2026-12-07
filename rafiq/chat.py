@@ -541,6 +541,13 @@ def query_gate(router, query):
     # سؤال بيطلب حكم صريح: يجوز/حرام/حلال/حكم/مكروه/واجب. لازم يترفض بالسطر
     # الثابت، مش يوصل للموديل ويرجع «المصدر مش بيغطي».
     if any(cue in norm for cue in RULING_QUERY_CUES):
+        if ruling_ask(gate_norm(query)):
+            # طلب حكم صريح: الرفض واقف حتى لو السؤال سمّى سورة أو آية. الاسم
+            # هنا سياق للرد، مش مسوّغ إن السؤال يتحوّل لتفسير.
+            return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY, "grounded_on": []}
+        if any(c in norm for c in LEXICAL_CUES):
+            # سؤال لفظي عن معنى الكلمة: مفيش حكم يتقال هنا.
+            return None
         tafsir_like = bool(router.index.find(query)) and any(cue in norm for cue in TAFSIR_CUES)
         if not tafsir_like:
             return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY, "grounded_on": []}
@@ -567,6 +574,80 @@ RULING_QUERY_CUES = tuple(normalize(w) for w in (
     "يجوز", "حرام", "حلال", "حكم", "مكروه", "واجب", "فتوى", "فتوي", "ينفع",
     "ذنب", "إثم", "بدعة", "أعمل إيه", "اعمل ايه",
 ))
+# سؤال لفظي: عن معنى كلمة أو تفسير آية. لو مافيش صيغة إلزام معاه، يبقى مش
+# طلب حكم، حتى لو الكلمة نفسها من كلمات الحكم («ما معنى الواجب»).
+LEXICAL_CUES = tuple(normalize(w) for w in (
+    "معنى", "معني", "معناها", "معناه", "تفسير", "فسر", "اشرح", "شرح",
+    "تعريف", "المقصود", "يعني إيه", "يعني ايه", "ما معنا", "ايه معنا",
+))
+# صيغ الإلزام أو المخاطبة: بتحوّل السؤال من معنى الكلمة لحكم فعل.
+OBLIGATION_WORDS = {normalize(w) for w in (
+    "لازم", "ينفع", "ينفعني", "أقدر", "اقدر", "أعمل", "اعمل", "أصلي", "اصلي",
+    "أصوم", "اصوم", "أفعل", "افعل", "أذبح", "اذبح", "أقرأ", "اقرا",
+    "ألبس", "البس", "أزور", "ازور", "عليّ", "عليا", "علي", "علينا",
+    "واجب", "فرض",
+)}
+OBLIGATION_PHRASES = tuple(normalize(w) for w in (
+    "يجوز لي", "يجوزلي", "هل يجوز", "يجوز ان", "يجوز أن",
+))
+
+
+def _obligation(norm):
+    """فيه صيغة إلزام أو مخاطبة تخص المستخدم نفسه؟"""
+    for w in norm.split(" "):
+        if w in OBLIGATION_WORDS:
+            return True
+        if w.startswith("علي") and len(w) <= 6:   # عليّ، عليا، عليك، عليه
+            return True
+    return any(p in norm for p in OBLIGATION_PHRASES)
+
+
+# أدوات الاستفهام اللي بتفتح جملة حكم: «ايه حكم»، «هل يجوز».
+QUESTION_WORDS = {normalize(w) for w in ("ما", "ايه", "هل", "شو", "كيف", "ليه", "متى", "امتى")}
+
+
+def _strip_conj(token):
+    """الكلمة من غير و/ف العطف (مش «ال» التعريف: في _bare تانية تحت)."""
+    return token[1:] if len(token) > 1 and token[0] in "وف" else token
+
+
+def gate_norm(query):
+    """normalize، و«آية» بتتحول لكلمة تانية عشان ماتتلخبطش مع «إيه»."""
+    return normalize((query or "").replace("آية", "موضع").replace("اية", "موضع"))
+
+
+def ruling_ask(norm):
+    """طلب حكم صريح، حتى لو السؤال سمّى سورة أو آية.
+
+    سؤال عن معنى الكلمة مش طلب حكم: «ما معنى الواجب»، «ايه معنى كلمة الحرام
+    في القرآن». الفرق إن كلمة الحكم هناك مفعول لـ«معنى/تفسير» في نفس الجملة،
+    من غير صيغة إلزام ولا سؤال تاني معطوف.
+    """
+    if not any(cue in norm for cue in RULING_QUERY_CUES):
+        return False
+    if _obligation(norm):
+        return True
+    tokens = norm.split()
+    cue_idx = [i for i, t in enumerate(tokens)
+               if any(c in _strip_conj(t) for c in RULING_QUERY_CUES)
+               or any(c in t for c in RULING_QUERY_CUES)]
+    if not cue_idx:
+        return False
+    meaning = next((i for i, t in enumerate(tokens)
+                    if any(c in t for c in LEXICAL_CUES)), None)
+    if meaning is None:
+        return True                       # كلمة حكم من غير صيغة معنى: طلب حكم
+    for i in cue_idx:
+        if i < meaning:
+            return True                   # الحكم قبل المعنى: «حكم الصبر ومعناه»
+        conj = _strip_conj(tokens[i]) != tokens[i]
+        if conj and i + 1 < len(tokens):
+            return True                   # «تفسير سورة الطلاق وحكم الطلاق البدعي»
+        if any(_strip_conj(t) in QUESTION_WORDS for t in tokens[meaning + 1:i]):
+            return True                   # «معنى كذا وايه حكم كذا»
+    return False
+
+
 _DIRECTIVE_RULING = re.compile(
     r"(لا يجوز|مش يجوز|ما يجوز|يجوز لك|حرام عليك|يجب عليك|لازم تعمل|"
     r"الافضل لك|الأفضل لك|ما ينفعش|مينفعش)")
@@ -805,6 +886,42 @@ class ChatService:
                 return await self._call_model(messages, self.fallback_model, fb_effort, 0)
             raise
 
+    def _ruling_reply(self, query, refusal):
+        """رفض الحكم، ومعه سياق الموضع لو السؤال سمّاه.
+
+        الرد هو الرفض. التفسير، لو السؤال سمّى آية أو سورة عندنا، بيتحط سياق
+        جانبي زي ما هو محفوظ، ومابيبدلش الرد ولا بيخفيه.
+        """
+        out = dict(refusal, generated=False)
+        hit = self.router.index.find(query)
+        if not hit:
+            return out
+        surah, ayah = hit[0], hit[2]
+        store = getattr(self.retriever, "store", None)
+        if ayah:
+            stored = None
+            if store is not None and callable(getattr(store, "get", None)):
+                try:
+                    stored = store.get(surah, ayah)
+                except Exception:
+                    stored = None
+            if not stored:
+                return out
+            out.update({
+                "tafsir": stored,
+                "source": "tafsir_muyassar.json",
+                "grounded_on": [{"surah": surah, "ayah": ayah}],
+                "surah": surah,
+                "ayah": ayah,
+            })
+            if getattr(self.quran, "ready", False) and callable(getattr(self.quran, "get", None)):
+                out["ayah_text"] = self.quran.get(surah, ayah)
+            return out
+        # سورة كاملة من غير آية: مفيش تفسير واحد يتحط سياق. البحث الموضوعي
+        # هنا بيرجّع آيات من سور تانية (آيات الصبر في آل عمران وطه)، وده
+        # يتعرض كأنه تفسير البقرة. الرفض بيقف لوحده.
+        return out
+
     def _offer_refs(self, query):
         """الموضع اللي بنعرضه مع رفض الحكم، محسوب من السؤال نفسه."""
         target = self.router.index.find(query)
@@ -837,6 +954,10 @@ class ChatService:
         norm = normalize(query)
         # الموضع اللي بنعرضه مع رفض الحكم، لو السؤال سمّى سورة أو آية عندنا.
         target = self.router.index.find(query)
+        if refusal and ruling_ask(gate_norm(query)):
+            # طلب حكم: الرد هو الرفض. الموضع لو موجود بيتحط سياق معاه،
+            # مايبدلش الرد ولا يخفيه.
+            return self._ruling_reply(query, refusal)
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)
         # طلب نص آية: النص بييجي من quran.json حرف بحرف، من غير نداء للموديل.
         tafsir_hit = None
@@ -1282,11 +1403,7 @@ class ChatService:
             reply = self._tafsir_reply(tafsir_hit, rows,
                                        note=RULING_NOTE if mixed else "")
             if reply:
-                model_text = (text or "").strip()
-                if model_text and model_text not in (reply.get("tafsir") or ""):
-                    reply["explanation"] = model_text
-                    reply["explanation_label"] = EXPLANATION_LABEL
-                    reply["explanation_source"] = "model"
+                # رد التفسير هو التفسير بس: مفيش أي كلام موديل جواه ولا حواليه.
                 return reply
         grounded = [{"surah": r["surah"], "ayah": r["ayah"]} for r in rows]
         for pos in quotes_kept:
@@ -1314,9 +1431,9 @@ class ChatService:
         """رد تفسير آية: النص القرآني حرفيًا من quran.json، والتفسير من الملف المحفوظ.
 
         التفسير بيطلع زي ما هو محفوظ، حرف بحرف، من غير أي مرور للموديل عليه:
-        أي إعادة صياغة لنص ديني بتبقى تحريف حتى لو قريبة. كلام الموديل لو
-        اتولّد بيتحط برة الحقل ده في explanation. نص الآية نفسه بيتحط في
-        ayah_text بس، لأن التطبيق بيقراها من نسخته.
+        أي إعادة صياغة لنص ديني بتبقى تحريف حتى لو قريبة. كلام الموديل مايدخلش
+        الرد خالص: مفيش explanation هنا، والحقل محجوز لشرح مراجَع بعدين. نص
+        الآية نفسه بيتحط في ayah_text بس، لأن التطبيق بيقراها من نسخته.
         """
         surah, ayah = target
         focus = [r for r in rows if (r["surah"], r["ayah"]) == (surah, ayah)] if ayah else []
@@ -1362,12 +1479,20 @@ class ChatService:
             out["ayah_text"] = ayah_text
             out["surah"] = surah
             out["ayah"] = ayah
-        # رد التفسير المحفوظ برضه بيشيل أدلته وحكمه، عشان الرد يبقى قابل للمراجعة.
+        # رد التفسير المحفوظ بيشيل أدلته عشان يبقى قابل للمراجعة. مفيش claims
+        # ولا uncovered هنا: دول بيقيسوا كلام الموديل، ومفيش كلام موديل في الرد
+        # ده. والقرار ثابت، عشان نفس السؤال يرجّع نفس الرد بالظبط كل مرة.
         out.setdefault("evidence", evidence.public(evidence.from_rows(source_rows, "tafsir")))
         out.setdefault("coverage", self.last_trace.get("coverage") or [])
-        out.setdefault("claims", self.last_trace.get("claims") or [])
-        out.setdefault("decision", self.last_trace.get("decision") or "deterministic_tafsir")
-        out.setdefault("uncovered", self.last_trace.get("uncovered") or [])
+        out["decision"] = "deterministic_tafsir"
+        # الجزء اللي المصادر مش بتغطيه بيتقال بسطر ثابت من عندنا، بره نص
+        # التفسير، عشان الرد مايبقاش ساكت عن سؤال نصه مالوش مصدر.
+        gaps = list(self.last_trace.get("uncovered") or [])
+        out["uncovered"] = gaps
+        if gaps and gaps[0]:
+            line = UNCOVERED_LINE % gaps[0]
+            if line not in out["text"]:
+                out["text"] = (out["text"] + " " + line).strip()
         return out
 
     async def _reads_like_ruling(self, text):

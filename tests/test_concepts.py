@@ -230,6 +230,7 @@ def test_two_concurrent_answers_do_not_mix():
             svc.answer("ايه معنى التقوى"),
         )
     mixed, concept = asyncio.get_event_loop().run_until_complete(run())
-    assert mixed["kind"] == "tafsir"          # تفسير + سطر الحكم
+    assert mixed["kind"] == "refusal"         # «ما حكم»: رفض الحكم
+    assert mixed["code"] == "FATWA"
     assert concept["code"] == "CONCEPT_THEMATIC"
     assert concept["concept"] == "التقوى"

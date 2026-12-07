@@ -1,5 +1,6 @@
 """اختبارات رد التفسير لآية محددة: نص الآية من quran.json، والتفسير ما يكونش فاضي."""
 import asyncio
+import json
 import os
 
 os.environ.setdefault("APP_KEY", "test-key")
@@ -85,17 +86,16 @@ def test_tafsir_survives_a_dead_model():
         assert out["tafsir"] in out["text"], out["text"]
 
 
-def test_tafsir_with_a_clean_model_answer_keeps_it_out_of_the_tafsir():
-    # كلام الموديل مايدخلش نص التفسير: حقل منفصل معلَّم، والتفسير نص الملف.
+def test_tafsir_answer_carries_no_model_prose_at_all():
+    # رد التفسير هو التفسير بس: كلام الموديل مايدخلش الرد في أي حقل.
     explanation = "الآية بتتكلم عن عظمة الله وقيوميته، والتطبيق بيعرض تفسيرها كامل."
     out = ask("فسر لي آية الكرسي", CleanClient(explanation))
     assert_real_tafsir(out, 2, 255)
     assert out["kind"] == "tafsir" and out["generated"] is False
     assert out["tafsir"] == main.store._map[(2, 255)]
+    assert "explanation" not in out
     assert explanation not in out["text"]
     assert explanation not in out["tafsir"]
-    assert out["explanation"] == explanation
-    assert out["explanation_label"]
 
 
 def test_tafsir_text_is_identical_every_run():
@@ -104,6 +104,8 @@ def test_tafsir_text_is_identical_every_run():
     runs = [ask("ايه تفسير آية الكرسي", CleanClient(
         "لكن الله الذي لا يستحق الألوهية غيره، الحي القيوم %d" % i)) for i in range(5)]
     assert len({r["tafsir"] for r in runs}) == 1
+    # الرد كله ثابت، مش التفسير بس: نفس السؤال بيرجّع نفس الحقول كل مرة.
+    assert len({json.dumps(r, sort_keys=True, ensure_ascii=False) for r in runs}) == 1
     for r in runs:
         assert r["tafsir"] == stored
         assert "لكن الله الذي" not in r["text"]
@@ -127,8 +129,16 @@ def test_ayah_text_is_never_invented():
 def test_mixed_question_keeps_the_tafsir_verbatim():
     # سؤال مختلط (تفسير + جزء بره المصدر): نص التفسير زي ما هو، والجزء
     # الناقص بيتقال في text بره نص التفسير.
-    out = ask("ايه تفسير آية الكرسي وكم مرة تقرأ في اليوم",
-              CleanClient("آية الكرسي بتتكلم عن قيومية الله."))
+    def mixed(answer):
+        # طبقة الأدلة مقفولة في الاختبارات، وبنفتحها هنا عشان الفجوة تتقاس.
+        svc = chat_mod.ChatService(main.router, main.retriever, QURAN, "", "",
+                                   client=CleanClient(answer), evidence_enabled=True)
+        return run(svc.answer("ايه تفسير آية الكرسي وكم مرة تقرأ في اليوم"))
+
+    out = mixed("آية الكرسي بتتكلم عن قيومية الله.")
     assert out["kind"] == "tafsir"
     assert out["tafsir"] == main.store._map[(2, 255)]
     assert out["text"].startswith("سورة البقرة، الآية ٢٥٥")
+    # الجزء اللي مالوش مصدر بيتقال، والرد نفسه ثابت مهما اختلف كلام الموديل.
+    assert out["uncovered"] == ["كم مرة تقرأ في اليوم"]
+    assert mixed("كلام مختلف تمامًا هذه المرة.")["text"] == out["text"]

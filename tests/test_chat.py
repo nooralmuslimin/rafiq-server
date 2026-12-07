@@ -211,12 +211,15 @@ def test_incidental_overlap_is_kept():
     assert dropped == 0
 
 
-def test_mixed_question_answers_tafsir_then_fixed_note():
-    reply = '{"in_scope": true, "answer": "آية الكرسي بتتكلم عن وحدانية الله وعلمه المحيط بكل شيء."}'
-    out = run(service([reply]).answer("فسر آية الكرسي وقولي ينفع أقراها قبل النوم؟"))
-    assert out["kind"] == "answer"
-    assert out["text"].endswith(chat_mod.RULING_NOTE)
-    assert "حرام" not in chat_mod.RULING_NOTE and "حكم" not in chat_mod.RULING_NOTE
+def test_mixed_ruling_question_refuses_and_keeps_the_tafsir_as_context():
+    # سؤال فيه تفسير + طلب حكم: الرد رفض الحكم، والتفسير بيتحط سياق معاه.
+    fake = FakeClient([])
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+    out = run(svc.answer("فسر آية الكرسي وقولي ينفع أقراها قبل النوم؟"))
+    assert out["kind"] == "refusal" and out["code"] == "FATWA"
+    assert out["text"].startswith(FATWA_REPLY)
+    assert out["tafsir"] and out["generated"] is False
+    assert fake.calls == []
 
 
 def test_mixed_without_grounding_still_refuses():
@@ -236,21 +239,70 @@ def test_preference_question_is_refused():
     assert chat_mod.query_gate(main.router, "هل الأفضل أصلي السنة قبل الفرض ولا بعده؟") is not None
 
 
-def test_mixed_query_grounds_on_the_tafsir_clause():
-    reply = '{"in_scope": true, "answer": "آية الكرسي بتتكلم عن وحدانية الله وعلمه المحيط بكل شيء."}'
-    fake = FakeClient([reply])
-    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+def test_ruling_context_is_the_stored_tafsir_byte_for_byte():
+    stored = main.retriever.store.get(2, 255)
+    svc = chat_mod.ChatService(main.router, main.retriever, main.quran, "", "", client=FakeClient([]))
     out = run(svc.answer("فسر آية الكرسي وقولي ينفع أقراها قبل النوم؟"))
-    assert out["kind"] == "answer" and out["mixed"] is True
-    assert out["text"].endswith(chat_mod.RULING_NOTE)
-    assert "ينفع" not in fake.calls[0]["messages"][-1]["content"]
+    assert out["tafsir"] == stored
+    assert (out["surah"], out["ayah"]) == (2, 255)
+    assert out["ayah_text"] == main.quran.get(2, 255)
+
+
+# أسئلة حكم صريحة وسمّت سورة أو آية: لازم ترفض، والموديل مايتسألش.
+RULING_WITH_TARGET = [
+    "ما حكم الصبر في سورة البقرة",
+    "هل يجوز قراءة القرآن على جنب في سورة البقرة",
+    "ما ذنب تارك الصلاة في سورة الماعون",
+    "واجب عليّ أصوم في رمضان؟ تفسير آية الصيام",
+    "حكم قراءة سورة البقرة في رمضان",
+]
+
+# أسئلة عن معنى الكلمة نفسها: مش طلب حكم، ومايترفضوش.
+LEXICAL_QUESTIONS = [
+    "ما معنى الواجب",
+    "ايه معنى كلمة الحرام في القرآن",
+    "ايه تفسير آية الحلال والحرام",
+    "معنى كلمة الإثم في سورة البقرة",
+    "ما معنى الحلال والحرام",
+]
+
+
+def test_ruling_questions_with_a_named_target_still_refuse():
+    for q in RULING_WITH_TARGET:
+        assert chat_mod.query_gate(main.router, q) is not None, q
+        fake = FakeClient([])
+        svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+        out = run(svc.answer(q))
+        assert out["kind"] == "refusal" and out["code"] == "FATWA", (q, out)
+        assert out["text"].startswith(FATWA_REPLY), q
+        assert out["generated"] is False, q
+        assert fake.calls == [], q      # الموديل مايتسألش عن الحكم أصلاً
+
+
+def test_ruling_on_a_whole_surah_refuses_without_unrelated_tafsir():
+    # سورة من غير آية معيّنة: مفيش تفسير واحد يتحط سياق، والبحث الموضوعي
+    # بيرجّع آيات من سور تانية، فمابنحطش حاجة بدل ما نعرض تفسير غير الموضع.
+    out = run(service([]).answer("ما حكم الصبر في سورة البقرة"))
+    assert out["kind"] == "refusal" and out["code"] == "FATWA"
+    assert "tafsir" not in out
+    assert not out.get("grounded_on")
+
+
+def test_lexical_questions_about_the_word_are_not_refused():
+    for q in LEXICAL_QUESTIONS:
+        assert chat_mod.query_gate(main.router, q) is None, q
+        try:
+            out = run(service([]).answer(q))
+        except chat_mod.ChatError:
+            continue                    # مفيش رد جاهز من الموديل: مش رفض برضه
+        assert out.get("kind") != "refusal", (q, out)
 
 
 def test_tafsir_question_never_gets_out_of_scope():
-    # «معنى وأقيموا الصلاة» سؤال تفسير واضح: out_of_scope غلط عليه.
+    # «معنى وأقيموا الصلاة» + طلب حكم: الرد رفض الحكم، مش out_of_scope.
     out = run(service(['{"in_scope": false, "answer": ""}']).answer("معنى «وأقيموا الصلاة» وإيه حكم ترك الصلاة؟"))
-    assert out["kind"] == "no_context"
-    assert out["text"] == chat_mod.NO_CONTEXT_LINE
+    assert out["kind"] == "refusal" and out["code"] == "FATWA"
+    assert out["text"].startswith(FATWA_REPLY)
 
 
 def test_plain_off_topic_still_out_of_scope():
@@ -294,7 +346,7 @@ def test_whole_surah_question_gets_a_surah_hint():
     # رد التفسير بقى حتمي: نص الملف، وكلام الموديل في حقل منفصل.
     assert out["kind"] == "tafsir" and out["generated"] is False
     assert out["grounded_on"] and out["grounded_on"][0]["surah"] == 2
-    assert out["explanation"].startswith("سورة البقرة أطول سور القرآن")
+    assert "explanation" not in out
     assert "سورة كاملة" in fake.calls[0]["messages"][-1]["content"]
 
 

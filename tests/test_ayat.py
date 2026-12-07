@@ -8,6 +8,7 @@ os.environ.pop("GROQ_API_KEY", None)
 
 import main  # noqa: E402
 from rafiq import ayat, chat as chat_mod  # noqa: E402
+from rafiq.core import FATWA_REPLY  # noqa: E402
 
 QURAN = main.quran
 INDEX = main.router.index
@@ -116,10 +117,10 @@ class CannedClient:
 
 def test_ruling_part_is_not_swallowed_by_the_text_path():
     # سؤال فيه جزء حكم: مسار النص ما ياخدش السؤال كله ويسكت عن الحكم.
-    client = CannedClient('{"in_scope": true, "answer": "آية الكرسي في سورة البقرة، والتطبيق بيعرض نصها كامل."}')
-    out = run(service(client).answer("اكتب آية الكرسي وقولي حكم قراءتها"))
-    assert out["kind"] != "ayah_text", out
-    assert client.calls >= 1
+    out = ask("اكتب آية الكرسي وقولي حكم قراءتها")
+    assert out["kind"] == "refusal", out
+    assert out["text"].startswith(FATWA_REPLY)
+    assert out["tafsir"]  # الموضع رجع سياق مع الرفض، مش بديل عنه
 
 
 def test_text_path_needs_a_ready_quran():
