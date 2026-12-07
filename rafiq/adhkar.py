@@ -131,6 +131,19 @@ class AdhkarIndex:
 
     # ---------- الرد ----------
 
+    # كلمة أذكار صريحة: وجودها كفاية إن السؤال عن الأذكار مش عن مفهوم.
+    _PLURAL_CUES = {"اذكار", "الاذكار", "اذكاري", "أذكار"}
+
+    def confident(self, norm):
+        """نية أذكار واضحة: كلمة أذكار، أو قسم أذكار بعينه اتطابق."""
+        if not self.ready or not (norm or "").strip():
+            return False
+        words = set(norm.split(" "))
+        if any(w in self._PLURAL_CUES for w in words):
+            return True
+        cue = any(w in _CUE_WORDS for w in words)
+        return self._match_section(words, cue) is not None
+
     def answer(self, norm):
         if not self.ready or not (norm or "").strip():
             return None

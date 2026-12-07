@@ -1,6 +1,7 @@
 """رفيق: رد بالعربي مبني على موديل، محصور في المصدر، وبوابات على المخرجات."""
 import asyncio
 import hashlib
+import contextvars
 import inspect
 import json
 import logging
@@ -303,6 +304,19 @@ TAFSIR_CUES = (
     "تفسير", "فسر", "اشرح", "شرح", "معني", "معنا", "سوره", "ايه", "ايات",
     "موضوع", "قصه", "قصص", "انبياء", "مكتوب", "كام ايه", "اولها", "اخرها",
 )
+
+# طلب تفسير صريح بكلمة: «فسر لي معنى التقوى» مش سؤال عن المفهوم. TAFSIR_CUES
+# أوسع من كده (فيها «ايه» و«معني»)، فمش تصلح كحاجز لسؤال المفهوم.
+EXPLICIT_TAFSIR_WORDS = {"تفسير", "فسر", "فسري", "تفسيرها", "فسروها"}
+
+# اقتباس آية جوه السؤال: «ما معنى قوله تعالى الصابرين». الحاجز ده مستقل عن
+# معرفة الموضع، عشان الاقتباس الناقص مايتهزش لسؤال مفهوم.
+QUOTE_MARKERS = ("قوله تعالي", "قوله تعال", "قال تعالي", "قول الله",
+                 "قوله عز وجل", "قوله سبحانه", "الايه الكريمه")
+
+# تتبع الطلب في سياقه هو، مش على كائن الخدمة المشترك بين الطلبات.
+_TRACE = contextvars.ContextVar("rafiq_chat_trace", default=None)
+_COUNTS = contextvars.ContextVar("rafiq_chat_counts", default=None)
 
 # سؤال عن سورة كاملة: بنوجّه الموديل يلخّص من أول آياتها بدل ما يقول
 # إن المصدر مش بيغطي، لأن ده أوضح سؤال بيقابله قارئ.
@@ -682,8 +696,31 @@ class ChatService:
                 self.client.complete).parameters
         except (TypeError, ValueError):
             self._client_takes_retries = False
-        self.last_counts = {}
-        self.last_trace = {}
+    # التتبع والحسابات لكل طلب لوحده: الطلبات بتتقاطع على نفس الـChatService،
+    # ولو عشّشناها على الكائن طلب ممكن يقرا تتبع طلب تاني (ومنه offer_refs).
+    @property
+    def last_trace(self):
+        cur = _TRACE.get()
+        if cur is None:
+            cur = {}
+            _TRACE.set(cur)
+        return cur
+
+    @last_trace.setter
+    def last_trace(self, value):
+        _TRACE.set({} if value is None else value)
+
+    @property
+    def last_counts(self):
+        cur = _COUNTS.get()
+        if cur is None:
+            cur = {}
+            _COUNTS.set(cur)
+        return cur
+
+    @last_counts.setter
+    def last_counts(self, value):
+        _COUNTS.set({} if value is None else value)
 
     async def answer(self, query, history=None):
         """يرجّع dict جاهز للـendpoint، أو بيرمي ChatError للرجوع للسلوك القديم."""
@@ -697,7 +734,8 @@ class ChatService:
             raise
         if result.get("kind") == "refusal" and result.get("code") == "FATWA":
             # سطر الرفض الثابت + الناقص بالاسم + عرض الموضع من غير حكم.
-            result["text"] = fatwa_text(self.last_trace.get("offer_refs"))
+            # العرض بيتحسب من السؤال نفسه، مش من حالة مشتركة بين الطلبات.
+            result["text"] = fatwa_text(self._offer_refs(query))
         if "reason_code" not in result:
             result["reason_code"] = _REASON_CODES.get(
                 result.get("kind"),
@@ -764,6 +802,16 @@ class ChatService:
                 return await self._call_model(messages, self.fallback_model, fb_effort, 0)
             raise
 
+    def _offer_refs(self, query):
+        """الموضع اللي بنعرضه مع رفض الحكم، محسوب من السؤال نفسه."""
+        target = self.router.index.find(query)
+        if not target:
+            return ""
+        refs = "سُورَةُ %s" % self.router.index.name(target[0])
+        if target[2]:
+            refs += "، الْآيَةُ %s" % _ar(target[2])
+        return refs
+
     async def _answer(self, query, history=None):
         self.last_counts = {}
         self.last_trace = {}
@@ -785,13 +833,7 @@ class ChatService:
         refusal = query_gate(self.router, query)
         norm = normalize(query)
         # الموضع اللي بنعرضه مع رفض الحكم، لو السؤال سمّى سورة أو آية عندنا.
-        offer_refs = ""
         target = self.router.index.find(query)
-        if target:
-            offer_refs = "سُورَةُ %s" % self.router.index.name(target[0])
-            if target[2]:
-                offer_refs += "، الْآيَةُ %s" % _ar(target[2])
-        self.last_trace["offer_refs"] = offer_refs
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)
         # طلب نص آية: النص بييجي من quran.json حرف بحرف، من غير نداء للموديل.
         tafsir_hit = None
@@ -818,12 +860,23 @@ class ChatService:
                         self.last_trace["quoted_verse_also"] = [
                             "%s:%s" % pos for pos in quoted[1:]]
             # سؤال عن الأذكار (نص، فضل، وقت): الرد من بيانات التطبيق نفسها.
+            # نية أذكار واضحة بتحكم قبل المفاهيم: «ما معنى الأذكار» و«اشرح لي
+            # ذكر الصباح» مش أسئلة عن مفهوم الذكر.
+            if self.adhkar is not None and getattr(self.adhkar, "confident", None):
+                if self.adhkar.confident(norm):
+                    zikr = self.adhkar.answer(norm)
+                    if zikr:
+                        return zikr
             # سؤال مفهوم: بيروح لسجل المفاهيم، بس لو السؤال مش بيسأل عن موضع
-            # معيّن ومش مقتبس آية اتعرّفنا عليها من المصحف، وإلا الموضع هو اللي
-            # يحدد الرد. (quote_phrase بترجّع أي نص بعد شيل كلمات السؤال، فمش
-            # مقياس للاقتباس؛ المقياس إن find_phrase لقيت الآية فعلًا.)
+            # معيّن، ومش طالب تفسير صريح، ومش مقتبس آية. الحواجز مستقلة عن
+            # بعضها: الاقتباس اللي مالقاش موضع برضه بيمنع المفهوم، والتفسير
+            # الصريح بيروح لطريق التفسير يقرر هو.
+            words_ = set(norm.split(" "))
+            explicit_tafsir = any(w in EXPLICIT_TAFSIR_WORDS for w in words_)
+            quotes_verse = any(m in norm for m in QUOTE_MARKERS)
             if (self.concepts is not None and not target
-                    and not self.last_trace.get("quoted_verse")):
+                    and not self.last_trace.get("quoted_verse")
+                    and not explicit_tafsir and not quotes_verse):
                 hit = self.concepts.match(query)
                 if hit:
                     item, kind = hit

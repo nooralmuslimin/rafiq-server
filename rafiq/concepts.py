@@ -5,12 +5,19 @@
 data/concept_review.json. لو مفيش تعريف مراجَع، الرد بيقول صريح إن المصادر
 اللي عندنا مش بتعرّف الكلمة، وبيعرض الآيات والتفسير اللي بيشرحها في موضعها.
 """
+import hashlib
 import json
 import logging
 import os
 import re
 
 log = logging.getLogger("rafiq.concepts")
+
+def fingerprint(text, candidate=None):
+    """بصمة نص التعريف + رقم المرشّح: التعريف مايتعرضش لو النص اتغيّر بعد المراجعة."""
+    base = norm(text or "").strip() + "|" + str(candidate if candidate is not None else "")
+    return hashlib.sha256(base.encode("utf-8")).hexdigest()[:16]
+
 
 LEVEL_DEFINED = 1
 LEVEL_THEMATIC = 2
@@ -126,15 +133,15 @@ class Concepts:
     # ------------------------------------------------------------- الردود
 
     def reply(self, item, kind, surah_name=None):
-        """رد جاهز: تعريف مسنَد، أو مواضع وتفسير، أو رفض صريح."""
+        """رد جاهز: تعريف مسنَد ومراجَع، أو مواضع وتفسير، أو رفض صريح."""
         name = item.get("name")
-        level = item.get("level") or LEVEL_NOTHING
         definition = item.get("definition")
         verses = item.get("verses") or []
         tafsir_map = item.get("tafsir_map") or []
         scope = item.get("scope") or ""
+        span = self._pick_span(verses, tafsir_map)
 
-        if definition:
+        if self._definition_ok(definition):
             book = definition["source"].get("book") or ""
             author = definition["source"].get("author") or ""
             locator = definition["source"].get("locator") or ""
@@ -145,49 +152,76 @@ class Concepts:
                 credit += "، عند %s" % locator
             text = "«%s»: %s\n\n%s.\n%s" % (name, definition["text"].strip(), credit, scope)
             return self._out(item, LEVEL_DEFINED, "CONCEPT_DEFINITION",
-                             "concept_definition", text, definition=definition)
+                             "concept_definition", text, definition=definition, span=span)
 
         if kind == "thematic" and (verses or tafsir_map):
             # سؤال «فين ذكر كذا»: المواضع نفسها هي الجواب، من غير مقدمة.
-            text = self._places(item, verses, surah_name, tafsir_map)
+            text = self._places(verses, tafsir_map, surah_name, span)
             return self._out(item, LEVEL_THEMATIC, "CONCEPT_THEMATIC",
-                             "concept_thematic", text)
+                             "concept_thematic", text, span=span)
 
         if verses or tafsir_map:
-            text = ("المصادر اللي عندي مش بتعرّف «%s» بكلمة.\n\n" % name
-                    + self._places(item, verses, surah_name, tafsir_map))
+            # كلام عن اللي عندنا إحنا، مش عن المصادر نفسها: ممكن يكون فيه مرشّح
+            # لسه مااتراجعش، فمش صح نقول إن المصادر مش بتعرّف الكلمة.
+            text = ("مفيش عندي تعريف مسنَد ومراجَع لـ«%s» لحد دلوقتي.\n\n" % name
+                    + self._places(verses, tafsir_map, surah_name, span))
             return self._out(item, LEVEL_THEMATIC, "CONCEPT_THEMATIC",
-                             "concept_thematic", text)
+                             "concept_thematic", text, span=span)
 
         return self._out(item, LEVEL_NOTHING, "CONCEPT_NOTHING", "concept_nothing",
                          "مفيش عندي مواضع للكلمة دي في المصادر اللي عندي، "
                          "ومفيش عندي تعريف مسنَد ليها.")
 
-    def _places(self, item, verses, surah_name, tafsir_map, limit=5):
-        """الآيات وموضع التفسير، بترتيبها في المصحف."""
+    def _definition_ok(self, definition):
+        """التعريف مايتعرضش إلا لو مسنَد لكتاب بموضع، ومراجَع، وبصمته مطابقة."""
+        if not isinstance(definition, dict):
+            return False
+        text = (definition.get("text") or "").strip()
+        src = definition.get("source") or {}
+        if not text or not src.get("book") or not src.get("locator"):
+            return False
+        if not (definition.get("reviewed_by") or "").strip():
+            return False
+        if not (definition.get("reviewed_on") or "").strip():
+            return False
+        want = definition.get("fingerprint") or ""
+        return bool(want) and want == fingerprint(text, definition.get("candidate"))
+
+    def _pick_span(self, verses, tafsir_map):
+        """جملة تفسير على آية من آيات المفهوم نفسها، مش على سياق تاني."""
+        refs = [v["ref"] for v in verses]
+        for entry in tafsir_map or []:
+            if not refs or entry.get("ref") in refs:
+                return entry
+        return None
+
+    def _places(self, verses, tafsir_map, surah_name=None, span=None, limit=5):
+        """الآيات وموضع التفسير، بترتيبها في المصحف، والتفسير على آية معروضة."""
+        def label(ref):
+            s, a = [int(x) for x in ref.split(":")]
+            return ("سورة %s، الآية %s" % (surah_name(s), _ar(a))
+                    if surah_name else "الآية %s" % ref)
+
+        all_refs = [v["ref"] for v in verses]
+        shown = list(all_refs[:limit])
+        if span and span.get("ref") and span["ref"] not in shown:
+            # التفسير لازم يبقى على آية معروضة: ندخلها ونشيل آخر واحدة.
+            shown = sorted(set(shown[:limit - 1] + [span["ref"]]),
+                           key=lambda r: [int(x) for x in r.split(":")])
         parts = []
-        refs = []
-        for v in verses[:limit]:
-            s, a = [int(x) for x in v["ref"].split(":")]
-            label = ("سورة %s، الآية %s" % (surah_name(s), _ar(a))
-                     if surah_name else "الآية %s" % v["ref"])
-            if label not in refs:
-                refs.append(label)
-        if refs:
-            line = "بيجي في القرآن في: " + "؛ ".join(refs)
-            extra = len(verses) - len(refs)
+        if shown:
+            line = "بيجي في القرآن في: " + "؛ ".join(label(r) for r in shown)
+            extra = len(all_refs) - len(shown)
             if extra > 0:
                 line += "، وفي %s مواضع تانية" % _ar(extra)
             parts.append(line + ".")
-        for entry in tafsir_map[:1]:
-            s, a = [int(x) for x in entry["ref"].split(":")]
-            where = ("سورة %s، الآية %s" % (surah_name(s), _ar(a))
-                     if surah_name else entry["ref"])
-            parts.append("وفي التفسير الميسر عند %s: %s" % (where, entry["span"].strip()))
+        if span:
+            parts.append("وفي التفسير الميسر عند %s: %s"
+                         % (label(span["ref"]), span["span"].strip()))
         parts.append("ده شرح للمعنى في موضعه، مش تعريف، ومش حكم شرعي.")
         return "\n\n".join(parts)
 
-    def _out(self, item, level, code, decision, text, definition=None):
+    def _out(self, item, level, code, decision, text, definition=None, span=None):
         out = {
             "kind": "answer" if level != LEVEL_NOTHING else "no_context",
             "code": code,
@@ -202,8 +236,8 @@ class Concepts:
         if definition:
             out["source"] = definition["source"]
         refs = []
-        for entry in (item.get("tafsir_map") or [])[:1]:
-            s, a = [int(x) for x in entry["ref"].split(":")]
+        if span and span.get("ref"):
+            s, a = [int(x) for x in span["ref"].split(":")]
             refs.append({"surah": s, "ayah": a})
         out["grounded_on"] = refs
         if refs:

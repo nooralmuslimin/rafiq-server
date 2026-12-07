@@ -3,6 +3,8 @@ import asyncio
 import json
 import os
 
+import pytest
+
 os.environ.setdefault("APP_KEY", "test-key")
 os.environ.setdefault("RAFIQ_DEV_STUB", "1")
 os.environ.pop("GROQ_API_KEY", None)
@@ -67,9 +69,11 @@ def test_level_two_says_there_is_no_sourced_definition():
     out = ask("ايه معنى التقوى")
     assert out["code"] == "CONCEPT_THEMATIC"
     assert out["concept_level"] == 2
-    assert out["text"].startswith("المصادر اللي عندي مش بتعرّف «التقوى» بكلمة.")
+    assert out["text"].startswith("مفيش عندي تعريف مسنَد ومراجَع لـ«التقوى» لحد دلوقتي.")
     assert "سورة البقرة" in out["text"]
     assert "مش تعريف" in out["text"]
+    # كلام عن اللي عندنا، مش عن المصادر: عندنا مرشّحين لسه مااتراجعوش.
+    assert "المصادر اللي عندي مش بتعرّف" not in out["text"]
 
 
 def test_level_three_says_our_sources_hold_nothing():
@@ -107,3 +111,103 @@ def test_fatwa_still_refuses():
 def test_greeting_still_greets():
     out = ask("السلام عليكم")
     assert out["kind"] == "greeting"
+
+
+# ------------------------------------------- حواجز من كلام المراجعة (فحص ثابت)
+
+def test_explicit_tafsir_request_is_not_a_concept():
+    # «فسر لي معنى التقوى»: طلب تفسير صريح، فبيروح لطريق التفسير (وهنا مفيش
+    # مصدر بيغطي، فبيرجّع no_context)، مش لسجل المفاهيم.
+    out = ask("فسر لي معنى التقوى")
+    assert out.get("concept") is None
+    assert not str(out.get("code") or "").startswith("CONCEPT_")
+
+
+def test_quote_marker_blocks_concept_even_when_verse_is_not_found():
+    # اقتباس ناقص مالوش موضع في المصحف: برضه مش سؤال مفهوم. الدليل إن الطلب
+    # راح للموديل (اللي هنا بيرفض) بدل ما سجل المفاهيم يجاوب من غير موديل.
+    assert main.concepts.match("ما معنى قوله تعالى الصابرين") is not None
+    with pytest.raises(chat_mod.ChatError):
+        ask("ما معنى قوله تعالى الصابرين")
+
+
+def test_adhkar_intent_beats_concept_alias():
+    for q in ("ما معنى الأذكار", "اشرح لي ذكر الصباح"):
+        out = ask(q)
+        assert out.get("concept") is None, q
+        assert out.get("code") == "ADHKAR", q
+
+
+def test_mention_of_patience_still_reaches_the_concept():
+    out = ask("فين ذكر الصبر في القرآن")
+    assert out["concept"] == "الصبر"
+
+
+def test_tafsir_span_is_bound_to_a_shown_verse():
+    out = ask("ايه معنى التقوى")
+    shown = {r["ayah"] for r in out["grounded_on"]}
+    assert shown, out
+    assert all(r["surah"] == 2 for r in out["grounded_on"])
+    # الآية اللي التفسير عليها لازم تكون من الآيات المعروضة في النص
+    assert "وفي التفسير الميسر عند" in out["text"]
+
+
+def test_level_one_needs_a_cited_reviewed_fingerprinted_definition():
+    doc = {"concepts": [{
+        "name": "التقوى", "aliases": ["تقوى"], "level": 1, "scope": "s",
+        "verses": [{"ref": "2:177", "relation": "thematic"}],
+        "tafsir_map": [{"ref": "2:177", "span": "شرح"}],
+        "definition": {"text": "تعريف", "source": {"book": "كتاب", "locator": "1:2"},
+                       "reviewed_by": "فلان", "reviewed_on": "2026-12-07",
+                       "candidate": 0, "fingerprint": "غير مطابق"},
+    }]}
+    out = concepts_mod.Concepts(doc=doc).reply(doc["concepts"][0], "definition",
+                                               surah_name=lambda s: "البقرة")
+    assert out["concept_level"] == 2  # بصمة مش مطابقة = مفيش تعريف
+
+    good = concepts_mod.fingerprint("تعريف", 0)
+    doc["concepts"][0]["definition"]["fingerprint"] = good
+    out = concepts_mod.Concepts(doc=doc).reply(doc["concepts"][0], "definition",
+                                               surah_name=lambda s: "البقرة")
+    assert out["concept_level"] == 1
+    assert out["source"]["book"] == "كتاب"
+
+
+def test_definition_without_reviewer_is_refused():
+    doc = {"concepts": [{
+        "name": "التقوى", "aliases": ["تقوى"], "level": 1, "scope": "s",
+        "verses": [], "tafsir_map": [],
+        "definition": {"text": "تعريف", "source": {"book": "كتاب", "locator": "1:2"},
+                       "candidate": 0,
+                       "fingerprint": concepts_mod.fingerprint("تعريف", 0)},
+    }]}
+    out = concepts_mod.Concepts(doc=doc).reply(doc["concepts"][0], "definition")
+    assert out["concept_level"] == 3
+
+
+def test_trace_is_per_request_not_per_service():
+    # طلبين متقاطعين على نفس الكائن مايقراش تتبع بعضهما.
+    svc = service()
+
+    async def one(tag):
+        svc.last_trace = {}
+        svc.last_trace["tag"] = tag
+        await asyncio.sleep(0)
+        return svc.last_trace.get("tag")
+
+    a, b = asyncio.get_event_loop().run_until_complete(
+        asyncio.gather(one("a"), one("b")))
+    assert (a, b) == ("a", "b")
+
+
+def test_two_concurrent_answers_do_not_mix():
+    async def run():
+        svc = service()
+        return await asyncio.gather(
+            svc.answer("ما حكم الصبر في سورة البقرة"),
+            svc.answer("ايه معنى التقوى"),
+        )
+    mixed, concept = asyncio.get_event_loop().run_until_complete(run())
+    assert mixed["kind"] == "tafsir"          # تفسير + سطر الحكم
+    assert concept["code"] == "CONCEPT_THEMATIC"
+    assert concept["concept"] == "التقوى"

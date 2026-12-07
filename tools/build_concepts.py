@@ -20,6 +20,8 @@ import sys
 import gzip
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+from rafiq.concepts import fingerprint  # noqa: E402  (نفس البصمة اللي بيراجعها الرد)
 
 # ---------------------------------------------------------------- التطبيع
 
@@ -284,13 +286,20 @@ def norm_keep(text):
 
 
 def apply_review(cid, auto, candidates, review):
-    """التعريف مايتنشرش غير بعد مراجعة بشرية.
+    """التعريف مايتنشرش غير بعد مراجعة مسجّلة، ومختوم ببصمة.
 
-    المحاولة الآلية بتقترح مرشّحين، والمراجع بيختار واحد في
-    data/concept_review.json. لولا كده مفيش تعريف، والرد بيبقى موضوعي.
+    المراجع بيسجّل في data/concept_review.json رقم المرشّح اللي اختاره، واسمه،
+    والتاريخ. النص نفسه بيتسحب من المرشّح الأصلي وقت البناء (مش من ملف
+    المراجعة)، والبصمة بتتختم على النص + رقم المرشّح، والرد بيرفض أي تعريف
+    بصمته مش مطابقة. يعني ملف مراجعة بنص حر مايقدرش يتخطى فحص الإسناد.
     """
     entry = (review or {}).get(cid)
-    if not entry:
+    if not isinstance(entry, dict):
+        return None
+    reviewer = (entry.get("reviewer") or "").strip()
+    date = (entry.get("date") or "").strip()
+    if not reviewer or not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
+        print("concept_review_ignored id=%s reason=no_reviewer_or_date" % cid)
         return None
     pool = []
     if auto:
@@ -303,11 +312,18 @@ def apply_review(cid, auto, candidates, review):
                                 "author": row["author"],
                                 "locator": "%d:%d" % tuple(row["ref"])}})
     idx = entry.get("candidate")
-    if not isinstance(idx, int) or not (0 <= idx < len(pool)):
+    if not isinstance(idx, int) or isinstance(idx, bool) or not (0 <= idx < len(pool)):
+        print("concept_review_ignored id=%s reason=bad_candidate" % cid)
         return None
     chosen = dict(pool[idx])
-    chosen["reviewed_by"] = entry.get("reviewer")
-    chosen["reviewed_on"] = entry.get("date")
+    src = chosen.get("source") or {}
+    if not (chosen.get("text") or "").strip() or not src.get("book") or not src.get("locator"):
+        print("concept_review_ignored id=%s reason=no_source" % cid)
+        return None
+    chosen["reviewed_by"] = reviewer
+    chosen["reviewed_on"] = date
+    chosen["candidate"] = idx
+    chosen["fingerprint"] = fingerprint(chosen["text"], idx)
     return chosen
 
 
@@ -407,18 +423,23 @@ def main():
             verses.append({"ref": "%d:%d" % pos, "relation": relation})
             stats["relations"][relation] = stats["relations"].get(relation, 0) + 1
 
-        # خريطة التفسير: مواضع بيذكر فيها المفهوم، جملة حرفية من التفسير.
+        # خريطة التفسير: جملة حرفية من التفسير على آية من آيات المفهوم نفسها.
+        # مش أول آية في المصحف فيها الكلمة: التفسير بيشرح الآية اللي بنعرضها،
+        # وإلا يبقى بيشرح سياق تاني.
+        own_refs = {"%d:%d" % pos for pos in ordered}
         tafsir_map = []
         for (s, a), text in sorted(tafsir.items()):
             if len(tafsir_map) >= 3:
                 break
+            ref = "%d:%d" % (s, a)
+            if ref not in own_refs:
+                continue
             nt = norm_keep(text)
             for key in norm_keys:
                 if re.search(r"(?<![\w])%s(?![\w])" % re.escape(key), nt):
                     sentence = re.split(r"(?<=[.؟!])\s", text)
                     hit = next((x for x in sentence if key in norm_keep(x)), text)
-                    tafsir_map.append({"ref": "%d:%d" % (s, a),
-                                       "span": hit.strip()[:300]})
+                    tafsir_map.append({"ref": ref, "span": hit.strip()[:300]})
                     break
 
         if candidates:
@@ -435,6 +456,8 @@ def main():
             stats["level3"] += 1
         if verses:
             stats["with_verses"] += 1
+        if tafsir_map:
+            stats["with_span"] = stats.get("with_span", 0) + 1
 
         out.append({
             "id": norm(name).replace(" ", "_"),

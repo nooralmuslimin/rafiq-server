@@ -104,8 +104,15 @@ router = Router(index, store)
 quran = QuranText()
 adhkar = AdhkarIndex()
 retriever = Retriever(index, store, router)
-concepts = concepts_mod.Concepts(
-    path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "concepts.json"))
+# سجل المفاهيم لازم يكون موجود فعلًا: ملف ناقص معناها الراوتر ميت من غير ما
+# حد ياخد باله، فبنفشل بصراحة وقت التشغيل بدل ما نسكت.
+CONCEPTS_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data", "concepts.json")
+if not os.path.exists(CONCEPTS_PATH):
+    raise RuntimeError("concept index missing: %s (copy data/ into the image)" % CONCEPTS_PATH)
+concepts = concepts_mod.Concepts(path=CONCEPTS_PATH)
+if not concepts.items:
+    raise RuntimeError("concept index empty: %s" % CONCEPTS_PATH)
 
 chat_service = chat_mod.ChatService(
     router, retriever, quran, APP_HELP, GROQ_API_KEY,
