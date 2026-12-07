@@ -353,3 +353,18 @@ def test_fixed_spoken_lines_carry_harakat():
 
 def test_system_prompt_asks_for_harakat():
     assert "التشكيل الكامل" in chat_mod.SYSTEM_PROMPT
+
+
+def test_endpoint_busy_line_on_429(monkeypatch):
+    class Busy:
+        async def answer(self, query, history=None):
+            raise chat_mod.ChatError("status_429")
+    monkeypatch.setattr(main, "chat_service", Busy())
+    from fastapi.testclient import TestClient
+    client = TestClient(main.app)
+    resp = client.post("/chat", json={"query": "إيه موضوع سورة الرحمن؟"},
+                       headers={"x-app-key": "test-key", "x-forwarded-for": "10.5.5.7"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["kind"] == "busy" and body["text"].strip()
+    assert body["text"] != chat_mod.NO_CONTEXT_LINE
