@@ -389,3 +389,32 @@ def test_legacy_x_device_header_is_keyed_per_device(monkeypatch):
     h2 = dict(KEY, **{"x-forwarded-for": "203.0.113.77", "x-device-id": "new-dev"})
     assert client.post("/chat", json={"query": "كم عدد سور القرآن؟"}, headers=h2).status_code == 200
     m._daily.clear()
+
+
+def test_chat_out_is_logged_with_kind_and_length(caplog):
+    import logging as _l
+    with caplog.at_level(_l.INFO):
+        r = client.post("/chat", json={"query": "كم عدد سور القرآن؟"}, headers=KEY)
+    assert r.status_code == 200
+    lines = [x for x in caplog.text.splitlines() if "chat_out" in x]
+    assert lines, caplog.text
+    assert "kind=answer" in lines[0] and "len=" in lines[0]
+
+
+def test_slow_open_is_logged_after_the_threshold(monkeypatch, caplog):
+    import asyncio
+    import logging as _l
+    import time as _t
+    import main as m
+    monkeypatch.setattr(m, "SLOW_OPEN_SECONDS", 0)
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        with caplog.at_level(_l.WARNING):
+            loop.run_until_complete(m._slow_watch("/chat", "dev-x", _t.time()))
+    finally:
+        loop.close()
+        # نسيب loop حالي عشان باقي الاختبارات اللي بتستخدم get_event_loop.
+        asyncio.set_event_loop(asyncio.new_event_loop())
+    assert "slow_open" in caplog.text
+    assert "route=/chat" in caplog.text

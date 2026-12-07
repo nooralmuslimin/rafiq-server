@@ -6,6 +6,7 @@
 """
 import hmac
 import ipaddress
+import json
 import logging
 import asyncio
 import hashlib
@@ -255,9 +256,37 @@ def _device_key(request):
     return "", "ip"
 
 
+SLOW_OPEN_SECONDS = 10
+
+
+def _short_key(device):
+    return hashlib.sha256(device.encode()).hexdigest()[:8] if device else "-"
+
+
+def _log_chat_out(result):
+    """كل رد /chat بيتسجل بنوعه وحجمه: عشان نعرف هل السيرفر سلّم رد يتعرض ولا لأ."""
+    try:
+        size = len(json.dumps(result, ensure_ascii=False))
+    except Exception:
+        size = -1
+    log.info("chat_out kind=%s len=%d fallback=%s",
+             result.get("kind"), size, bool(result.get("fallback")))
+
+
+async def _slow_watch(path, device, started):
+    """لو الطلب لسه مفتوح بعد SLOW_OPEN_SECONDS، نقول كده في اللوج.
+
+    بيفرّق بين رد بطيء ورد التطبيق استسلم قبل ما يوصله الرد.
+    """
+    await asyncio.sleep(SLOW_OPEN_SECONDS)
+    log.warning("slow_open route=%s key=%s age=%.1fs", path, _short_key(device),
+                time.time() - started)
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     started = time.time()
+    device = ""
     path = request.url.path
     if request.method == "POST":
         length = request.headers.get("content-length")
@@ -319,7 +348,14 @@ async def guard(request: Request, call_next):
                 status_code=429,
                 headers={"Retry-After": str(wait)},
             )
-    response = await call_next(request)
+    slow_task = None
+    if request.method == "POST" and path.startswith(("/chat", "/stt")):
+        slow_task = asyncio.create_task(_slow_watch(path, device, started))
+    try:
+        response = await call_next(request)
+    finally:
+        if slow_task is not None:
+            slow_task.cancel()
     log.info("%s %s %s %.0fms", request.method, path, response.status_code, (time.time() - started) * 1000)
     return response
 
@@ -375,6 +411,7 @@ class ChatBody(BaseModel):
 def _never_empty(result, query, reason=""):
     """مفيش رد فاضي للمستخدم: يا نص حقيقي يا سطر صريح إن المصدر مش بيغطي."""
     if (result.get("text") or "").strip():
+        _log_chat_out(result)
         return result
     logging.getLogger("rafiq.chat").warning(
         "chat_empty_body qhash=%s kind=%s reason=%s",
@@ -390,6 +427,7 @@ def _never_empty(result, query, reason=""):
         result["kind"] = "no_context"
         result["code"] = "NO_CONTEXT"
     result["generated"] = False
+    _log_chat_out(result)
     return result
 
 
