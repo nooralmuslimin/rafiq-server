@@ -1,10 +1,12 @@
 """رفيق: رد بالعربي مبني على موديل، محصور في المصدر، وبوابات على المخرجات."""
 import asyncio
 import hashlib
+import inspect
 import json
 import logging
 import os
 import re
+import time
 
 import httpx
 
@@ -340,6 +342,10 @@ _TOPIC_STEMS = {_stem(w) for w in TOPIC_ONLY}
 # من البيئة عشان نقدر نطفيها من غير نشر كود لو حصلت مشكلة في الإنتاج.
 EVIDENCE_DEFAULT = os.getenv("RAFIQ_EVIDENCE", "1").strip().lower() not in ("0", "false", "no", "off")
 
+# بعد 429 من الموديل الأساسي، بنروح للاحتياطي على طول لمدة دقيقة: حصته
+# مستقلة ورد في أقل من ثانية، فالانتظار على الأساسي مش هيفيد.
+FALLBACK_COOLDOWN = float(os.getenv("RAFIQ_FALLBACK_COOLDOWN", "60"))
+
 MAX_HISTORY_TURNS = 6
 
 # سبب كل نوع رد بيتسجل مع الطلب، عشان مراجعة بعدين تعرف ليه اتاخد القرار.
@@ -370,7 +376,9 @@ class GroqClient:
         self.calls = 0
         self.total_tokens = 0
 
-    async def complete(self, messages, model, max_tokens=600, temperature=0.1, reasoning_effort=None):
+    async def complete(self, messages, model, max_tokens=600, temperature=0.1,
+                       reasoning_effort=None, retries=2):
+        """retries: محاولات زيادة على 429. صفر معناها بلّغ على طول عشان الاحتياطي."""
         if not self.api_key:
             raise ChatError("no_api_key")
         body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
@@ -381,14 +389,14 @@ class GroqClient:
             "content-type": "application/json",
             "user-agent": "rafiq-server/1.1",
         }
-        for attempt in (0, 1, 2):
+        for attempt in range(max(0, int(retries)) + 1):
             try:
                 async with httpx.AsyncClient(timeout=self.timeout) as client:
                     resp = await client.post(self.url, json=body, headers=headers)
             except httpx.HTTPError:
                 raise ChatError("network")
-            # محاولتين زيادة على 429 بس، وبعدها نسيب الخطأ يطلع زي ما هو.
-            if resp.status_code == 429 and attempt < 2:
+            # محاولات زيادة على 429 بس، وبعدها نسيب الخطأ يطلع زي ما هو.
+            if resp.status_code == 429 and attempt < retries:
                 # انتظار قصير: الموديل الاحتياطي عنده حصة مستقلة، فالأسرع إننا
                 # نجربه بدل ما نستنى ٣ و٨ ثواني (ده كان بيخلي الرد ١٢ ثانية).
                 await asyncio.sleep(1.0 if attempt == 0 else 2.0)
@@ -662,6 +670,14 @@ class ChatService:
         # طبقة الأدلة: تغطية أجزاء السؤال وتحقق كل جملة بمقطع حرفي.
         self.evidence_enabled = (EVIDENCE_DEFAULT if evidence_enabled is None
                                  else evidence_enabled)
+        # آخر وقت جربنا فيه الموديل الأساسي بعد 429؛ لحد ما يعدّي بنروح للاحتياطي.
+        self._fallback_until = 0.0
+        # العميل ممكن يكون بديل في الاختبارات مش بيعرف retries.
+        try:
+            self._client_takes_retries = "retries" in inspect.signature(
+                self.client.complete).parameters
+        except (TypeError, ValueError):
+            self._client_takes_retries = False
         self.last_counts = {}
         self.last_trace = {}
 
@@ -713,18 +729,35 @@ class ChatService:
         log.info("chat_trace %s", json.dumps(trace, ensure_ascii=False)[:1800])
 
 
-    async def _complete(self, messages):
-        """نداء الموديل الأساسي، وموديل احتياطي مرة واحدة لو الأساسي رد 429."""
-        effort = "low" if "gpt-oss" in self.model else None
-        try:
+    async def _call_model(self, messages, model, effort, retries):
+        if self._client_takes_retries:
             return await self.client.complete(
-                messages, self.model, max_tokens=self.max_tokens, reasoning_effort=effort)
+                messages, model, max_tokens=self.max_tokens,
+                reasoning_effort=effort, retries=retries)
+        return await self.client.complete(
+            messages, model, max_tokens=self.max_tokens, reasoning_effort=effort)
+
+    async def _complete(self, messages):
+        """نداء الموديل الأساسي، وموديل احتياطي على طول لو الأساسي رد 429.
+
+        من غير انتظار: كل ثانية انتظار على الأساسي المستخدم بيحسها، والاحتياطي
+        بيرد في أقل من ثانية. وأول 429 بيفتح نافذة تهدئة، فالطلبات اللي بعدها
+        بتروح للاحتياطي مباشرة بدل ما تجرب الأساسي وتستنى من جديد.
+        """
+        effort = "low" if "gpt-oss" in self.model else None
+        has_fallback = bool(self.fallback_model) and self.fallback_model != self.model
+        fb_effort = "low" if "gpt-oss" in (self.fallback_model or "") else None
+        if has_fallback and time.time() < self._fallback_until:
+            return await self._call_model(messages, self.fallback_model, fb_effort, 0)
+        try:
+            return await self._call_model(
+                messages, self.model, effort, 0 if has_fallback else 2)
         except ChatError as exc:
-            if exc.reason == "status_429" and self.fallback_model and self.fallback_model != self.model:
-                log.warning("chat_fallback_model model=%s", self.fallback_model)
-                return await self.client.complete(
-                    messages, self.fallback_model, max_tokens=self.max_tokens,
-                    reasoning_effort="low" if "gpt-oss" in self.fallback_model else None)
+            if exc.reason == "status_429" and has_fallback:
+                self._fallback_until = time.time() + FALLBACK_COOLDOWN
+                log.warning("chat_fallback_model model=%s cooldown=%ds",
+                            self.fallback_model, int(FALLBACK_COOLDOWN))
+                return await self._call_model(messages, self.fallback_model, fb_effort, 0)
             raise
 
     async def _answer(self, query, history=None):

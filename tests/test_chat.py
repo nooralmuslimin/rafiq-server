@@ -1,5 +1,6 @@
 import asyncio
 import os
+import time
 
 os.environ.setdefault("APP_KEY", "test-key")
 os.environ.setdefault("RAFIQ_DEV_STUB", "1")
@@ -535,3 +536,43 @@ def test_real_questions_still_go_to_the_source():
     reply = '{"in_scope": true, "answer": "سورة الإخلاص بتتكلم عن توحيد الله."}'
     out = run(service([reply]).answer("اشرحلي سورة الإخلاص"))
     assert out["kind"] in ("answer", "tafsir")
+
+
+class RateLimitedClient:
+    """الأساسي بيرفض 429 على طول، والاحتياطي بيرد فورًا."""
+
+    def __init__(self, answer):
+        self.answer = answer
+        self.calls = []
+
+    async def complete(self, messages, model, max_tokens=600, temperature=0.1,
+                       reasoning_effort=None, retries=2):
+        self.calls.append({"model": model, "retries": retries})
+        if model == "primary":
+            raise chat_mod.ChatError("status_429")
+        return self.answer
+
+
+def test_429_goes_to_the_fallback_without_waiting_then_cools_down():
+    reply = '{"in_scope": true, "answer": "الصبر حبس النفس على الطاعة."}'
+    fake = RateLimitedClient(reply)
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "",
+                               model="primary", fallback_model="backup", client=fake,
+                               evidence_enabled=False)
+    started = time.time()
+    try:
+        run(svc.answer("اشرحلي معنى الصبر في القرآن"))
+    except chat_mod.ChatError:
+        pass  # الرد ممكن يتشال بالبوابات؛ اللي بنقيسه مسار النداء بس.
+    waited = time.time() - started
+    # الأساسي من غير أي محاولة زيادة، وبعدها الاحتياطي على طول.
+    assert fake.calls[0] == {"model": "primary", "retries": 0}, fake.calls
+    assert fake.calls[1]["model"] == "backup", fake.calls
+    assert waited < 0.5, waited
+    # جوه نافذة التهدئة: الطلب اللي بعده بيروح للاحتياطي من غير الأساسي.
+    seen = len(fake.calls)
+    try:
+        run(svc.answer("اشرحلي معنى الصبر في القرآن"))
+    except chat_mod.ChatError:
+        pass
+    assert [c["model"] for c in fake.calls[seen:]] == ["backup"], fake.calls[seen:]
