@@ -629,6 +629,10 @@ class ChatService:
             raise ChatError("too_short_after_gates")
 
         if guards.ruling_gate(text, source):
+            # نسجّل النص اللي البوابة رفضته عشان نعرف هي بتشتغل على إيه.
+            log.warning("chat_ruling_gate qhash=%s text=%s",
+                        hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
+                        text[:220])
             if tafsir_hit:
                 reply = self._tafsir_reply(tafsir_hit, rows)
                 if reply:
