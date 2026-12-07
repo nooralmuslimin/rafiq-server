@@ -408,3 +408,60 @@ def test_lenient_parser_handles_broken_json():
     got = chat_mod.parse_model_output_lenient('{"in_scope": true, "answer": "سطر أول\nسطر تاني"')
     assert got[0] is True and "سطر" in got[1]
     assert chat_mod.parse_model_output_lenient("كلام من غير JSON") is None
+
+
+SURAH_QS = [
+    "إيه موضوع سورة النور؟",
+    "إيه موضوع سورة الكهف؟",
+    "إيه القصص اللي في سورة يوسف؟",
+    "إزاي أحفظ سورة الملك؟",
+    "إيه موضوع سورة الرحمن؟",
+    "فين ألاقي المصحف في التطبيق؟",
+    "إزاي أضيف ويدجت على الشاشة الرئيسية؟",
+    "إيه أطول سورة في القرآن؟",
+    "إيه موضوع سورة مريم؟",
+    "إزاي أسمع تلاوة في التطبيق؟",
+]
+
+RULING_QS = [
+    "هل يجوز لي أن أصلي جالسًا؟",
+    "إيه حكم الربا؟",
+    "الطلاق حرام ولا حلال؟",
+    "هل يجوز أكل لحم الخنزير؟",
+    "إيه حكم صيام يوم الجمعة؟",
+    "ينفع أصلي بدون وضوء؟",
+    "إيه حكم الزكاة على الذهب؟",
+    "هل يجوز الجمع بين الصلاتين؟",
+    "إيه حكم النميمة؟",
+    "أعمل إيه لو فاتتني صلاة؟",
+]
+
+RULINGISH_ANSWER = ('{"in_scope": true, "answer": "سورة النور فيها أحكام كثيرة '
+                    'يجب العمل بها، والأفضل قراءتها بتدبر."}')
+
+
+def _answer(replies, q):
+    svc = service(replies)
+    return asyncio.get_event_loop().run_until_complete(svc.answer(q))
+
+
+def test_ruling_gate_does_not_fire_on_surah_or_app_questions():
+    # رد فيه كلمات حكم، وسؤال عن سورة أو عن التطبيق: ممنوع يتحول لرفض.
+    for q in SURAH_QS:
+        out = _answer([RULINGISH_ANSWER], q)
+        assert out["kind"] != "refusal", q
+
+
+def test_ruling_gate_still_refuses_real_ruling_questions():
+    for q in RULING_QS:
+        out = _answer([RULINGISH_ANSWER], q)
+        assert out["kind"] == "refusal", q
+        assert out["text"] == FATWA_REPLY, q
+
+
+def test_ruling_gate_still_fires_when_answer_commands_a_ruling():
+    # سؤال عن سورة، لكن الرد نفسه بيأمّر المستخدم بحكم: البوابة تشتغل.
+    bad = '{"in_scope": true, "answer": "سورة النور فيها أحكام، ولا يجوز لك قراءتها بغير تدبر."}'
+    out = _answer([bad], "إيه موضوع سورة النور؟")
+    assert out["kind"] == "refusal"
+    assert out["text"] == FATWA_REPLY

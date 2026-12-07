@@ -324,6 +324,21 @@ def query_gate(router, query):
 # كلمات بتقول إن السؤال عن استخدام التطبيق أو قسم من أقسامه. المصدر بيتحول
 # لدليل التطبيق لوحده، لأن الآيات المسترجعة بكلمات مشتركة بتخلي الموديل
 # يقول «المصدر مش بيغطي» وهو عنده الإجابة في الدليل.
+# البوابة على الرد بتشتغل بس لما السؤال نفسه يطلب حكم، أو لما الرد يأمّر
+# المستخدم بحكم. سؤال عن سورة أو آية أو التطبيق ميوصلش للبوابة.
+RULING_QUERY_CUES = tuple(normalize(w) for w in (
+    "يجوز", "حرام", "حلال", "حكم", "مكروه", "واجب", "فتوى", "فتوي", "ينفع",
+    "ذنب", "إثم", "بدعة", "أعمل إيه", "اعمل ايه",
+))
+_DIRECTIVE_RULING = re.compile(
+    r"(لا يجوز|مش يجوز|ما يجوز|يجوز لك|حرام عليك|يجب عليك|لازم تعمل|"
+    r"الافضل لك|الأفضل لك|ما ينفعش|مينفعش)")
+
+
+def asks_for_ruling(norm):
+    return any(cue in norm for cue in RULING_QUERY_CUES)
+
+
 APP_CUES = {normalize(w) for w in (
     "تطبيق", "إعدادات", "ويدجت", "حزمة", "صوت", "قارئ", "تلاوة", "تسميع",
     "مسبحة", "قسم", "شاشة", "تنزيل", "تحديث", "حساب", "أذكار", "ورد", "ختمة",
@@ -628,7 +643,10 @@ class ChatService:
                     return reply
             raise ChatError("too_short_after_gates")
 
-        if guards.ruling_gate(text, source):
+        # البوابة دي مش بتشتغل على سؤال عن سورة/آية/التطبيق، عشان ما نرفضش
+        # إجابة صح. لو الرد نفسه بيأمّر المستخدم بحكم، بترجع تشتغل.
+        gate_ruling = asks_for_ruling(norm) or bool(_DIRECTIVE_RULING.search(normalize(text)))
+        if gate_ruling and guards.ruling_gate(text, source):
             # نسجّل النص اللي البوابة رفضته عشان نعرف هي بتشتغل على إيه.
             log.warning("chat_ruling_gate qhash=%s text=%s",
                         hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
