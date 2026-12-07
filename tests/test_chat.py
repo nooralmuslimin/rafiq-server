@@ -160,8 +160,10 @@ def test_endpoint_falls_back_when_model_fails(monkeypatch):
                        headers={"x-app-key": "test-key", "x-forwarded-for": "10.5.5.5"})
     assert resp.status_code == 200
     body = resp.json()
-    assert body["fallback"] is True and body["kind"] == "tafsir"
+    assert body["fallback"] is True
     assert body["surah"] == 2 and body["ayah"] == 255
+    # الجسم الفاضي ممنوع: لازم يبقى فيه نص، ولو سطر صريح إن المصدر مش بيغطي.
+    assert (body.get("text") or "").strip()
 
 
 def test_endpoint_returns_answer(monkeypatch):

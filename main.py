@@ -7,6 +7,7 @@
 import hmac
 import ipaddress
 import logging
+import hashlib
 import os
 import threading
 import time
@@ -330,6 +331,21 @@ class ChatBody(BaseModel):
     history: list = Field(default_factory=list)
 
 
+def _never_empty(result, query, reason=""):
+    """مفيش رد فاضي للمستخدم: يا نص حقيقي يا سطر صريح إن المصدر مش بيغطي."""
+    if (result.get("text") or "").strip():
+        return result
+    logging.getLogger("rafiq.chat").warning(
+        "chat_empty_body qhash=%s kind=%s reason=%s",
+        hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10],
+        result.get("kind"), reason)
+    result["text"] = chat_mod.NO_CONTEXT_LINE
+    result["kind"] = "no_context"
+    result["code"] = "NO_CONTEXT"
+    result["generated"] = False
+    return result
+
+
 @app.post("/chat")
 async def chat(body: ChatBody):
     """رد مبني على موديل، محصور في المصدر، وبيرجع للسلوك القديم لو الموديل وقع."""
@@ -340,10 +356,10 @@ async def chat(body: ChatBody):
         result["fallback"] = True
         result["fallback_reason"] = exc.reason
         result["query"] = body.query
-        return result
+        return _never_empty(result, body.query, exc.reason)
     result["fallback"] = False
     result["query"] = body.query
-    return result
+    return _never_empty(result, body.query, "empty_text")
 
 
 @app.post("/stt")

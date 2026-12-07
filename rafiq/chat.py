@@ -1,12 +1,16 @@
 """رفيق: رد بالعربي مبني على موديل، محصور في المصدر، وبوابات على المخرجات."""
 import asyncio
+import hashlib
 import json
+import logging
 import re
 
 import httpx
 
 from . import ayat, guards
 from .core import FATWA, FATWA_REPLY, _ar, _stem, normalize
+
+log = logging.getLogger("rafiq.chat")
 
 SYSTEM_PROMPT = """أنت «رفيق»، مساعد جوه تطبيق «نور المسلمين». بتساعد المستخدم يفهم القرآن والتفسير وموضوعات السور، والأذكار، واستخدام التطبيق، والقراءة والحفظ.
 
@@ -370,6 +374,15 @@ class ChatService:
 
     async def answer(self, query, history=None):
         """يرجّع dict جاهز للـendpoint، أو بيرمي ChatError للرجوع للسلوك القديم."""
+        try:
+            return await self._answer(query, history)
+        except ChatError as exc:
+            log.warning("chat_reject reason=%s counts=%s qhash=%s",
+                        exc.reason, json.dumps(self.last_counts, ensure_ascii=False),
+                        hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10])
+            raise
+
+    async def _answer(self, query, history=None):
         self.last_counts = {}
         rest = strip_greeting(query)
         if rest is not None and (not rest or _only_filler(rest)):
