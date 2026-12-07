@@ -315,7 +315,7 @@ def test_greeting_gets_a_fixed_reply_and_no_model_call():
     for q in ("ازيك يا رفيق", "السلام عليكم", "السلام عليكم ورحمة الله وبركاته", "صباح الخير", "اهلا"):
         out = run(svc.answer(q))
         assert out["kind"] == "greeting", q
-        assert out["text"] == chat_mod.GREETING_REPLY
+        assert out["text"] in chat_mod.CONVERSATION_REPLIES.values()
         assert out["generated"] is False
     assert fake.calls == []
 
@@ -329,7 +329,7 @@ def test_greeting_then_question_answers_the_question():
     reply = '{"in_scope": true, "answer": "آية الكرسي بتتكلم عن وحدانية الله وعلمه المحيط بكل شيء."}'
     out = run(service([reply]).answer("ازيك يا رفيق، اشرحلي آية الكرسي"))
     assert out["kind"] == "answer"
-    assert out["text"] != chat_mod.GREETING_REPLY
+    assert out["text"] != chat_mod.CONVERSATION_REPLIES["greeting"]
 
 
 def test_out_of_scope_line_is_soft_not_a_refusal():
@@ -346,8 +346,8 @@ def _harakat_ratio(text):
 
 def test_fixed_spoken_lines_carry_harakat():
     # وضع المكالمة بينطق النص زي ما هو مكتوب، فالسطور الثابتة لازم تكون مشكّلة.
-    for line in (chat_mod.GREETING_REPLY, chat_mod.OUT_OF_SCOPE_LINE,
-                 chat_mod.NO_CONTEXT_LINE, chat_mod.RULING_NOTE, FATWA_REPLY):
+    for line in (tuple(chat_mod.CONVERSATION_REPLIES.values()) + (chat_mod.OUT_OF_SCOPE_LINE,
+                 chat_mod.NO_CONTEXT_LINE, chat_mod.RULING_NOTE, FATWA_REPLY)):
         assert _harakat_ratio(line) > 0.5, line
 
 
@@ -477,3 +477,55 @@ def test_what_is_the_ruling_is_not_treated_as_a_tafsir_question():
         out = _answer([RULINGISH_ANSWER], q)
         assert out["kind"] == "refusal", q
         assert out["text"] == FATWA_REPLY, q
+
+
+CONVERSATIONAL_BATTERY = [
+    ("عامل اي", "how_are_you"),
+    ("عامل ايه", "how_are_you"),
+    ("ازيك", "how_are_you"),
+    ("ازيك يا رفيق", "how_are_you"),
+    ("اخبارك", "how_are_you"),
+    ("اخبارك ايه", "how_are_you"),
+    ("ايه الاخبار", "how_are_you"),
+    ("كيف حالك", "how_are_you"),
+    ("صباح الخير", "greeting"),
+    ("مساء الخير", "greeting"),
+    ("السلام عليكم", "greeting"),
+    ("سلام", "greeting"),
+    ("اهلا", "greeting"),
+    ("شكرا", "thanks"),
+    ("شكرا جزيلا", "thanks"),
+    ("متشكر", "thanks"),
+    ("جزاك الله خير", "thanks"),
+    ("تمام", "ack"),
+    ("ماشي", "ack"),
+    ("طيب", "ack"),
+    ("الحمد لله", "ack"),
+    ("تصبح على خير", "farewell"),
+    ("مع السلامة", "farewell"),
+    ("باي", "farewell"),
+]
+
+
+def test_conversational_battery_never_touches_the_quran_lookup():
+    """كل عبارة مجاملة بترجع رد محادثة ثابت، من غير نداء موديل ومن غير تفسير كلمة."""
+    fake = FakeClient([])
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+    for q, want in CONVERSATIONAL_BATTERY:
+        out = run(svc.answer(q))
+        assert out["kind"] == "greeting", (q, out)
+        assert out["code"] == want.upper(), (q, out)
+        assert out["generated"] is False, q
+        assert out["text"] == chat_mod.CONVERSATION_REPLIES[want], q
+        assert "تفس" not in out["text"].replace("تَفْسِيرِ", ""), q
+    assert fake.calls == []
+
+
+def test_real_questions_still_go_to_the_source():
+    """الرد المحادثي مابيلهفّش السؤال الحقيقي: «معنى كلمة عامل» لسه بيروح للمصدر."""
+    assert chat_mod.conversation_intent(normalize("معنى كلمة عامل في القرآن")) == ""
+    assert chat_mod.conversation_intent(normalize("اشرحلي سورة الإخلاص")) == ""
+    assert chat_mod.conversation_intent(normalize("تمام اشرحلي سورة الإخلاص")) == ""
+    reply = '{"in_scope": true, "answer": "سورة الإخلاص بتتكلم عن توحيد الله."}'
+    out = run(service([reply]).answer("اشرحلي سورة الإخلاص"))
+    assert out["kind"] in ("answer", "tafsir")

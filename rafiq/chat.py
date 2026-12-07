@@ -84,6 +84,105 @@ def strip_greeting(query):
 def _only_filler(rest):
     words = [w for w in rest.split(" ") if w]
     return all(w in GREETING_FILLER for w in words)
+
+
+# --- المحادثة العادية: تحية، سؤال عن الحال، شكر، موافقة، وداع ---
+# رد ثابت من السيرفر، من غير نداء للموديل، وعمره ما بيروح لبحث في المصحف.
+# السبب: «عامل اي» كانت بتتفسر كسؤال عن كلمة «العامل» في القرآن وترجع تفسير.
+CONVERSATION_REPLIES = {
+    "greeting": (
+        "أَهْلًا بِيكَ يَا صَاحِبِي، أَنَا رَفِيق. اِسْأَلْنِي فِي تَفْسِيرِ الْقُرْآنِ "
+        "أَوْ فِي أَيِّ حَاجَةٍ فِي التَّطْبِيقِ، وَأَنَا مَعَاكَ."
+    ),
+    "how_are_you": (
+        "أَنَا بِخَيْرٍ وَالْحَمْدُ لِلَّهِ، شُكْرًا لِسُؤَالِكَ. إِنْتَ عَامِلْ إِيهْ؟ "
+        "وَلَوْ حَبِيتْ تِسْأَلْ فِي التَّفْسِيرِ أَوْ فِي التَّطْبِيقِ، أَنَا مَعَاكَ."
+    ),
+    "thanks": (
+        "الْعَفْوُ يَا صَاحِبِي، أَنَا فِي خِدْمَتِكَ. لَوْ عِنْدَكَ سُؤَالٌ فِي التَّفْسِيرِ "
+        "أَوْ فِي التَّطْبِيقِ، اِسْأَلْنِي."
+    ),
+    "ack": "تَحْتَ أَمْرِكَ. لَوْ حَبِيتْ تِكَمِّلْ سُؤَالَكَ، أَنَا مَعَاكَ.",
+    "farewell": "فِي رِعَايَةِ اللهِ، وَأَنَا مَعَاكَ فِي أَيِّ وَقْتٍ تِحْتَاجُنِي.",
+}
+
+_CONVERSATION_PHRASES = {
+    "greeting": [
+        "السلام عليكم ورحمه الله وبركاته",
+        "السلام عليكم ورحمه الله",
+        "سلام عليكم ورحمه الله وبركاته",
+        "السلام عليكم",
+        "سلام عليكم",
+        "صباح الخير", "صباح النور", "صباح الفل", "صباحو",
+        "مساء الخير", "مساء النور", "مساء الفل",
+        "اهلا وسهلا", "اهلا بيك", "اهلا بك", "اهلا", "مرحبا", "مرحبتين",
+        "هاي", "هلا", "هالو", "hello", "hi", "السلام", "سلام", "تحياتي",
+    ],
+    "how_are_you": [
+        "عامل ايه", "عامل اي", "عامله ايه", "عامله اي", "عاملين ايه", "عاملين اي",
+        "انت عامل ايه", "انت عامل اي", "انت اخبارك ايه", "اخبارك ايه", "اخبارك اي",
+        "اخبارك", "ايه الاخبار", "الاخبار ايه", "ايه اخبارك", "اخبار حضرتك",
+        "ازيك", "ازايك", "ازيكم", "كيف حالك", "كيف الحال", "كيفك", "شلونك",
+    ],
+    "thanks": [
+        "شكرا جزيلا", "شكرا لك", "شكرا", "متشكر", "متشكره", "متشكرين", "مشكور",
+        "تسلم ايدك", "تسلم", "جزاك الله خيرا", "جزاك الله خير", "جزاك الله كل خير",
+        "جزاكم الله خيرا", "ربنا يخليك",
+        "ربنا يكرمك", "thanks", "thank you", "thx",
+    ],
+    "ack": [
+        "تمام كده", "تمام", "ماشي الحال", "ماشي", "طيب", "اوكي", "اوك", "ok", "okay",
+        "حسنا", "حاضر", "كويس", "الحمد لله", "خلاص", "مفهوم", "فهمت", "ايوه", "ايوا", "نعم",
+    ],
+    "farewell": [
+        "مع السلامه", "في امان الله", "تصبح على خير", "وانت من اهله", "يلا سلام",
+        "بايباي", "باي", "bye", "goodbye",
+    ],
+}
+
+# كل العبارات بتتطبع بنفس دالة التطبيع، والاطول الاول عشان «السلام عليكم ورحمة الله» تتشال كاملة.
+_CONVERSATION = sorted(
+    [(_code, tuple(normalize(_p).split(" ")))
+     for _code, _phrases in _CONVERSATION_PHRASES.items()
+     for _p in _phrases],
+    key=lambda item: len(item[1]), reverse=True)
+_CONVERSATION_VOCAB = {w for _code, _words in _CONVERSATION for w in _words}
+# نوع كل كلمة لوحدها، بيتستخدم لما الكلام كله مجاملة بس بترتيب مش معروف.
+_CONVERSATION_WORD_CLASS = {}
+for _code, _words in _CONVERSATION:
+    for _w in _words:
+        _CONVERSATION_WORD_CLASS.setdefault(_w, _code)
+# التحية آخر الأولوية: لو الكلام فيه شكر أو سؤال عن الحال، ده اللي بيترد عليه.
+_CONVERSATION_PRIORITY = ("how_are_you", "thanks", "ack", "farewell", "greeting")
+
+
+def conversation_intent(norm):
+    """نوع المحادثة العادية لو الرسالة كلها كلام مجاملة، وإلا سلسلة فاضية.
+
+    أي كلمة مش من مفردات المجاملة بترجع "" فوراً، عشان السؤال الحقيقي
+    (زي «معنى كلمة عامل في القرآن») مايتاكلش هنا ويروح للمصدر.
+    """
+    words = [w for w in (norm or "").split(" ") if w and w not in GREETING_FILLER]
+    if not words:
+        return "greeting" if (norm or "").strip() else ""
+    hits = []
+    rest = words
+    while rest:
+        for code, phrase in _CONVERSATION:
+            if tuple(rest[:len(phrase)]) == phrase:
+                hits.append(code)
+                rest = rest[len(phrase):]
+                break
+        else:
+            if all(w in _CONVERSATION_VOCAB for w in rest):
+                # كلام مجاملة بس بترتيب مختلف: برضه مش سؤال عن المصحف.
+                hits.extend(_CONVERSATION_WORD_CLASS.get(w, "greeting") for w in rest)
+                break
+            return ""
+    for code in _CONVERSATION_PRIORITY:
+        if code in hits:
+            return code
+    return hits[0] if hits else ""
 # الخدمة مشغولة مش معناها إن المصدر مش بيغطي السؤال، فلازم سطر مختلف.
 BUSY_LINE = (
     "الْخِدْمَة مَشْغُولَة دِلْوَقْتِي، جَرِّب تَانِي بَعْد نُصّ دَقِيقَة."
@@ -482,17 +581,20 @@ class ChatService:
     async def _answer(self, query, history=None):
         self.last_counts = {}
         rest = strip_greeting(query)
-        if rest is not None and (not rest or _only_filler(rest)):
-            return {
-                "kind": "greeting",
-                "code": "GREETING",
-                "generated": False,
-                "text": GREETING_REPLY,
-                "grounded_on": [],
-            }
         if rest:
             # تحية + سؤال في نفس الرسالة: بنكمّل بالسؤال بس
             query = rest
+        # محادثة عادية (تحية، سؤال عن الحال، شكر، موافقة، وداع) قبل أي بحث
+        # في المصحف: الرد ثابت من السيرفر، ومفيش أي احتمال يرجع تفسير كلمة.
+        conv = conversation_intent(normalize(query))
+        if conv:
+            return {
+                "kind": "greeting",
+                "code": conv.upper(),
+                "generated": False,
+                "text": CONVERSATION_REPLIES[conv],
+                "grounded_on": [],
+            }
         refusal = query_gate(self.router, query)
         norm = normalize(query)
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)
