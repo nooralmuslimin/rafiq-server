@@ -1003,14 +1003,28 @@ class ChatService:
             words_ = set(norm.split(" "))
             explicit_tafsir = any(w in EXPLICIT_TAFSIR_WORDS for w in words_)
             quotes_verse = any(m in norm for m in QUOTE_MARKERS)
-            if (self.concepts is not None and not target
+            # سؤال عن كلمة معيّنة («معنى كلمة الصبر») سمّى سورة من غير آية:
+            # المفاهيم بترد على الكلمة نفسها، والمواضع بتتحصر في السورة. من
+            # غير كده السؤال كان بيروح لتفسير السورة كلها، وده جواب عن موضوع
+            # تاني خالص.
+            surah_only = None
+            if self.concepts is not None and target and not target[2]:
+                asked_item, has_term = self.concepts.asked_concept(query)
+                single_subject = (
+                    not has_term
+                    and self.concepts.kind(query) == "thematic"
+                    and len(self.concepts.subjects(query)) == 1)
+                if has_term or single_subject:
+                    surah_only = target[0]
+            if (self.concepts is not None and (not target or surah_only)
                     and not self.last_trace.get("quoted_verse")
                     and not explicit_tafsir and not quotes_verse):
                 hit = self.concepts.match(query)
                 if hit:
                     item, kind = hit
                     reply = self.concepts.reply(
-                        item, kind, surah_name=self.router.index.name)
+                        item, kind, surah_name=self.router.index.name,
+                        surah_only=surah_only)
                     self.last_trace["intent"] = "concept_" + kind
                     self.last_trace["concept"] = item.get("name")
                     log.info("concept_route name=%s kind=%s level=%s",

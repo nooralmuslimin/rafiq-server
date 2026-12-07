@@ -263,3 +263,45 @@ def test_two_concepts_in_one_question_do_not_pick_one_silently():
     # سؤال موضوعي عن مفهوم واحد بيفضل شغال.
     hit = main.concepts.match("فين ذكر الصبر")
     assert hit and hit[0]["name"] == "الصبر"
+
+
+def test_definite_form_reaches_its_concept():
+    # الناس بتكتب الاسم معرّف: «الكريم» مش «كريم».
+    for q, name in [("ايه معنى الكريم", "الكرم"), ("ايه معنى الولي", "الولاية"),
+                    ("ايه معنى العدو", "العداوة")]:
+        hit = main.concepts.match(q)
+        assert hit and hit[0]["name"] == name, (q, hit and hit[0]["name"])
+
+
+def test_every_definite_form_lands_on_its_own_concept():
+    wrong = []
+    for item in main.concepts.items:
+        for key in [item.get("name")] + list(item.get("aliases") or []):
+            if not key or key.startswith("ال"):
+                continue
+            hit = main.concepts.match("ايه معنى ال" + key)
+            if hit and hit[0] is not item:
+                wrong.append((item["name"], "ال" + key, hit[0]["name"]))
+    assert wrong == [], wrong
+
+
+def test_asked_word_in_a_named_surah_stays_on_the_word():
+    # «معنى كلمة الصبر في سورة البقرة»: الجواب عن الصبر، ومواضعه في البقرة.
+    out = ask("ايه معنى كلمة الصبر في سورة البقرة")
+    assert out["concept"] == "الصبر", out
+    assert out["grounded_on"], out
+    assert {r["surah"] for r in out["grounded_on"]} == {2}, out["grounded_on"]
+
+
+def test_asked_word_with_no_places_in_the_surah_says_so():
+    out = ask("ايه معنى كلمة الصبر في سورة يس")
+    assert out["concept"] == "الصبر"
+    assert out["code"] == "CONCEPT_NO_PLACES", out
+    assert "مفيش عندي مواضع" in out["text"] and "يس" in out["text"]
+    assert out["grounded_on"] == []
+
+
+def test_tafsir_of_a_surah_is_still_a_tafsir():
+    out = ask("ايه تفسير سورة البقرة")
+    assert out["kind"] == "tafsir", out
+    assert out["tafsir"] and out["grounded_on"]

@@ -103,8 +103,13 @@ class Concepts:
         for item in self.items:
             for key in [item.get("name")] + list(item.get("aliases") or []):
                 k = norm(key)
-                if k and k not in self.by_key:
+                if not k:
+                    continue
+                if k not in self.by_key:
                     self.by_key[k] = item
+                # الناس بتكتب الاسم معرّف: «ايه معنى الكريم» مش «كريم».
+                if not k.startswith("ال"):
+                    self.by_key.setdefault("ال" + k, item)
 
     # ---------------------------------------------------------- المطابقة
 
@@ -224,12 +229,22 @@ class Concepts:
 
     # ------------------------------------------------------------- الردود
 
-    def reply(self, item, kind, surah_name=None):
-        """رد جاهز: تعريف مسنَد ومراجَع، أو مواضع وتفسير، أو رفض صريح."""
+    def reply(self, item, kind, surah_name=None, surah_only=None):
+        """رد جاهز: تعريف مسنَد ومراجَع، أو مواضع وتفسير، أو رفض صريح.
+
+        surah_only: السؤال سمّى سورة، فالمواضع بتتحصر فيها. لو مفيش مواضع
+        للكلمة في السورة، بنقولها صريح بدل ما نرجع لتفسير السورة كلها.
+        """
         name = item.get("name")
         definition = item.get("definition")
         verses = item.get("verses") or []
         tafsir_map = item.get("tafsir_map") or []
+        if surah_only:
+            pre = "%s:" % surah_only
+            verses = [v for v in verses if str(v.get("ref") or "").startswith(pre)]
+            tafsir_map = [t for t in tafsir_map if str(t.get("ref") or "").startswith(pre)]
+            if not verses and not tafsir_map:
+                return self._surah_gap(item, surah_only, surah_name)
         scope = item.get("scope") or ""
         span = self._pick_span(verses, tafsir_map)
 
@@ -263,6 +278,27 @@ class Concepts:
         return self._out(item, LEVEL_NOTHING, "CONCEPT_NOTHING", "concept_nothing",
                          "الكلمة دي مش موجودة في نص القرآن اللي عندي، "
                          "ومفيش عندي تعريف مسنَد ليها.")
+
+    def _surah_gap(self, item, surah, surah_name=None):
+        """مفيش مواضع للكلمة في السورة اللي السؤال سمّاها: بنقولها صريح."""
+        name = item.get("name")
+        sname = surah_name(surah) if surah_name else str(surah)
+        text = "مفيش عندي مواضع لـ«%s» في سورة %s." % (name, sname)
+        others = [v.get("ref") for v in (item.get("verses") or []) if v.get("ref")]
+        if others:
+            def label(ref):
+                s, a = [int(x) for x in ref.split(":")]
+                return ("سورة %s، الآية %s" % (surah_name(s), _ar(a))
+                        if surah_name else "الآية %s" % ref)
+            shown = others[:5]
+            line = "المواضع اللي عندي لـ«%s» في سور تانية: %s" % (
+                name, "؛ ".join(label(r) for r in shown))
+            if len(others) > len(shown):
+                line += "، وفي %s مواضع تانية" % _ar(len(others) - len(shown))
+            text = text + "\n\n" + line + "."
+        text = text + "\n\nده مش تعريف، ومش حكم شرعي."
+        return self._out(item, LEVEL_THEMATIC if others else LEVEL_NOTHING,
+                         "CONCEPT_NO_PLACES", "concept_surah_gap", text)
 
     def _definition_ok(self, definition):
         """التعريف مايتعرضش إلا لو مسنَد لكتاب بموضع، ومراجَع، وبصمته مطابقة."""
