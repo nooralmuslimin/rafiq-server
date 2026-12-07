@@ -126,6 +126,14 @@ class QuranText:
     def get(self, surah, ayah):
         return self.by_key.get((surah, ayah))
 
+    def surah_count(self):
+        """عدد السور الموجود فعلاً في quran.json."""
+        return len({s for (s, _a) in self.by_key})
+
+    def ayah_count(self, surah):
+        """عدد آيات سورة معينة حسب الملف."""
+        return sum(1 for (s, _a) in self.by_key if s == surah)
+
     def locate(self, quote):
         """يرجّع (surah, ayah) لو الاقتباس مطابق حرفياً لآية، وإلا None."""
         key = _clean(quote)

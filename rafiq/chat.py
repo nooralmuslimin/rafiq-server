@@ -1,4 +1,5 @@
 """رفيق: رد بالعربي مبني على موديل، محصور في المصدر، وبوابات على المخرجات."""
+import asyncio
 import json
 import re
 
@@ -122,6 +123,11 @@ APP_HINT = (
     "ومتكتبش نص ذكر ولا آية ولا حديث."
 )
 
+PLAIN_TEXT_RULE = (
+    "في الرد ده بس: القاعدة ٥ مش مطبقة. اكتب عربي فصيح بسيط من غير تشكيل كامل، "
+    "عشان الجملة القصيرة بتتكسر بالحركات. باقي القواعد زي ما هي."
+)
+
 # صيغ سؤال حكم مش في قايمة السيرفر الأصلية، وبنرفضها هنا في الشات بس.
 EXTRA_RULING_CUES = (
     "ينفع", "راي الدين", "الدين بيقول", "اعمل ايه", "أعمل إيه", "اذنب", "ذنب",
@@ -162,11 +168,17 @@ class GroqClient:
             "content-type": "application/json",
             "user-agent": "rafiq-server/1.1",
         }
-        try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                resp = await client.post(self.url, json=body, headers=headers)
-        except httpx.HTTPError:
-            raise ChatError("network")
+        for attempt in (0, 1):
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout) as client:
+                    resp = await client.post(self.url, json=body, headers=headers)
+            except httpx.HTTPError:
+                raise ChatError("network")
+            # محاولة واحدة زيادة على 429 بس، وبعدها نسيب الخطأ يطلع زي ما هو.
+            if resp.status_code == 429 and attempt == 0:
+                await asyncio.sleep(1.5)
+                continue
+            break
         if resp.status_code >= 400:
             raise ChatError("status_%d" % resp.status_code)
         try:
@@ -197,8 +209,13 @@ def clean_history(history):
     return turns
 
 
-def build_messages(query, history, source, hint=""):
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+def build_messages(query, history, source, hint="", plain_text=False):
+    system = SYSTEM_PROMPT
+    if plain_text:
+        # ردود دليل التطبيق من غير تشكيل كامل: التشكيل بيخلط الجملة القصيرة،
+        # والجملة دي بتتقرا بصوت عالي.
+        system = system + "\n\n" + PLAIN_TEXT_RULE
+    messages = [{"role": "system", "content": system}]
     messages.extend(history)
     body = "السؤال: %s\n\nالمصدر:\n%s" % (query, source)
     if hint:
@@ -283,6 +300,48 @@ def looks_like_app_question(norm):
 _NO_CONTEXT_RE = re.compile(r"(?:^|\s)(?:مش|لا|ما|لم)\s+[^\s]{0,4}غط")
 
 
+# حقائق تُقرأ من quran.json نفسه، ومفيش أي حاجة من بره الملف:
+# لا مكية ولا مدنية، ولا أول ما نزل، ولا عدد الأجزاء.
+SURAH_TOTAL_LINE = "الْقُرْآنُ فِيهِ %s سُورَةً."
+SURAH_AYAH_LINE = "سُورَةُ %s فِيهَا %s آيَةً."
+SURAH_ORDER_LINE = "سُورَةُ %s هِيَ السُّورَةُ رَقْمُ %s فِي الْمُصْحَفِ."
+_COUNT_WORDS = ("كام", "كم", "عدد")
+_AYAH_WORDS = ("ايه", "ايات")
+_ORDER_WORDS = ("رقم", "ترتيب", "ترتيبها", "رقمها")
+
+
+def quran_fact(norm, quran, index):
+    """رد ثابت لحقائق القرآن اللي بتتحسب من الملف: عدد السور، آيات سورة، ترتيبها."""
+    if not getattr(quran, "ready", False):
+        return None
+    words = norm.split()
+    if "نزول" in words or "نزلت" in words:
+        # ترتيب النزول مش موجود في الملف، فمفيش إجابة من الملف.
+        return None
+    asks_order = any(w in _ORDER_WORDS for w in words)
+    if not asks_order and not any(w in _COUNT_WORDS for w in words):
+        return None
+    hit = index.find(norm)
+    surah = hit[0] if hit else None
+    if surah:
+        if any(w in _AYAH_WORDS for w in words):
+            count = quran.ayah_count(surah)
+            if not count:
+                return None
+            text = SURAH_AYAH_LINE % (index.name(surah), _ar(count))
+        elif asks_order:
+            text = SURAH_ORDER_LINE % (index.name(surah), _ar(surah))
+        else:
+            return None
+        return {"kind": "answer", "code": "QURAN_FACT", "generated": False,
+                "text": text, "grounded_on": []}
+    if any(w in ("سوره", "سور") for w in words) and any(
+            w in ("القران", "المصحف", "قران") for w in words):
+        return {"kind": "answer", "code": "QURAN_FACT", "generated": False,
+                "text": SURAH_TOTAL_LINE % _ar(quran.surah_count()), "grounded_on": []}
+    return None
+
+
 def _is_no_context_line(norm_answer):
     """جملة «المصدر مش بيغطي» بنصها أو بغلطة إملائية.
 
@@ -330,6 +389,9 @@ class ChatService:
         # طلب نص آية: النص بييجي من quran.json حرف بحرف، من غير نداء للموديل.
         tafsir_hit = None
         if not refusal:
+            fact = quran_fact(norm, self.quran, self.router.index)
+            if fact:
+                return fact
             ayah_reply = ayat.parse(query, self.quran, self.router.index)
             if ayah_reply:
                 return ayah_reply
@@ -383,7 +445,8 @@ class ChatService:
             hint = TAFSIR_AYAH_HINT
         if app_only:
             hint = APP_HINT
-        messages = build_messages(model_query, clean_history(history), source, hint)
+        messages = build_messages(model_query, clean_history(history), source, hint,
+                                  plain_text=app_only)
         try:
             raw = await self.client.complete(
                 messages, self.model, max_tokens=self.max_tokens,
