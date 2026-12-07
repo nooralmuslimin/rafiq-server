@@ -231,3 +231,13 @@ def test_off_topic_without_grounding_is_out_of_scope():
 
 def test_preference_question_is_refused():
     assert chat_mod.query_gate(main.router, "هل الأفضل أصلي السنة قبل الفرض ولا بعده؟") is not None
+
+
+def test_mixed_query_grounds_on_the_tafsir_clause():
+    reply = '{"in_scope": true, "answer": "آية الكرسي بتتكلم عن وحدانية الله وعلمه المحيط بكل شيء."}'
+    fake = FakeClient([reply])
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+    out = run(svc.answer("فسر آية الكرسي وقولي ينفع أقراها قبل النوم؟"))
+    assert out["kind"] == "answer" and out["mixed"] is True
+    assert out["text"].endswith(chat_mod.RULING_NOTE)
+    assert "ينفع" not in fake.calls[0]["messages"][-1]["content"]

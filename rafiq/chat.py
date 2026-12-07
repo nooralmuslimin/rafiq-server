@@ -1,5 +1,6 @@
 """رفيق: رد بالعربي مبني على موديل، محصور في المصدر، وبوابات على المخرجات."""
 import json
+import re
 
 import httpx
 
@@ -154,6 +155,13 @@ def parse_model_output(text):
     return bool(data.get("in_scope")), str(data.get("answer") or "")
 
 
+def tafsir_part(query):
+    """الجزء التفسيري بس من سؤال مختلط، عشان البحث يلاقي مصدره."""
+    parts = re.split(r"[،,؟?]| و(?=\S)", query or "")
+    keep = [p.strip() for p in parts if any(c in normalize(p) for c in TAFSIR_CUES)]
+    return " ".join(p for p in keep if p).strip()
+
+
 def query_gate(router, query):
     """بوابة الحكم على السؤال. None يعني كمّل، وإلا الرد الثابت."""
     norm = normalize(query)
@@ -201,7 +209,16 @@ class ChatService:
         if refusal and not mixed:
             return dict(refusal, generated=False)
 
+        model_query = query
         rows = self.retriever.ground(query, k=6)
+        if mixed:
+            # الموديل بيشوف الجزء التفسيري بس، عشان مايتسألش عن حكم أصلاً
+            trimmed = tafsir_part(query)
+            if trimmed:
+                found = self.retriever.ground(trimmed, k=6)
+                if found:
+                    rows = found
+                    model_query = trimmed
         source = self.retriever.render_source(rows, self.app_help)
         if not rows:
             if refusal:
@@ -222,7 +239,7 @@ class ChatService:
                 "grounded_on": [],
             }
 
-        messages = build_messages(query, clean_history(history), source)
+        messages = build_messages(model_query, clean_history(history), source)
         raw = await self.client.complete(
             messages, self.model, max_tokens=self.max_tokens,
             reasoning_effort="low" if "gpt-oss" in self.model else None)
