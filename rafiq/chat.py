@@ -10,7 +10,7 @@ import time
 
 import httpx
 
-from . import ayat, evidence, guards, intents
+from . import ayat, concepts as concepts_mod, evidence, guards, intents
 from .core import FATWA, FATWA_REPLY, _ar, _stem, normalize
 
 log = logging.getLogger("rafiq.chat")
@@ -653,7 +653,8 @@ class ChatService:
     def __init__(self, router, retriever, quran, app_help, api_key,
                  model="openai/gpt-oss-120b", gate_model="qwen/qwen3.8-27b",
                  max_tokens=600, client=None, use_llm_gate=False,
-                 fallback_model="", adhkar=None, evidence_enabled=None):
+                 fallback_model="", adhkar=None, evidence_enabled=None,
+                 concepts=None):
         self.router = router
         self.retriever = retriever
         self.quran = quran
@@ -667,6 +668,9 @@ class ChatService:
         self.fallback_model = fallback_model
         # الأذكار: مصدر التطبيق نفسه، بيتسأل قبل البحث في التفسير.
         self.adhkar = adhkar
+        # سجل المفاهيم: «ايه معنى التقوى» بيروح لسجل المفاهيم قبل البحث
+        # بالكلمات، لأن البحث بيرجّع أي آية فيها الكلمة مش معناها.
+        self.concepts = concepts
         # طبقة الأدلة: تغطية أجزاء السؤال وتحقق كل جملة بمقطع حرفي.
         self.evidence_enabled = (EVIDENCE_DEFAULT if evidence_enabled is None
                                  else evidence_enabled)
@@ -814,6 +818,22 @@ class ChatService:
                         self.last_trace["quoted_verse_also"] = [
                             "%s:%s" % pos for pos in quoted[1:]]
             # سؤال عن الأذكار (نص، فضل، وقت): الرد من بيانات التطبيق نفسها.
+            # سؤال مفهوم: بيروح لسجل المفاهيم، بس لو السؤال مش بيسأل عن موضع
+            # معيّن ومش مقتبس آية اتعرّفنا عليها من المصحف، وإلا الموضع هو اللي
+            # يحدد الرد. (quote_phrase بترجّع أي نص بعد شيل كلمات السؤال، فمش
+            # مقياس للاقتباس؛ المقياس إن find_phrase لقيت الآية فعلًا.)
+            if (self.concepts is not None and not target
+                    and not self.last_trace.get("quoted_verse")):
+                hit = self.concepts.match(query)
+                if hit:
+                    item, kind = hit
+                    reply = self.concepts.reply(
+                        item, kind, surah_name=self.router.index.name)
+                    self.last_trace["intent"] = "concept_" + kind
+                    self.last_trace["concept"] = item.get("name")
+                    log.info("concept_route name=%s kind=%s level=%s",
+                             item.get("name"), kind, reply.get("concept_level"))
+                    return reply
             if self.adhkar is not None:
                 zikr = self.adhkar.answer(norm)
                 if zikr:

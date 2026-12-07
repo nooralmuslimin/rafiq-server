@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from rafiq import chat as chat_mod
+from rafiq import concepts as concepts_mod
 from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
 from rafiq import tts as tts_mod
@@ -103,10 +104,13 @@ router = Router(index, store)
 quran = QuranText()
 adhkar = AdhkarIndex()
 retriever = Retriever(index, store, router)
+concepts = concepts_mod.Concepts(
+    path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "concepts.json"))
+
 chat_service = chat_mod.ChatService(
     router, retriever, quran, APP_HELP, GROQ_API_KEY,
     model=CHAT_MODEL, gate_model=CHAT_GATE_MODEL, max_tokens=CHAT_MAX_TOKENS,
-    fallback_model=CHAT_FALLBACK_MODEL, adhkar=adhkar,
+    fallback_model=CHAT_FALLBACK_MODEL, adhkar=adhkar, concepts=concepts,
 )
 
 API_VERSION = "1.1"
