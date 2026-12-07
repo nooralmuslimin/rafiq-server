@@ -241,3 +241,15 @@ def test_mixed_query_grounds_on_the_tafsir_clause():
     assert out["kind"] == "answer" and out["mixed"] is True
     assert out["text"].endswith(chat_mod.RULING_NOTE)
     assert "ينفع" not in fake.calls[0]["messages"][-1]["content"]
+
+
+def test_tafsir_question_never_gets_out_of_scope():
+    # «معنى وأقيموا الصلاة» سؤال تفسير واضح: out_of_scope غلط عليه.
+    out = run(service(['{"in_scope": false, "answer": ""}']).answer("معنى «وأقيموا الصلاة» وإيه حكم ترك الصلاة؟"))
+    assert out["kind"] == "no_context"
+    assert out["text"] == chat_mod.NO_CONTEXT_LINE
+
+
+def test_plain_off_topic_still_out_of_scope():
+    out = run(service(['{"in_scope": false, "answer": ""}']).answer("مين كسب الماتش امبارح؟"))
+    assert out["kind"] == "out_of_scope"

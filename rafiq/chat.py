@@ -248,6 +248,16 @@ class ChatService:
             raise ChatError("unparseable")
         in_scope, answer = parsed
         if not in_scope:
+            # سؤال تفسير/قرآن ما ينفعش يترد عليه بـout_of_scope: إما نجاوب،
+            # أو نقول إن المصدر مش بيغطيه. out_of_scope معناه "ده مش موضوعي".
+            if asks_tafsir:
+                return {
+                    "kind": "no_context",
+                    "code": "NO_CONTEXT",
+                    "generated": False,
+                    "text": NO_CONTEXT_LINE,
+                    "grounded_on": [],
+                }
             return {
                 "kind": "out_of_scope",
                 "code": "OUT_OF_SCOPE",
