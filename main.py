@@ -98,10 +98,11 @@ def _client_ip(request):
     if _is_public_ip(host):
         return host
     forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
-        if hops:
-            return hops[-1]
+    hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+    if hops:
+        # الاستضافة بتحط IP الحقيقي في أول القايمة، والباقي بيتكتب من العميل.
+        # (اتجرب: آخر قيمة بتتزوّر، والطلبات كلها بتعدّي.)
+        return hops[0]
     return host or "unknown"
 
 

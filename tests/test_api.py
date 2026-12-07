@@ -316,6 +316,6 @@ def test_client_ip_prefers_real_connection_over_spoofed_header():
     # اتصال حقيقي من IP عام: الـXFF المزوّر بيتجاهل
     assert main._client_ip(_FakeReq("8.8.8.8", "1.2.3.4")) == "8.8.8.8"
     # سيرفر وسيط محلي: بنرجع لآخر هوب
-    assert main._client_ip(_FakeReq("127.0.0.1", "1.2.3.4, 9.9.9.9")) == "9.9.9.9"
+    assert main._client_ip(_FakeReq("127.0.0.1", "1.2.3.4, 9.9.9.9")) == "1.2.3.4"
     # عميل اختبار مش IP: آخر هوب
     assert main._client_ip(_FakeReq("testclient", "10.0.0.5")) == "10.0.0.5"
