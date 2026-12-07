@@ -154,6 +154,40 @@ for _code, _words in _CONVERSATION:
         _CONVERSATION_WORD_CLASS.setdefault(_w, _code)
 # التحية آخر الأولوية: لو الكلام فيه شكر أو سؤال عن الحال، ده اللي بيترد عليه.
 _CONVERSATION_PRIORITY = ("how_are_you", "thanks", "ack", "farewell", "greeting")
+# نسخة من غير مسافات: التعرف الصوتي ساعات بيرجّع «الحمدلله» كلمة واحدة،
+# أو «عاملية» بدل «عامل ايه».
+_CONVERSATION_SQUASHED = {}
+for _code, _words in _CONVERSATION:
+    _CONVERSATION_SQUASHED.setdefault("".join(_words), _code)
+
+
+def _edits(a, b):
+    """مسافة ليفنشتاين، بتكفي للأوتار القصيرة هنا."""
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def _fuzzy_intent(joined):
+    """تطابق قريب للكلام الصوتي: «عاملية» ← «عامل ايه»، «الحمدلله» ← «الحمد لله»."""
+    sq = joined.replace(" ", "")
+    if sq in _CONVERSATION_SQUASHED:
+        return _CONVERSATION_SQUASHED[sq]
+    if len(sq) < 4 or len(sq) > 14 or len(joined.split(" ")) > 2:
+        return ""
+    limit = 1 if len(sq) < 9 else 2
+    best = None
+    for cand, code in _CONVERSATION_SQUASHED.items():
+        if len(cand) < 4 or abs(len(cand) - len(sq)) > limit:
+            continue
+        d = _edits(sq, cand)
+        if d <= limit and (best is None or d < best[0]):
+            best = (d, code)
+    return best[1] if best else ""
 
 
 def conversation_intent(norm):
@@ -174,11 +208,12 @@ def conversation_intent(norm):
                 rest = rest[len(phrase):]
                 break
         else:
-            if all(w in _CONVERSATION_VOCAB for w in rest):
+            if len(rest) >= 2 and all(w in _CONVERSATION_VOCAB for w in rest):
                 # كلام مجاملة بس بترتيب مختلف: برضه مش سؤال عن المصحف.
                 hits.extend(_CONVERSATION_WORD_CLASS.get(w, "greeting") for w in rest)
                 break
-            return ""
+            # مش عبارة معروفة: يمكن التعرف الصوتي سمعها غلط.
+            return _fuzzy_intent(" ".join(words))
     for code in _CONVERSATION_PRIORITY:
         if code in hits:
             return code

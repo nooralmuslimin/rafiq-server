@@ -504,6 +504,10 @@ CONVERSATIONAL_BATTERY = [
     ("تصبح على خير", "farewell"),
     ("مع السلامة", "farewell"),
     ("باي", "farewell"),
+    # أخطاء التعرف الصوتي الشائعة على نفس العبارات
+    ("عاملية", "how_are_you"),
+    ("الحمدلله", "ack"),
+    ("ازيك يا رفيق", "how_are_you"),
 ]
 
 
@@ -526,6 +530,8 @@ def test_real_questions_still_go_to_the_source():
     assert chat_mod.conversation_intent(normalize("معنى كلمة عامل في القرآن")) == ""
     assert chat_mod.conversation_intent(normalize("اشرحلي سورة الإخلاص")) == ""
     assert chat_mod.conversation_intent(normalize("تمام اشرحلي سورة الإخلاص")) == ""
+    assert chat_mod.conversation_intent(normalize("الشفاعة")) == ""
+    assert chat_mod.conversation_intent(normalize("الصبر")) == ""
     reply = '{"in_scope": true, "answer": "سورة الإخلاص بتتكلم عن توحيد الله."}'
     out = run(service([reply]).answer("اشرحلي سورة الإخلاص"))
     assert out["kind"] in ("answer", "tafsir")
