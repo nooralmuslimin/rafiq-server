@@ -136,6 +136,22 @@ def _limited(bucket, ip):
     return 0
 
 
+_429 = {}
+_429_lock = threading.Lock()
+
+
+def _note_429(kind, bucket):
+    """كل 429 بيتسجل: النوع والمسار والوقت والعدد التراكمي.
+
+    عشان نعرف قبل المستخدم إن فيه حد بيترد عليه، والعداد بيظهر في /health.
+    """
+    key = "%s:%s" % (kind, bucket)
+    with _429_lock:
+        cur = _429.get(key) or {"count": 0, "last": 0}
+        _429[key] = {"count": cur["count"] + 1, "last": int(time.time())}
+    log.warning("rate limited %s", key)
+
+
 def _over_global(bucket):
     """True لو السقف الكلي للمسار اتعدّى في الدقيقة الأخيرة."""
     limit = GLOBAL_LIMITS.get(bucket)
@@ -222,12 +238,14 @@ async def guard(request: Request, call_next):
         ip = _client_ip(request)
         wait = _limited(bucket, ip)
         if wait:
+            _note_429("minute", bucket)
             return JSONResponse(
                 {"detail": "طلبات كتير في وقت قصير. جرّب بعد شوية."},
                 status_code=429,
                 headers={"Retry-After": str(wait)},
             )
         if _over_global(bucket):
+            _note_429("global", bucket)
             return JSONResponse(
                 {"detail": "السيرفر مشغول دلوقتي. جرّب بعد شوية."},
                 status_code=429,
@@ -235,6 +253,7 @@ async def guard(request: Request, call_next):
             )
         wait = _daily_limited(bucket, ip)
         if wait:
+            _note_429("daily", bucket)
             return JSONResponse(
                 {"detail": "الحد اليومي خلص. جرّب بكرة."},
                 status_code=429,
@@ -259,6 +278,7 @@ def health():
         "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
         "recitation": "quran-foundation",
         "recitation_cache": recitation_mod.cache_stats(),
+        "rate_429": dict(_429),
     }
 
 

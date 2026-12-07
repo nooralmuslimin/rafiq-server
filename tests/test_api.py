@@ -332,3 +332,13 @@ def test_global_cap_bounds_abuse_even_when_every_ip_is_faked(monkeypatch):
     codes = [post(i) for i in range(1, 12)]
     assert 429 in codes
     assert codes.count(200) <= 6
+
+
+def test_every_429_is_counted_and_visible(monkeypatch):
+    monkeypatch.setitem(main.GLOBAL_LIMITS, "/ask", 3)
+    main._429.clear()
+    for i in range(8):
+        client.post("/ask", json={"query": "تفسير الفاتحة"},
+                    headers=dict(KEY, **{"x-forwarded-for": "198.18.0.%d" % i}))
+    health = client.get("/health").json()
+    assert health["rate_429"].get("global:/ask", {}).get("count", 0) >= 1
