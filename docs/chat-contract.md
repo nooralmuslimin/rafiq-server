@@ -32,10 +32,10 @@ Always HTTP 200 for a question the server handled, including refusals. The body 
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | string | `"answer"`, `"greeting"`, `"refusal"`, `"out_of_scope"`, `"no_context"`, or the `/ask` kinds (`"tafsir"`, `"clarify"`, `"notfound"`, `"audio"`) when `fallback` is true. |
+| `kind` | string | `"answer"`, `"greeting"`, `"refusal"`, `"out_of_scope"`, `"no_context"`, `"ayah_text"`, `"ayah_not_found"`, or the `/ask` kinds (`"tafsir"`, `"clarify"`, `"notfound"`, `"audio"`) when `fallback` is true. |
 | `generated` | bool | true only when `kind` is `"answer"`, i.e. the text came from the model and passed every gate. |
 | `text` | string | What to show the user. For refusals this is the server's fixed Dar al-Ifta wording, never model output. |
-| `grounded_on` | array of `{surah: int, ayah: int}` | The tafsir positions the answer was built from. Empty for refusals and out-of-scope. |
+| `grounded_on` | array of `{surah: int, ayah: int}` | The positions the answer was built from: the tafsir rows for `answer`, the ayahs actually served for `ayah_text`. Empty for refusals and out-of-scope. |
 | `fallback` | bool | true when the model path failed and the server answered with the deterministic tafsir router instead. |
 | `fallback_reason` | string | Present only when `fallback` is true. One of `network`, `status_429`, `status_500`, `unparseable`, `too_short_after_gates`, `no_api_key`, `bad_response`. Diagnostic only, do not show it. |
 | `query` | string | Echo of the request `query`. |
@@ -43,6 +43,7 @@ Always HTTP 200 for a question the server handled, including refusals. The body 
 | `quotes_removed` | int | Present only on `answer`. Quoted passages that did not match the bundled Quran text and were deleted. |
 | `hadith_removed` | int | Present only on `answer`. Sentences carrying a hadith or ulema marker that were deleted. |
 | `quran_text_removed` | int | Present only on `answer`. Sentences containing Quran text that were deleted. |
+| `source` | string | Present only on `ayah_text` and `ayah_not_found`. Always `"quran.json"`: the text came from the bundled mushaf file, not from the model. |
 | `mixed` | bool | Present only on `answer`. true when the question had both a tafsir part and a ruling part; the tafsir was answered and the fixed ruling note is appended to `text`. |
 
 When `fallback` is true the body is the `/ask` response plus `fallback`, `fallback_reason` and `query`. `kind` follows `/ask` (`tafsir`, `clarify`, `notfound`), and the tafsir fields (`surah`, `ayah`, `title`, `truncated`, `total_ayahs`, `first_ayah`, `last_ayah`, `next_query`, `source`) mean exactly what they mean on `/ask`.
@@ -54,6 +55,8 @@ When `fallback` is true the body is the `/ask` response plus `fallback`, `fallba
 - `greeting`: the message was only a greeting (سلام، إزيك، أهلاً، صباح الخير and the usual variants). `text` is a fixed warm reply plus one line saying what the assistant does, written by the server, with no model call. A greeting followed by a real question is not a greeting: the greeting prefix is stripped and the rest of the message is answered normally, so `سلام عليكم ما حكم الطلاق` is a `refusal`, not a greeting.
 - `out_of_scope`: not a Quran/tafsir/adhkar/app question. `text` is a fixed, friendly line naming what the assistant does; it is not a refusal to talk.
 - `no_context`: in scope, but the bundled tafsir does not cover it. `text` is the fixed "the source I have does not cover this" line.
+- `ayah_text`: the user asked for the text of an ayah (اكتب آية الكرسي، سورة البقرة الآية ٢٥٥، أول خمس آيات من سورة البقرة، اكتب سورة الفاتحة). `text` is the ayah text copied byte for byte from the bundled `quran.json`, each ayah preceded by its own line `سورة X، الآية Y`, in mushaf order for a range. `grounded_on` lists exactly the ayahs served. No model call happens on this path, so `generated` is false and no gate runs.
+- `ayah_not_found`: the request named an ayah the file does not contain (for example سورة البقرة الآية ٣٠٠). `text` says so plainly and names how many ayahs the surah has. A request that also carries a ruling part is not served as text; it goes through the normal ruling path.
 - `/ask` kinds when `fallback` is true.
 
 ## HTTP status codes

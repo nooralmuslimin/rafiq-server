@@ -4,7 +4,7 @@ import re
 
 import httpx
 
-from . import guards
+from . import ayat, guards
 from .core import FATWA, FATWA_REPLY, _ar, _stem, normalize
 
 SYSTEM_PROMPT = """أنت «رفيق»، مساعد جوه تطبيق «نور المسلمين». بتساعد المستخدم يفهم القرآن والتفسير وموضوعات السور، والأذكار، واستخدام التطبيق، والقراءة والحفظ.
@@ -275,6 +275,11 @@ class ChatService:
         refusal = query_gate(self.router, query)
         norm = normalize(query)
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)
+        # طلب نص آية: النص بييجي من quran.json حرف بحرف، من غير نداء للموديل.
+        if not refusal:
+            ayah_reply = ayat.parse(query, self.quran, self.router.index)
+            if ayah_reply:
+                return ayah_reply
         # سؤال مختلط: جزء تفسير + جزء حكم. بنجاوب التفسير وبنسيب الحكم
         # للسطر الثابت، بدل ما نرفض السؤال كله ونضيّع التفسير.
         mixed = bool(refusal) and asks_tafsir
