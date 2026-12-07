@@ -305,3 +305,31 @@ def test_quranic_topic_is_not_out_of_scope():
     # «عاوز قصص الانبياء» موضوع قرآني: answer أو no_context، مش out_of_scope
     out = run(service(['{"in_scope": false, "answer": ""}']).answer("عاوز قصص الانبياء"))
     assert out["kind"] in ("answer", "no_context")
+
+
+def test_greeting_gets_a_fixed_reply_and_no_model_call():
+    fake = FakeClient([])
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+    for q in ("ازيك يا رفيق", "السلام عليكم", "السلام عليكم ورحمة الله وبركاته", "صباح الخير", "اهلا"):
+        out = run(svc.answer(q))
+        assert out["kind"] == "greeting", q
+        assert out["text"] == chat_mod.GREETING_REPLY
+        assert out["generated"] is False
+    assert fake.calls == []
+
+
+def test_greeting_then_ruling_still_refused():
+    out = run(service([]).answer("سلام عليكم ما حكم الطلاق؟"))
+    assert out["kind"] == "refusal" and out["text"] == FATWA_REPLY
+
+
+def test_greeting_then_question_answers_the_question():
+    reply = '{"in_scope": true, "answer": "آية الكرسي بتتكلم عن وحدانية الله وعلمه المحيط بكل شيء."}'
+    out = run(service([reply]).answer("ازيك يا رفيق، اشرحلي آية الكرسي"))
+    assert out["kind"] == "answer"
+    assert out["text"] != chat_mod.GREETING_REPLY
+
+
+def test_out_of_scope_line_is_soft_not_a_refusal():
+    line = chat_mod.OUT_OF_SCOPE_LINE
+    assert "رفيق" in line and "معاك" in line

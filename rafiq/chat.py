@@ -24,9 +24,61 @@ SYSTEM_PROMPT = """أنت «رفيق»، مساعد جوه تطبيق «نور �
 ولو in_scope=false: {"in_scope": false, "answer": ""}"""
 
 OUT_OF_SCOPE_LINE = (
-    "أنا بأساعد في تفسير القرآن وموضوعات السور والأذكار واستخدام التطبيق. "
-    "اسألني في واحدة من دول."
+    "أنا رفيق، بأساعدك في تفسير القرآن وموضوعات السور والأذكار واستخدام التطبيق. "
+    "لو سؤالك في حاجة من دول، اسألني وأنا معاك."
 )
+
+# التحية: رد ثابت من السيرفر، من غير نداء للموديل، وبيفتحش شات عام.
+GREETING_REPLY = (
+    "أهلاً بيك يا صاحبي، أنا رفيق. معاك في تفسير القرآن وموضوعات السور "
+    "والأذكار واستخدام التطبيق. اسألني وأنا أجاوبك."
+)
+
+# عبارات التحية بعد التطبيع، الأطول الأول عشان «السلام عليكم ورحمة الله» تتشال كاملة.
+GREETINGS = sorted([
+    "السلام عليكم ورحمه الله وبركاته",
+    "السلام عليكم ورحمه الله",
+    "سلام عليكم ورحمه الله وبركاته",
+    "السلام عليكم",
+    "سلام عليكم",
+    "صباح الخير",
+    "مساء الخير",
+    "صباح النور",
+    "مساء النور",
+    "ازيك يا رفيق",
+    "ازيك",
+    "اخبارك ايه",
+    "عامل ايه",
+    "اهلا وسهلا",
+    "اهلا بيك",
+    "اهلا",
+    "مرحبا",
+    "مرحبتين",
+    "هاي",
+    "هلا",
+    "سلام",
+], key=len, reverse=True)
+
+GREETING_FILLER = {"يا", "رفيق", "اخي", "صاحبي", "ورحمه", "الله", "وبركاته", "ومرحبا"}
+
+
+def strip_greeting(query):
+    """(باقي الرسالة) لو الرسالة بدأت بتحية، وNone لو مش تحية.
+
+    باقي فاضي معناه تحية لوحدها.
+    """
+    norm = normalize(query).strip()
+    for phrase in GREETINGS:
+        if norm == phrase:
+            return ""
+        if norm.startswith(phrase + " "):
+            return norm[len(phrase):].strip()
+    return None
+
+
+def _only_filler(rest):
+    words = [w for w in rest.split(" ") if w]
+    return all(w in GREETING_FILLER for w in words)
 NO_CONTEXT_LINE = "المصدر المتاح عندي مش بيغطي السؤال ده."
 
 # السطر الثابت اللي بيتحط ورا أي رد فيه جزء حكم. ثابت في السيرفر،
@@ -208,6 +260,18 @@ class ChatService:
     async def answer(self, query, history=None):
         """يرجّع dict جاهز للـendpoint، أو بيرمي ChatError للرجوع للسلوك القديم."""
         self.last_counts = {}
+        rest = strip_greeting(query)
+        if rest is not None and (not rest or _only_filler(rest)):
+            return {
+                "kind": "greeting",
+                "code": "GREETING",
+                "generated": False,
+                "text": GREETING_REPLY,
+                "grounded_on": [],
+            }
+        if rest:
+            # تحية + سؤال في نفس الرسالة: بنكمّل بالسؤال بس
+            query = rest
         refusal = query_gate(self.router, query)
         norm = normalize(query)
         asks_tafsir = any(cue in norm for cue in TAFSIR_CUES)

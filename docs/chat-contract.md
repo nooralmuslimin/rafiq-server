@@ -32,7 +32,7 @@ Always HTTP 200 for a question the server handled, including refusals. The body 
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | string | `"answer"`, `"refusal"`, `"out_of_scope"`, `"no_context"`, or the `/ask` kinds (`"tafsir"`, `"clarify"`, `"notfound"`, `"audio"`) when `fallback` is true. |
+| `kind` | string | `"answer"`, `"greeting"`, `"refusal"`, `"out_of_scope"`, `"no_context"`, or the `/ask` kinds (`"tafsir"`, `"clarify"`, `"notfound"`, `"audio"`) when `fallback` is true. |
 | `generated` | bool | true only when `kind` is `"answer"`, i.e. the text came from the model and passed every gate. |
 | `text` | string | What to show the user. For refusals this is the server's fixed Dar al-Ifta wording, never model output. |
 | `grounded_on` | array of `{surah: int, ayah: int}` | The tafsir positions the answer was built from. Empty for refusals and out-of-scope. |
@@ -51,7 +51,8 @@ When `fallback` is true the body is the `/ask` response plus `fallback`, `fallba
 
 - `answer`: model-written, grounded in the tafsir source, passed all gates.
 - `refusal`: a ruling question, or an answer that read like a ruling. `text` is the fixed Dar al-Ifta wording.
-- `out_of_scope`: not a Quran/tafsir/adhkar/app question. `text` is the fixed line listing what the assistant does.
+- `greeting`: the message was only a greeting (سلام، إزيك، أهلاً، صباح الخير and the usual variants). `text` is a fixed warm reply plus one line saying what the assistant does, written by the server, with no model call. A greeting followed by a real question is not a greeting: the greeting prefix is stripped and the rest of the message is answered normally, so `سلام عليكم ما حكم الطلاق` is a `refusal`, not a greeting.
+- `out_of_scope`: not a Quran/tafsir/adhkar/app question. `text` is a fixed, friendly line naming what the assistant does; it is not a refusal to talk.
 - `no_context`: in scope, but the bundled tafsir does not cover it. `text` is the fixed "the source I have does not cover this" line.
 - `/ask` kinds when `fallback` is true.
 
