@@ -234,3 +234,32 @@ def test_two_concurrent_answers_do_not_mix():
     assert mixed["code"] == "FATWA"
     assert concept["code"] == "CONCEPT_THEMATIC"
     assert concept["concept"] == "التقوى"
+
+
+# ---------- الكلمة المسؤول عنها في السؤال ----------
+
+def test_asked_word_in_another_word_does_not_hijack_the_answer():
+    # «معنى كلمة الحرام في القرآن»: المطابقة على «القرآن» غلط، الحرام هو المسؤول.
+    assert main.concepts.match("ايه معنى كلمة الحرام في القرآن") is None
+
+
+def test_asked_concept_still_fires_on_its_own_name():
+    for q, name in [("ايه معنى القرآن", "القرآن"),
+                    ("ايه معنى كلمة الصبر في سورة البقرة", "الصبر"),
+                    ("ما معنى التقوى في القرآن", "التقوى"),
+                    ("ايه معنى كلمة الإخلاص", "الإخلاص")]:
+        hit = main.concepts.match(q)
+        assert hit, q
+        assert hit[0]["name"] == name, (q, hit[0]["name"])
+
+
+def test_word_with_no_concept_record_is_not_answered_as_another_concept():
+    # الحرام مش في سجل المفاهيم: مايتجاوبش عنه بمفهوم تاني اتذكر في السؤال.
+    assert main.concepts.match("ايه معنى الحرام") is None
+
+
+def test_two_concepts_in_one_question_do_not_pick_one_silently():
+    assert main.concepts.match("ايه معنى الصبر والتقوى") is None
+    # سؤال موضوعي عن مفهوم واحد بيفضل شغال.
+    hit = main.concepts.match("فين ذكر الصبر")
+    assert hit and hit[0]["name"] == "الصبر"

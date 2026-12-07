@@ -49,6 +49,38 @@ def _cues(items):
     return tuple(norm(i) for i in items)
 
 
+# أدوات السؤال عن معنى الكلمة: اللي بعدها هو الكلمة المسؤول عنها.
+MEANING_MARKERS = _cues(("معني", "معنى", "معناها", "معناه", "كلمه", "كلمة",
+                         "لفظ", "اللفظ", "تعريف", "المقصود", "يعني", "قوله", "قول"))
+# حشو بين أداة المعنى والكلمة: «قوله تعالى الصابرين».
+TERM_FILLERS = set(_cues(("تعالي", "عز", "وجل", "سبحانه", "تبارك", "الكريم")))
+# حروف وأدوات بتقفل الكلمة المسؤول عنها.
+TERM_STOP = set(_cues(("في", "من", "علي", "عن", "الي", "عند", "هل", "ولا", "او",
+                       "و", "يعني", "كدا", "كده")))
+
+
+def asked_term(query):
+    """الكلمة اللي السؤال بيسأل عن معناها («ايه معنى كلمة X»)، أو None."""
+    toks = words(query)
+    i, n = 0, len(toks)
+    while i < n:
+        if toks[i] in MEANING_MARKERS:
+            j = i + 1
+            while j < n and (toks[j] in MEANING_MARKERS or toks[j] in TERM_FILLERS):
+                j += 1
+            out = []
+            while j < n and toks[j] not in TERM_STOP:
+                if toks[j] not in TERM_FILLERS:
+                    out.append(toks[j])
+                j += 1
+            if out:
+                return " ".join(out)
+            i = j
+            continue
+        i += 1
+    return None
+
+
 DEF_CUES = _cues(("معنى", "معني", "المقصود", "تعريف", "يعني", "اشرح", "اشرحي",
                   "فسر لي معنى", "ايه معناها", "ما معناها"))
 # صيغ سؤال الموضوع: «ايه الآيات اللي بتتكلم عن التقوى».
@@ -93,6 +125,52 @@ class Concepts:
                     return item
         return None
 
+    # حروف جر بتخلي الاسم مكانًا أو وعاءً، مش موضوع السؤال: «الصبر في القرآن».
+    PREPS = set(_cues(("في", "من", "علي", "عن", "الي", "عند", "داخل", "ضمن")))
+
+    def matches(self, query):
+        """[(موضع، مفهوم)] لكل مفهوم اسمه في السؤال، أطول تطابق."""
+        toks = words(query)
+        out = []
+        i = 0
+        while i < len(toks):
+            hit = None
+            for j in range(len(toks), i, -1):
+                item = self._key(" ".join(toks[i:j]))
+                if item:
+                    hit = (j, item)
+                    break
+            if hit:
+                out.append((i, hit[1]))
+                i = hit[0]
+            else:
+                i += 1
+        return out
+
+    def subjects(self, query):
+        """المفاهيم اللي السؤال بيتكلم عنها، مش ذكر «في القرآن» وحشو المكان."""
+        toks = words(query)
+        found = []
+        for idx, item in self.matches(query):
+            prev = toks[idx - 1] if idx else ""
+            if prev in self.PREPS or toks[idx].startswith(("بال", "لل", "كال")):
+                continue
+            if item not in found:
+                found.append(item)
+        return found
+
+    def asked_concept(self, query):
+        """(المفهوم اللي السؤال بيسأل عن معناه، فيه سؤال عن كلمة ولا لأ)."""
+        term = asked_term(query)
+        if not term:
+            return None, False
+        toks = term.split()
+        for j in range(len(toks), 0, -1):
+            item = self._key(" ".join(toks[:j]))
+            if item:
+                return item, True
+        return None, True
+
     def find(self, query):
         """أطول اسم مفهوم موجود في السؤال كلمة كاملة."""
         toks = words(query)
@@ -127,6 +205,20 @@ class Concepts:
             return None
         item = self.find(query)
         if not item:
+            return None
+        asked, has_term = self.asked_concept(query)
+        if has_term:
+            # «معنى كلمة X»: لازم X نفسه يكون مفهوم عندنا. لو المطابقة وقعت على
+            # كلمة تانية اتذكرت في السؤال، المسار مايشتغلش، بدل ما نجاوب عن
+            # غير اللي اتسأل عنه.
+            if asked is not item:
+                return None
+            if len({id(it) for _, it in self.matches(asked_term(query) or "")}) > 1:
+                return None
+            return item, kind
+        if len(self.subjects(query)) > 1:
+            # أكتر من مفهوم في السؤال ومفيش كلمة محددة مسؤول عنها: السكوت
+            # أأمن من اختيار واحد منهم.
             return None
         return item, kind
 
