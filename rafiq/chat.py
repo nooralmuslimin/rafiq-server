@@ -116,6 +116,12 @@ TAFSIR_AYAH_HINT = (
     "فمتكتبش نص الآية ولا جزء منه ولا تقتبسه. اشرح معناها من التفسير اللي في المصدر بس."
 )
 
+APP_HINT = (
+    "المستخدم بيسأل عن استخدام التطبيق. المصدر هو دليل التطبيق بس. "
+    "جاوب من الدليل، ولو التفاصيل مش مذكورة فيه قول إنك مش متأكد منها، "
+    "ومتكتبش نص ذكر ولا آية ولا حديث."
+)
+
 # صيغ سؤال حكم مش في قايمة السيرفر الأصلية، وبنرفضها هنا في الشات بس.
 EXTRA_RULING_CUES = (
     "ينفع", "راي الدين", "الدين بيقول", "اعمل ايه", "أعمل إيه", "اذنب", "ذنب",
@@ -248,6 +254,46 @@ def query_gate(router, query):
     return verdict
 
 
+# كلمات بتقول إن السؤال عن استخدام التطبيق أو قسم من أقسامه. المصدر بيتحول
+# لدليل التطبيق لوحده، لأن الآيات المسترجعة بكلمات مشتركة بتخلي الموديل
+# يقول «المصدر مش بيغطي» وهو عنده الإجابة في الدليل.
+APP_CUES = {normalize(w) for w in (
+    "تطبيق", "إعدادات", "ويدجت", "حزمة", "صوت", "قارئ", "تلاوة", "تسميع",
+    "مسبحة", "قسم", "شاشة", "تنزيل", "تحديث", "حساب", "أذكار", "ورد", "ختمة",
+    "مكالمة",
+)}
+
+
+
+def _bare(word):
+    """الكلمة من غير «ال» التعريف عشان تطابق كلمة في APP_CUES."""
+    if word.startswith("ال") and len(word) > 4:
+        return word[2:]
+    return word
+
+
+def looks_like_app_question(norm):
+    for word in norm.split():
+        bare = _bare(word)
+        if any(cue in bare for cue in APP_CUES):
+            return True
+    return False
+
+
+_NO_CONTEXT_RE = re.compile(r"(?:^|\s)(?:مش|لا|ما|لم)\s+[^\s]{0,4}غط")
+
+
+def _is_no_context_line(norm_answer):
+    """جملة «المصدر مش بيغطي» بنصها أو بغلطة إملائية.
+
+    الموديل ساعات بيكتبها «المصدر مش يغطي» أو «مش يغطي»، والفحص الحرفي
+    بيسيبها وتظهر للمستخدم كأنها إجابة.
+    """
+    if normalize(NO_CONTEXT_LINE) in norm_answer:
+        return True
+    return "المصدر" in norm_answer and bool(_NO_CONTEXT_RE.search(norm_answer))
+
+
 class ChatService:
     def __init__(self, router, retriever, quran, app_help, api_key,
                  model="openai/gpt-oss-120b", gate_model="qwen/qwen3.8-27b",
@@ -304,8 +350,13 @@ class ChatService:
                 if found:
                     rows = found
                     model_query = trimmed
+        # سؤال عن التطبيق نفسه: المصدر هو دليل التطبيق بس، من غير آيات
+        # مسترجعة بالكلمة المشتركة، عشان الرد مايتحولش لـ«المصدر مش بيغطي».
+        app_only = not tafsir_hit and not asks_tafsir and looks_like_app_question(norm)
+        if app_only:
+            rows = []
         source = self.retriever.render_source(rows, self.app_help)
-        if not rows:
+        if not rows and not app_only:
             if refusal:
                 return dict(refusal, generated=False)
             if not asks_tafsir:
@@ -330,6 +381,8 @@ class ChatService:
         hint = SURAH_HINT if surah_level else ""
         if tafsir_hit and not surah_level:
             hint = TAFSIR_AYAH_HINT
+        if app_only:
+            hint = APP_HINT
         messages = build_messages(model_query, clean_history(history), source, hint)
         try:
             raw = await self.client.complete(
@@ -353,7 +406,7 @@ class ChatService:
         # الموديل ساعات بيكتب جملة «المصدر مش بيغطي» أو جملة الرفض بنفسه
         # جوه answer. لازم تتحوّل لنوعها الصح، مش تفضل answer مع آيات مالها علاقة.
         norm_answer = normalize(answer)
-        if normalize(NO_CONTEXT_LINE) in norm_answer:
+        if _is_no_context_line(norm_answer):
             if tafsir_hit:
                 reply = self._tafsir_reply(tafsir_hit, rows)
                 if reply:

@@ -50,16 +50,26 @@ class Retriever:
         df = len(self.postings.get(term, ()))
         return math.log((self.n_docs + 1) / (df + 0.5))
 
-    def search(self, query, k=4):
+    def search(self, query, k=4, min_hits=2):
+        """بحث موضوعي بحد أدنى للتطابق.
+
+        من غير الحد ده أي آية فيها كلمة واحدة مشتركة بتدخل المصدر، فالموديل
+        بيلاقي مصدر مالوش علاقة بالسؤال ويقول «المصدر مش بيغطي».
+        """
         toks = _tokens(query)
         if not toks:
             return []
+        need = min(min_hits, len(set(toks)))
         scores = {}
-        for tok in toks:
+        hits = {}
+        for tok in set(toks):
             weight = self._idf(tok)
             for key in self.postings.get(tok, ()):
                 scores[key] = scores.get(key, 0.0) + weight
-        ranked = sorted(scores.items(), key=lambda kv: (-kv[1], self.lengths.get(kv[0], 0)))[:k]
+                hits[key] = hits.get(key, 0) + 1
+        ranked = [kv for kv in scores.items() if hits[kv[0]] >= need]
+        ranked.sort(key=lambda kv: (-kv[1], self.lengths.get(kv[0], 0)))
+        ranked = ranked[:k]
         return [{"surah": s, "ayah": a, "text": self.store.get(s, a)} for (s, a), _ in ranked]
 
     def ground(self, query, k=6):
