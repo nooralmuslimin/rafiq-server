@@ -285,6 +285,9 @@ def fatwa_text(refs=None):
 
 # السطر الثابت اللي بيتحط ورا أي رد فيه جزء حكم. ثابت في السيرفر،
 # مش من كلام الموديل، ومفيهوش أي كلمة حكم عشان مايتحسبش فتوى.
+# كلام الموديل في رد تفسير مايتحطش في نص التفسير ولا يتنسب للميسر.
+EXPLANATION_LABEL = "شرح إضافي من المساعد، مش من التفسير الميسر."
+
 RULING_NOTE = (
     "أَمَّا الْجُزْءُ التَّانِي مِنْ سُؤَالِكَ فَمِشْ مِنِ اخْتِصَاصِي: اِسْأَلْ دَارَ الْإِفْتَاءِ الْمِصْرِيَّةَ "
     "(١٠٧ مِنْ دَاخِلِ مِصْرَ، أَوْ dar-alifta.org) أَوِ الْأَزْهَرَ الشَّرِيفَ."
@@ -1036,7 +1039,7 @@ class ChatService:
             # سؤال عن سورة كاملة: التلخيص من الموديل جمل عامة مالهاش مقطع حرفي
             # في التفسير، فبنعرض تفسير أول آيات السورة من الملف المحفوظ بدل
             # ما نستخرج كلامًا غير مدعوم أو نرجع «المصدر مش بيغطي».
-            reply = self._tafsir_reply((hit[0], None), rows)
+            reply = self._tafsir_reply((hit[0], None), rows, note=RULING_NOTE if mixed else "")
             if reply:
                 reply["decision"] = "deterministic_surah"
                 reply["coverage"] = coverage
@@ -1054,7 +1057,8 @@ class ChatService:
         except ChatError:
             # سؤال تفسير لآية: منسيبش المستخدم بجسم فاضي، التفسير المحفوظ موجود.
             if tafsir_hit:
-                reply = self._tafsir_reply(tafsir_hit, rows)
+                reply = self._tafsir_reply(tafsir_hit, rows,
+                                           note=RULING_NOTE if mixed else "")
                 if reply:
                     return reply
             raise
@@ -1072,7 +1076,7 @@ class ChatService:
                 parsed = None
         if parsed is None:
             if tafsir_hit:
-                reply = self._tafsir_reply(tafsir_hit, rows)
+                reply = self._tafsir_reply(tafsir_hit, rows, note=RULING_NOTE if mixed else "")
                 if reply:
                     return reply
             raise ChatError("unparseable")
@@ -1091,7 +1095,7 @@ class ChatService:
                     "grounded_on": [],
                 }
             if tafsir_hit:
-                reply = self._tafsir_reply(tafsir_hit, rows)
+                reply = self._tafsir_reply(tafsir_hit, rows, note=RULING_NOTE if mixed else "")
                 if reply:
                     return reply
             log.warning("chat_no_source kind=no_context_model %s intent=%s",
@@ -1123,7 +1127,7 @@ class ChatService:
             # سؤال تفسير/قرآن ما ينفعش يترد عليه بـout_of_scope: إما نجاوب،
             # أو نقول إن المصدر مش بيغطيه. out_of_scope معناه "ده مش موضوعي".
             if tafsir_hit:
-                reply = self._tafsir_reply(tafsir_hit, rows)
+                reply = self._tafsir_reply(tafsir_hit, rows, note=RULING_NOTE if mixed else "")
                 if reply:
                     return reply
             if asks_tafsir:
@@ -1199,12 +1203,12 @@ class ChatService:
                     log.warning("chat_unsupported reason=%s %s %s",
                                 verdict["reason"], qmeta(query), text_meta(text))
                     if tafsir_hit:
-                        reply = self._tafsir_reply(tafsir_hit, rows)
+                        reply = self._tafsir_reply(tafsir_hit, rows, note=RULING_NOTE if mixed else "")
                         if reply:
                             reply["decision"] = "deterministic_tafsir"
                             return reply
                     if surah_level and hit and rows:
-                        reply = self._tafsir_reply((hit[0], None), rows)
+                        reply = self._tafsir_reply((hit[0], None), rows, note=RULING_NOTE if mixed else "")
                         if reply:
                             reply["decision"] = "deterministic_surah"
                             return reply
@@ -1234,7 +1238,7 @@ class ChatService:
             # البوابة شالت كل كلام الموديل (غالبًا لأنه اقتبس الآية): بنعرض
             # نص الآية من الملف + التفسير المحفوظ بدل رد فاضي.
             if tafsir_hit:
-                reply = self._tafsir_reply(tafsir_hit, rows)
+                reply = self._tafsir_reply(tafsir_hit, rows, note=RULING_NOTE if mixed else "")
                 if reply:
                     return reply
             raise ChatError("too_short_after_gates")
@@ -1246,7 +1250,7 @@ class ChatService:
             # نسجّل النص اللي البوابة رفضته عشان نعرف هي بتشتغل على إيه.
             log.warning("chat_ruling_gate %s %s", qmeta(query), text_meta(text))
             if tafsir_hit:
-                reply = self._tafsir_reply(tafsir_hit, rows)
+                reply = self._tafsir_reply(tafsir_hit, rows, note=RULING_NOTE if mixed else "")
                 if reply:
                     return reply
             return {
@@ -1272,8 +1276,17 @@ class ChatService:
             text = (text + " " + RULING_NOTE).strip()
 
         if tafsir_hit:
-            reply = self._tafsir_reply(tafsir_hit, rows, prose=text, note="")
+            # نص التفسير المحفوظ حرفيًا، من غير أي مرور للموديل عليه. كلام
+            # الموديل بيتحط في حقل منفصل معلَّم، عشان مايتنسبش للميسر ولا
+            # يتقدّم كأنه تفسير.
+            reply = self._tafsir_reply(tafsir_hit, rows,
+                                       note=RULING_NOTE if mixed else "")
             if reply:
+                model_text = (text or "").strip()
+                if model_text and model_text not in (reply.get("tafsir") or ""):
+                    reply["explanation"] = model_text
+                    reply["explanation_label"] = EXPLANATION_LABEL
+                    reply["explanation_source"] = "model"
                 return reply
         grounded = [{"surah": r["surah"], "ayah": r["ayah"]} for r in rows]
         for pos in quotes_kept:
@@ -1297,13 +1310,13 @@ class ChatService:
             "uncovered": [c["part"] for c in missing_parts],
         }
 
-    def _tafsir_reply(self, target, rows, prose="", note=""):
+    def _tafsir_reply(self, target, rows, note=""):
         """رد تفسير آية: النص القرآني حرفيًا من quran.json، والتفسير من الملف المحفوظ.
 
-        الرد بيفتح بسطر مرجع الآية وبعده الشرح: كلام الموديل لو عدّى البوابات،
-        أو التفسير المحفوظ لو الموديل ما كتبش حاجة. نص الآية نفسه بيتحط في
-        ayah_text بس، لأن التطبيق بيقراها من نسخته؛ لو كتبناها في text كمان
-        هتتكرر على الشاشة.
+        التفسير بيطلع زي ما هو محفوظ، حرف بحرف، من غير أي مرور للموديل عليه:
+        أي إعادة صياغة لنص ديني بتبقى تحريف حتى لو قريبة. كلام الموديل لو
+        اتولّد بيتحط برة الحقل ده في explanation. نص الآية نفسه بيتحط في
+        ayah_text بس، لأن التطبيق بيقراها من نسخته.
         """
         surah, ayah = target
         focus = [r for r in rows if (r["surah"], r["ayah"]) == (surah, ayah)] if ayah else []
@@ -1312,11 +1325,9 @@ class ChatService:
         ayah_text = None
         if ayah and getattr(self.quran, "ready", False) and callable(getattr(self.quran, "get", None)):
             ayah_text = self.quran.get(surah, ayah)
-        body = (prose or "").strip()
-        if note:
-            body = (body + " " + note).strip()
+        body = ""
         also = self.last_trace.get("quoted_verse_also") or []
-        if also and not prose:
+        if also:
             extra = []
             for pos in also[:2]:
                 try:
@@ -1334,11 +1345,14 @@ class ChatService:
             body = (ref + "\n" + body).strip() if body else ref
         elif not body:
             body = bundled
+        if note:
+            # سطر ثابت من عندنا (زي سطر الحكم) بيتحط بعد التفسير، بره نصه.
+            body = (body + "\n\n" + note).strip() if body else note
         if not body:
             return None
         out = {
-            "kind": "answer" if prose else "tafsir",
-            "generated": bool(prose),
+            "kind": "tafsir",
+            "generated": False,
             "text": body,
             "tafsir": bundled or body,
             "grounded_on": [{"surah": r["surah"], "ayah": r["ayah"]} for r in source_rows],
@@ -1348,8 +1362,6 @@ class ChatService:
             out["ayah_text"] = ayah_text
             out["surah"] = surah
             out["ayah"] = ayah
-        if prose:
-            out["model"] = self.model
         # رد التفسير المحفوظ برضه بيشيل أدلته وحكمه، عشان الرد يبقى قابل للمراجعة.
         out.setdefault("evidence", evidence.public(evidence.from_rows(source_rows, "tafsir")))
         out.setdefault("coverage", self.last_trace.get("coverage") or [])

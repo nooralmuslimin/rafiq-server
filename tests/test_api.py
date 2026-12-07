@@ -418,3 +418,17 @@ def test_slow_open_is_logged_after_the_threshold(monkeypatch, caplog):
         asyncio.set_event_loop(asyncio.new_event_loop())
     assert "slow_open" in caplog.text
     assert "route=/chat" in caplog.text
+
+
+def test_chat_tafsir_is_identical_across_device_ids():
+    # التفسير مايتغيّرش من طلب لطلب ولا حسب الجهاز: نص الملف بالحرف.
+    stored = main.store._map[(2, 255)]
+    seen = set()
+    for i in range(5):
+        r = client.post("/chat", json={"query": "ايه تفسير آية الكرسي"},
+                        headers=dict(KEY, **ip(), **{"x-device-id": "dev-%d" % i}))
+        body = r.json()
+        assert body.get("kind") == "tafsir", body
+        assert body.get("generated") is False
+        seen.add(body.get("tafsir"))
+    assert seen == {stored}

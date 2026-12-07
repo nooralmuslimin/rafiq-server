@@ -85,12 +85,28 @@ def test_tafsir_survives_a_dead_model():
         assert out["tafsir"] in out["text"], out["text"]
 
 
-def test_tafsir_with_a_clean_model_answer_keeps_both_parts():
+def test_tafsir_with_a_clean_model_answer_keeps_it_out_of_the_tafsir():
+    # كلام الموديل مايدخلش نص التفسير: حقل منفصل معلَّم، والتفسير نص الملف.
     explanation = "الآية بتتكلم عن عظمة الله وقيوميته، والتطبيق بيعرض تفسيرها كامل."
     out = ask("فسر لي آية الكرسي", CleanClient(explanation))
     assert_real_tafsir(out, 2, 255)
-    assert out["kind"] == "answer" and out["generated"] is True
-    assert explanation in out["text"]
+    assert out["kind"] == "tafsir" and out["generated"] is False
+    assert out["tafsir"] == main.store._map[(2, 255)]
+    assert explanation not in out["text"]
+    assert explanation not in out["tafsir"]
+    assert out["explanation"] == explanation
+    assert out["explanation_label"]
+
+
+def test_tafsir_text_is_identical_every_run():
+    # نفس السؤال خمس مرات بموديل بيعيد الصياغة كل مرة: التفسير ثابت حرفيًا.
+    stored = main.store._map[(2, 255)]
+    runs = [ask("ايه تفسير آية الكرسي", CleanClient(
+        "لكن الله الذي لا يستحق الألوهية غيره، الحي القيوم %d" % i)) for i in range(5)]
+    assert len({r["tafsir"] for r in runs}) == 1
+    for r in runs:
+        assert r["tafsir"] == stored
+        assert "لكن الله الذي" not in r["text"]
 
 
 def test_surah_level_tafsir_has_text_and_tafsir():
@@ -106,3 +122,13 @@ def test_ayah_text_is_never_invented():
     out = ask("فسر لي آية الكرسي", CleanClient("الآية عن قيومية الله سبحانه."))
     assert out["ayah_text"] == QURAN.get(2, 255)
     assert "سورة البقرة، الآية ٢٥٥" in out["text"]
+
+
+def test_mixed_question_keeps_the_tafsir_verbatim():
+    # سؤال مختلط (تفسير + جزء بره المصدر): نص التفسير زي ما هو، والجزء
+    # الناقص بيتقال في text بره نص التفسير.
+    out = ask("ايه تفسير آية الكرسي وكم مرة تقرأ في اليوم",
+              CleanClient("آية الكرسي بتتكلم عن قيومية الله."))
+    assert out["kind"] == "tafsir"
+    assert out["tafsir"] == main.store._map[(2, 255)]
+    assert out["text"].startswith("سورة البقرة، الآية ٢٥٥")

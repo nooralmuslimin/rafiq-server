@@ -291,8 +291,10 @@ def test_whole_surah_question_gets_a_surah_hint():
     fake = FakeClient([reply])
     svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
     out = run(svc.answer("تفسير سورة البقرة"))
-    assert out["kind"] == "answer"
+    # رد التفسير بقى حتمي: نص الملف، وكلام الموديل في حقل منفصل.
+    assert out["kind"] == "tafsir" and out["generated"] is False
     assert out["grounded_on"] and out["grounded_on"][0]["surah"] == 2
+    assert out["explanation"].startswith("سورة البقرة أطول سور القرآن")
     assert "سورة كاملة" in fake.calls[0]["messages"][-1]["content"]
 
 
