@@ -242,6 +242,19 @@ def _daily_limited(bucket, ip, device=""):
     return 0
 
 
+def _device_key(request):
+    """مفتاح الجهاز للسقف اليومي.
+
+    النسخ الجديدة بتبعت x-device-id، والنسخ اللي على تليفونات الناس (vc90 / 3.10)
+    بتبعت x-device بس. لو الاتنين موجودين، x-device-id هو اللي بيتحسب.
+    """
+    for name in ("x-device-id", "x-device"):
+        value = (request.headers.get(name) or "").strip()[:64]
+        if value and all(c.isalnum() or c in "-_.:" for c in value):
+            return value, name
+    return "", "ip"
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     started = time.time()
@@ -277,9 +290,12 @@ async def guard(request: Request, call_next):
         else:
             bucket = "/ask"
         ip = _client_ip(request)
-        device = (request.headers.get("x-device-id") or "").strip()[:64]
-        if device and not all(c.isalnum() or c in "-_.:" for c in device):
-            device = ""
+        device, device_src = _device_key(request)
+        if bucket in ("/chat", "/stt"):
+            # دليل مرئي في اللوج على أي هيدر اتحسب: من غيره مفيش طريقة نعرف
+            # هل الطلب اتحسب على الجهاز ولا على الـIP.
+            log.info("device_key route=%s src=%s key=%s", bucket, device_src,
+                     hashlib.sha256(device.encode()).hexdigest()[:8] if device else "-")
         wait = _limited(bucket, ip)
         if wait:
             _note_429("minute", bucket)

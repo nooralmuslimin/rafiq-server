@@ -359,3 +359,33 @@ def test_daily_limit_is_per_device_not_per_ip(monkeypatch):
     assert m._daily_limited("/chat", ip, "dev-B") == 0
     assert m._daily_limited("/chat", "8.8.8.8", "dev-A") != 0
     m._daily.clear()
+
+
+def test_device_key_prefers_x_device_id():
+    import main as m
+
+    class R:
+        def __init__(self, h):
+            self.headers = h
+
+    assert m._device_key(R({"x-device-id": "new-dev", "x-device": "old-dev"})) == ("new-dev", "x-device-id")
+    assert m._device_key(R({"x-device": "old-dev"})) == ("old-dev", "x-device")
+    assert m._device_key(R({})) == ("", "ip")
+    assert m._device_key(R({"x-device": "bad value!"})) == ("", "ip")
+
+
+def test_legacy_x_device_header_is_keyed_per_device(monkeypatch):
+    # vc90 / 3.10 بيبعت x-device بس. لازم يتحسب على الجهاز، مش على الـIP.
+    import main as m
+    monkeypatch.setattr(m, "DAILY_PER_DEVICE", {"/chat": 2})
+    monkeypatch.setattr(m, "DAILY_PER_IP", {"/chat": 100})
+    monkeypatch.setattr(m, "DAILY_LIMITS", {"/chat": 1000})
+    m._daily.clear()
+    h = dict(KEY, **{"x-forwarded-for": "203.0.113.77", "x-device": "legacy-dev"})
+    codes = [client.post("/chat", json={"query": "كم عدد سور القرآن؟"}, headers=h).status_code
+             for _ in range(3)]
+    assert codes == [200, 200, 429], codes
+    # نفس الـIP، جهاز تاني: لسه بيعدي.
+    h2 = dict(KEY, **{"x-forwarded-for": "203.0.113.77", "x-device-id": "new-dev"})
+    assert client.post("/chat", json={"query": "كم عدد سور القرآن؟"}, headers=h2).status_code == 200
+    m._daily.clear()
