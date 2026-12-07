@@ -161,3 +161,86 @@ def strip_ayah_sentences(text, quran, ayah_text=None, min_hits=1):
             continue
         kept.append(part)
     return " ".join(kept).strip(), dropped
+
+
+# --- أسماء السور: الاسم المتشكل بييجي من quran.json، مش من تشكيل الموديل ---
+_SURA_CUE = re.compile("سور[ةه]\\s*")
+_DIAC_ONLY = re.compile("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+_UNIFY_NAMES = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
+                              "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه"})
+
+
+def _key_of(text):
+    """(نص من غير تشكيل ومطبع، خريطة مواضع لكل حرف في النص الأصلي)"""
+    out = []
+    pos = []
+    for i, ch in enumerate(text):
+        if _DIAC_ONLY.match(ch):
+            continue
+        out.append(ch)
+        pos.append(i)
+    return "".join(out).translate(_UNIFY_NAMES), pos
+
+
+def fix_surah_names(text, names):
+    """بيستبدل اسم السورة اللي بعد «سورة» بالاسم المتشكل من quran.json.
+
+    لو الاسم مش معروف بثقة، بنشيل تشكيله بدل ما نسيب تخمين الموديل،
+    لأن الاسم الغلط في القرآن أفسد من الاسم من غير حركات.
+    """
+    if not text or not names:
+        return text
+    key, pos = _key_of(text)
+    if not pos:
+        return text
+    table = []
+    for name in names:
+        k, _p = _key_of(name)
+        if k:
+            table.append((k, name))
+    table.sort(key=lambda kv: -len(kv[0]))
+    edits = []
+    for m in _SURA_CUE.finditer(key):
+        start = m.end()
+        while start < len(key) and key[start] == " ":
+            start += 1
+        if start >= len(key):
+            continue
+        hit = None
+        for k, name in table:
+            if key.startswith(k, start):
+                end = start + len(k)
+                if end >= len(key) or not key[end].isalpha():
+                    hit = (start, end, name)
+                    break
+        if hit is None:
+            end = start
+            while end < len(key) and key[end] != " ":
+                end += 1
+            if end < len(key) and key[start:end] == "ال":
+                end += 1
+                while end < len(key) and key[end] != " ":
+                    end += 1
+            a, b = pos[start], pos[end - 1] + 1
+            edits.append((a, b, _DIAC_ONLY.sub("", text[a:b])))
+        else:
+            a, b = pos[hit[0]], pos[hit[1] - 1] + 1
+            edits.append((a, b, hit[2]))
+    if not edits:
+        return text
+    fixed = []
+    for a, b, rep in edits:
+        # من غير حركات الاسم القديمة اللي بعد آخر حرف
+        while b < len(text) and _DIAC_ONLY.match(text[b]):
+            b += 1
+        fixed.append((a, b, rep))
+    edits = fixed
+    edits.sort(key=lambda e: e[0], reverse=True)
+    out = text
+    last = len(text) + 1
+    for a, b, rep in edits:
+        if b > last:
+            continue
+        out = out[:a] + rep + out[b:]
+        last = a
+    return out

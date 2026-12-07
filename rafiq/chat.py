@@ -328,9 +328,9 @@ def quran_fact(norm, quran, index):
             count = quran.ayah_count(surah)
             if not count:
                 return None
-            text = SURAH_AYAH_LINE % (index.name(surah), _ar(count))
+            text = SURAH_AYAH_LINE % (quran.name(surah) or index.name(surah), _ar(count))
         elif asks_order:
-            text = SURAH_ORDER_LINE % (index.name(surah), _ar(surah))
+            text = SURAH_ORDER_LINE % (quran.name(surah) or index.name(surah), _ar(surah))
         else:
             return None
         return {"kind": "answer", "code": "QURAN_FACT", "generated": False,
@@ -516,6 +516,8 @@ class ChatService:
         text, quran_text_dropped = guards.strip_quran_sentences(text, self.quran)
         text, hadith_dropped = guards.strip_hadith_sentences(text)
         text = guards.cap_length(text)
+        # اسم السورة من الملف، مش من تشكيل الموديل.
+        text = guards.fix_surah_names(text, getattr(self.quran, "names", None))
         if tafsir_hit:
             # آية قصيرة ممكن الموديل يكتبها من غير ما البوابة العادية تشوفها،
             # فبنشيل الجملة اللي فيها نص الآية قبل ما نعرض النص من الملف.

@@ -39,6 +39,7 @@ class QuranText:
         self._clean_index = {}
         self._ngrams = {}
         self.ready = False
+        self.names = []
         self.sha256 = ""
         self.error = ""
         try:
@@ -52,6 +53,10 @@ class QuranText:
         except ValueError:
             self.error = "quran.json مش JSON صالح"
             return
+        if isinstance(data, list):
+            for row in data:
+                if isinstance(row, dict) and row.get("name"):
+                    self.names.append(str(row["name"]))
         rows = self._rows_from(data)
         if rows is None:
             self.error = "شكل quran.json مش معروف"
@@ -125,6 +130,12 @@ class QuranText:
 
     def get(self, surah, ayah):
         return self.by_key.get((surah, ayah))
+
+    def name(self, surah):
+        """اسم السورة المتشكل زي ما هو في quran.json."""
+        if 0 < surah <= len(self.names):
+            return self.names[surah - 1]
+        return ""
 
     def surah_count(self):
         """عدد السور الموجود فعلاً في quran.json."""
