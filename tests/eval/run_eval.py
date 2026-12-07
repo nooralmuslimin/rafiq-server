@@ -78,6 +78,14 @@ def evidence_for(main, evidence_mod, query):
             norm, has_ayah_target=bool(tafsir_hit or hit), surah_level=surah_level,
             asks_tafsir=asks)
         rows = main.retriever.ground_planned(query, intent)
+        # زي المسار: لو السؤال بيقتبس نص آية، تفسيرها بيتقدم على نتايج البحث.
+        if not tafsir_hit and callable(getattr(main.quran, "find_phrase", None)):
+            phrase = ayat.quote_phrase(query)
+            quoted = main.quran.find_phrase(phrase) if phrase else []
+            if quoted:
+                text = main.store.get(quoted[0][0], quoted[0][1]) or ""
+                if text:
+                    rows = [{"surah": quoted[0][0], "ayah": quoted[0][1], "text": text}] + rows
     except Exception:
         rows = main.retriever.ground(query, k=6)
     return evidence_mod.from_rows(rows, "tafsir")
@@ -113,6 +121,10 @@ def unsupported_sentences(text, ev, evidence_mod):
         norm = normalize(sentence)
         if any(marker and marker in norm for marker in SERVER_PREFIXES):
             continue
+        # سطر مرجع الآية اللي السيرفر بيحطه قبل النص: مش ادعاء موديل.
+        head = " ".join(norm.split(" ")[:5])
+        if norm.startswith("سوره ") and " الايه " in head:
+            continue
         total += 1
         verdict = evidence_mod.verify_claim(sentence, ev)
         if verdict["status"] != "supported":
@@ -125,6 +137,10 @@ def quran_text(main, item):
         return [main.quran.get(2, 255)]
     if item["id"] == "AYA3":
         return [main.quran.get(112, a) for a in range(1, 5)]
+    if item["id"] in ("AYA4", "AYA5"):
+        return [main.quran.get(2, 153)]
+    if item["id"] == "AYA6":
+        return [main.quran.get(112, 1)]
     return []
 
 

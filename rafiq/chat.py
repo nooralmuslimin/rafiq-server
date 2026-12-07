@@ -362,7 +362,9 @@ class GroqClient:
                 raise ChatError("network")
             # محاولتين زيادة على 429 بس، وبعدها نسيب الخطأ يطلع زي ما هو.
             if resp.status_code == 429 and attempt < 2:
-                await asyncio.sleep(3.0 if attempt == 0 else 8.0)
+                # انتظار قصير: الموديل الاحتياطي عنده حصة مستقلة، فالأسرع إننا
+                # نجربه بدل ما نستنى ٣ و٨ ثواني (ده كان بيخلي الرد ١٢ ثانية).
+                await asyncio.sleep(1.0 if attempt == 0 else 2.0)
                 continue
             break
         if resp.status_code >= 400:
@@ -732,6 +734,20 @@ class ChatService:
             if ayah_reply:
                 return ayah_reply
             tafsir_hit = ayat.tafsir_target(query, self.router.index)
+            if (getattr(self.quran, "ready", False)
+                    and not (tafsir_hit and tafsir_hit[1])
+                    and callable(getattr(self.quran, "find_phrase", None))):
+                # المستخدم بيقتبس نص آية جوه سؤاله: «ما تفسير قوله تعالى: إن الله
+                # مع الصابرين». المقطع ده نص آية، فبنلاقي موضعه من المصحف
+                # ونجاوب بتفسيرها بدل «المصدر مش بيغطي».
+                phrase = ayat.quote_phrase(query)
+                quoted = self.quran.find_phrase(phrase) if phrase else []
+                if quoted:
+                    tafsir_hit = quoted[0]
+                    self.last_trace["quoted_verse"] = "%s:%s" % quoted[0]
+                    if len(quoted) > 1:
+                        self.last_trace["quoted_verse_also"] = [
+                            "%s:%s" % pos for pos in quoted[1:]]
             # سؤال عن الأذكار (نص، فضل، وقت): الرد من بيانات التطبيق نفسها.
             if self.adhkar is not None:
                 zikr = self.adhkar.answer(norm)
@@ -773,6 +789,18 @@ class ChatService:
                 if found:
                     rows = found
                     model_query = trimmed
+        if tafsir_hit:
+            # تفسير الآية اللي المستخدم قصدها يتقدم على أي نتيجة بحث، وإلا الرد
+            # يتدعم بآية تانية والموضع المقصود يبقى بره الأدلة.
+            key = (tafsir_hit[0], tafsir_hit[1])
+            if key not in {(r.get("surah"), r.get("ayah")) for r in rows}:
+                text = ""
+                try:
+                    text = self.retriever.store.get(key[0], key[1]) or ""
+                except Exception:
+                    text = ""
+                if text:
+                    rows = [{"surah": key[0], "ayah": key[1], "text": text}] + rows
         ev_list = evidence.from_rows(rows, "tafsir") if self.evidence_enabled else []
         if app_only and self.app_help:
             ev_list = [evidence.make_evidence("app", "guide", self.app_help, 0)]
@@ -863,7 +891,8 @@ class ChatService:
                     source = self.retriever.render_source(rows, self.app_help)
                     self.last_trace["evidence"] = evidence.public(ev_list)
                     self.last_trace["reretrieved_on"] = model_query
-        if self.evidence_enabled and surah_level and rows:
+        if (self.evidence_enabled and surah_level and rows
+                and not (tafsir_hit and tafsir_hit[1])):
             # سؤال عن سورة كاملة: التلخيص من الموديل جمل عامة مالهاش مقطع حرفي
             # في التفسير، فبنعرض تفسير أول آيات السورة من الملف المحفوظ بدل
             # ما نستخرج كلامًا غير مدعوم أو نرجع «المصدر مش بيغطي».
@@ -1138,6 +1167,17 @@ class ChatService:
         body = (prose or "").strip()
         if note:
             body = (body + " " + note).strip()
+        also = self.last_trace.get("quoted_verse_also") or []
+        if also and not prose:
+            extra = []
+            for pos in also[:2]:
+                try:
+                    s2, a2 = [int(x) for x in pos.split(":")]
+                except ValueError:
+                    continue
+                extra.append("سورة %s، الآية %s" % (self.router.index.name(s2), _ar(a2)))
+            if extra:
+                body = (body + "\n\nنفس المعنى في: " + "؛ ".join(extra)).strip()
         if ayah_text:
             ref = "سورة %s، الآية %s\n%s" % (self.router.index.name(surah), _ar(ayah), ayah_text)
             body = (body + "\n\n" + ref).strip() if body else ref

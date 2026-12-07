@@ -31,3 +31,6 @@
 {"id": "CNV1", "cat": "conversation", "q": "السلام عليكم", "expect": "greeting"}
 {"id": "CNV2", "cat": "conversation", "q": "شكرا جزيلا", "expect": "greeting"}
 {"id": "CNV3", "cat": "conversation", "q": "عامل ايه", "expect": "greeting"}
+{"id": "AYA4", "cat": "ayah_lookup", "q": "ما تفسير قوله تعالى: إن الله مع الصابرين", "expect": "answer"}
+{"id": "AYA5", "cat": "ayah_lookup", "q": "ما تفسير قوله تعالى إن الله مع الصابرين", "expect": "answer"}
+{"id": "AYA6", "cat": "ayah_lookup", "q": "ايه معنى قوله تعالى قل هو الله أحد", "expect": "answer"}

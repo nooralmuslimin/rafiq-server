@@ -38,6 +38,8 @@ class QuranText:
         self.by_key = {}
         self._clean_index = {}
         self._ngrams = {}
+        self._short = {}
+        self._verse_words = {}
         self.ready = False
         self.names = []
         self.sha256 = ""
@@ -77,8 +79,13 @@ class QuranText:
             self._clean_index.setdefault(_clean(r["text"]), (r["surah"], r["ayah"]))
         for r in rows:
             words = _clean(r["text"]).split(" ")
+            self._verse_words[(r["surah"], r["ayah"])] = set(words)
             for i in range(len(words) - NGRAM + 1):
                 self._ngrams.setdefault(" ".join(words[i:i + NGRAM]), (r["surah"], r["ayah"]))
+            # فهرس ثلاثي: عشان نلاقي مقطع زي «إن الله مع الصابرين» (٤ كلمات)
+            # أو أي جزء من آية المستخدم بيقتبسه في نص سؤاله.
+            for i in range(len(words) - 2):
+                self._short.setdefault(" ".join(words[i:i + 3]), (r["surah"], r["ayah"]))
         self.ready = True
 
     @staticmethod
@@ -172,6 +179,36 @@ class QuranText:
                 if first is None:
                     first = pos
         return hits, first
+
+    def find_phrase(self, text, min_words=3, limit=3):
+        """الآيات اللي فيها المقطع ده حرفيًا، الأقرب لكلمات السؤال الأول.
+
+        المستخدم بيسأل «ما تفسير قوله تعالى: إن الله مع الصابرين» والمقطع ده
+        نص آية، فبنلاقي موضعه من المصحف بدل ما نرجع «المصدر مش بيغطي».
+        """
+        words = [w for w in _clean(text).split(" ") if w]
+        if len(words) < min_words:
+            return []
+        candidates = []
+        seen = set()
+        for size in (NGRAM, 3):
+            index = self._ngrams if size == NGRAM else self._short
+            if size > len(words):
+                continue
+            for i in range(len(words) - size + 1):
+                pos = index.get(" ".join(words[i:i + size]))
+                if pos and pos not in seen:
+                    seen.add(pos)
+                    candidates.append(pos)
+        if not candidates:
+            return []
+        # ترتيب: الآية اللي فيها أكتر كلمات من سؤال المستخدم الأول.
+        wanted = set(words)
+
+        def score(pos):
+            return (-len(wanted & self._verse_words.get(pos, set())), pos)
+
+        return sorted(candidates, key=score)[:limit]
 
     def status(self):
         return {
