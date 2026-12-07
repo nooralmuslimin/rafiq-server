@@ -11,9 +11,10 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
 from rafiq.core import Router, SurahIndex, TafsirStore
 
@@ -24,7 +25,7 @@ APP_KEY = os.getenv("APP_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEV_STUB = os.getenv("RAFIQ_DEV_STUB", "") == "1"
 MAX_BODY = 12 * 1024 * 1024
-RATE_LIMITS = {"/ask": (30, 60), "/stt": (10, 60)}
+RATE_LIMITS = {"/ask": (30, 60), "/stt": (10, 60), "/recitation": (120, 60)}
 MAX_QUERY = 500
 
 index = SurahIndex()
@@ -68,7 +69,12 @@ async def guard(request: Request, call_next):
         given = request.headers.get("x-app-key", "")
         if not hmac.compare_digest(given, APP_KEY):
             return JSONResponse({"detail": "مفتاح التطبيق غلط."}, status_code=401)
-        bucket = "/stt" if path.startswith("/stt") else "/ask"
+        if path.startswith("/stt"):
+            bucket = "/stt"
+        elif path.startswith("/recitation"):
+            bucket = "/recitation"
+        else:
+            bucket = "/ask"
         wait = _limited(bucket, _client_ip(request))
         if wait:
             return JSONResponse(
@@ -92,6 +98,8 @@ def health():
         "surahs": len(index.names),
         "tafsir_records": len(store),
         "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
+        "recitation": "quran-foundation",
+        "recitation_cache": recitation_mod.cache_stats(),
     }
 
 
@@ -109,3 +117,48 @@ async def stt(file: UploadFile = File(...)):
         return await stt_mod.transcribe(file.filename, data, GROQ_API_KEY, DEV_STUB)
     except stt_mod.SttError as e:
         raise HTTPException(status_code=e.status, detail=e.message)
+
+
+@app.get("/recitation")
+async def recitation_reciters():
+    """قائمة القراء المتاحين للاختيار في التطبيق."""
+    return {
+        "default": recitation_mod.DEFAULT_RECITER,
+        "attribution": recitation_mod.ATTRIBUTION,
+        "reciters": [
+            {"slug": slug, "id": info["id"], "name_ar": info["ar"], "name_en": info["en"]}
+            for slug, info in recitation_mod.RECITERS.items()
+        ],
+    }
+
+
+@app.get("/recitation/{surah}/{ayah}")
+async def recitation(surah: int, ayah: int, reciter: str = recitation_mod.DEFAULT_RECITER, meta: int = 0):
+    """تلاوة الآية بصوت قارئ حقيقي. الملف بيتخزن ٦ أيام كحد أقصى حسب شروط المؤسسة."""
+    if not 1 <= surah <= 114:
+        raise HTTPException(status_code=404, detail="رقم السورة غلط.")
+    if not 1 <= ayah <= index.count(surah):
+        raise HTTPException(status_code=404, detail="رقم الآية غلط في السورة دي.")
+    try:
+        path, state, source = await recitation_mod.get_audio(surah, ayah, reciter)
+        _, info = recitation_mod.reciter(reciter)
+    except recitation_mod.RecitationError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)
+    if meta:
+        return JSONResponse({
+            "surah": surah,
+            "ayah": ayah,
+            "reciter": {"slug": reciter.lower(), "ar": info["ar"], "en": info["en"]},
+            "audio_url": f"/recitation/{surah}/{ayah}?reciter={reciter.lower()}",
+            "cache": state,
+            "source": source,
+            "attribution": recitation_mod.ATTRIBUTION,
+        })
+    headers = {
+        "Cache-Control": "public, max-age=604800",
+        "X-Cache": state,
+        "X-Reciter": info["en"],
+        "X-Reciter-Id": str(info["id"]),
+        "X-Attribution": "Quran Foundation (quran.foundation) - credit Quran Foundation and the reciter",
+    }
+    return FileResponse(path, media_type="audio/mpeg", headers=headers)
