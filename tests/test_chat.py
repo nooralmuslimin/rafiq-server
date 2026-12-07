@@ -360,6 +360,7 @@ def test_endpoint_busy_line_on_429(monkeypatch):
         async def answer(self, query, history=None):
             raise chat_mod.ChatError("status_429")
     monkeypatch.setattr(main, "chat_service", Busy())
+    monkeypatch.setattr(main, "CHAT_QUEUE_SECONDS", 0.0)
     from fastapi.testclient import TestClient
     client = TestClient(main.app)
     resp = client.post("/chat", json={"query": "إيه موضوع سورة الرحمن؟"},
@@ -368,3 +369,26 @@ def test_endpoint_busy_line_on_429(monkeypatch):
     body = resp.json()
     assert body["kind"] == "busy" and body["text"].strip()
     assert body["text"] != chat_mod.NO_CONTEXT_LINE
+
+
+def test_endpoint_waits_out_a_429_before_giving_up(monkeypatch):
+    class Once:
+        def __init__(self):
+            self.calls = 0
+
+        async def answer(self, query, history=None):
+            self.calls += 1
+            if self.calls == 1:
+                raise chat_mod.ChatError("status_429")
+            return {"kind": "answer", "code": "OK", "generated": True,
+                    "text": "رد بعد الانتظار", "grounded_on": []}
+    once = Once()
+    monkeypatch.setattr(main, "chat_service", once)
+    monkeypatch.setattr(main, "CHAT_QUEUE_SECONDS", 5.0)
+    monkeypatch.setattr(main, "CHAT_QUEUE_STEP", 0.01)
+    from fastapi.testclient import TestClient
+    client = TestClient(main.app)
+    body = client.post("/chat", json={"query": "إيه موضوع سورة الرحمن؟"},
+                       headers={"x-app-key": "test-key", "x-forwarded-for": "10.5.5.8"}).json()
+    assert once.calls == 2
+    assert body["kind"] == "answer" and body["fallback"] is False

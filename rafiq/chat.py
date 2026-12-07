@@ -365,7 +365,8 @@ def _is_no_context_line(norm_answer):
 class ChatService:
     def __init__(self, router, retriever, quran, app_help, api_key,
                  model="openai/gpt-oss-120b", gate_model="qwen/qwen3.8-27b",
-                 max_tokens=600, client=None, use_llm_gate=False):
+                 max_tokens=600, client=None, use_llm_gate=False,
+                 fallback_model=""):
         self.router = router
         self.retriever = retriever
         self.quran = quran
@@ -375,6 +376,8 @@ class ChatService:
         self.max_tokens = max_tokens
         self.client = client or GroqClient(api_key)
         self.use_llm_gate = use_llm_gate
+        # موديل تاني على نفس الحساب بحصة توكنز مستقلة، بيتستخدم على 429 بس.
+        self.fallback_model = fallback_model
         self.last_counts = {}
 
     async def answer(self, query, history=None):
@@ -385,6 +388,21 @@ class ChatService:
             log.warning("chat_reject reason=%s counts=%s qhash=%s",
                         exc.reason, json.dumps(self.last_counts, ensure_ascii=False),
                         hashlib.sha256((query or "").encode("utf-8")).hexdigest()[:10])
+            raise
+
+
+    async def _complete(self, messages):
+        """نداء الموديل الأساسي، وموديل احتياطي مرة واحدة لو الأساسي رد 429."""
+        effort = "low" if "gpt-oss" in self.model else None
+        try:
+            return await self.client.complete(
+                messages, self.model, max_tokens=self.max_tokens, reasoning_effort=effort)
+        except ChatError as exc:
+            if exc.reason == "status_429" and self.fallback_model and self.fallback_model != self.model:
+                log.warning("chat_fallback_model model=%s", self.fallback_model)
+                return await self.client.complete(
+                    messages, self.fallback_model, max_tokens=self.max_tokens,
+                    reasoning_effort="low" if "gpt-oss" in self.fallback_model else None)
             raise
 
     async def _answer(self, query, history=None):
@@ -466,9 +484,7 @@ class ChatService:
         messages = build_messages(model_query, clean_history(history), source, hint,
                                   plain_text=app_only)
         try:
-            raw = await self.client.complete(
-                messages, self.model, max_tokens=self.max_tokens,
-                reasoning_effort="low" if "gpt-oss" in self.model else None)
+            raw = await self._complete(messages)
         except ChatError:
             # سؤال تفسير لآية: منسيبش المستخدم بجسم فاضي، التفسير المحفوظ موجود.
             if tafsir_hit:
@@ -477,6 +493,17 @@ class ChatService:
                     return reply
             raise
         parsed = parse_model_output(raw)
+        if parsed is None:
+            # محاولة إصلاح واحدة: نطلب منه JSON صريح تاني قبل ما نستسلم.
+            try:
+                raw = await self._complete(messages + [{
+                    "role": "user",
+                    "content": "ردّك لازم يكون JSON بس بالشكل ده: {\"in_scope\": true, \"answer\": \"...\"} من غير أي كلام حواليه.",
+                }])
+                parsed = parse_model_output(raw)
+                log.warning("chat_repair_json ok=%s", parsed is not None)
+            except ChatError:
+                parsed = None
         if parsed is None:
             if tafsir_hit:
                 reply = self._tafsir_reply(tafsir_hit, rows)

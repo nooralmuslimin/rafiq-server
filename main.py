@@ -7,6 +7,7 @@
 import hmac
 import ipaddress
 import logging
+import asyncio
 import hashlib
 import os
 import threading
@@ -83,6 +84,10 @@ CORS_ORIGINS = [o.strip() for o in os.getenv("RAFIQ_CORS_ORIGINS", "").split(","
 CHAT_MODEL = os.getenv("RAFIQ_CHAT_MODEL", "openai/gpt-oss-120b")
 CHAT_GATE_MODEL = os.getenv("RAFIQ_CHAT_GATE_MODEL", "qwen/qwen3.8-27b")
 CHAT_MAX_TOKENS = int(os.getenv("RAFIQ_CHAT_MAX_TOKENS", "400"))
+CHAT_FALLBACK_MODEL = os.getenv("RAFIQ_CHAT_FALLBACK_MODEL", "openai/gpt-oss-20b")
+# لما Groq يقول 429 بنستنى شوية ونحاول تاني بدل ما نرد «مشغول» على طول.
+CHAT_QUEUE_SECONDS = float(os.getenv("RAFIQ_CHAT_QUEUE_SECONDS", "20"))
+CHAT_QUEUE_STEP = float(os.getenv("RAFIQ_CHAT_QUEUE_STEP", "4"))
 
 index = SurahIndex()
 store = TafsirStore()
@@ -92,6 +97,7 @@ retriever = Retriever(index, store, router)
 chat_service = chat_mod.ChatService(
     router, retriever, quran, APP_HELP, GROQ_API_KEY,
     model=CHAT_MODEL, gate_model=CHAT_GATE_MODEL, max_tokens=CHAT_MAX_TOKENS,
+    fallback_model=CHAT_FALLBACK_MODEL,
 )
 
 API_VERSION = "1.1"
@@ -374,14 +380,21 @@ def _never_empty(result, query, reason=""):
 @app.post("/chat")
 async def chat(body: ChatBody):
     """رد مبني على موديل، محصور في المصدر، وبيرجع للسلوك القديم لو الموديل وقع."""
-    try:
-        result = await chat_service.answer(body.query, body.history)
-    except chat_mod.ChatError as exc:
-        result = router.route(body.query)
-        result["fallback"] = True
-        result["fallback_reason"] = exc.reason
-        result["query"] = body.query
-        return _never_empty(result, body.query, exc.reason)
+    deadline = time.time() + CHAT_QUEUE_SECONDS
+    while True:
+        try:
+            result = await chat_service.answer(body.query, body.history)
+            break
+        except chat_mod.ChatError as exc:
+            # طابور قصير: لو الموديل مشغول، نستنى ونحاول تاني قبل ما نقول «مشغول».
+            if exc.reason == "status_429" and time.time() < deadline:
+                await asyncio.sleep(CHAT_QUEUE_STEP)
+                continue
+            result = router.route(body.query)
+            result["fallback"] = True
+            result["fallback_reason"] = exc.reason
+            result["query"] = body.query
+            return _never_empty(result, body.query, exc.reason)
     result["fallback"] = False
     result["query"] = body.query
     return _never_empty(result, body.query, "empty_text")
