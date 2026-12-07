@@ -611,6 +611,9 @@ def _strip_conj(token):
     return token[1:] if len(token) > 1 and token[0] in "وف" else token
 
 
+_PRONOUN_SUFFIX = re.compile(r"(ه|ها|هم|هما|هن)$")
+
+
 def gate_norm(query):
     """normalize، و«آية» بتتحول لكلمة تانية عشان ماتتلخبطش مع «إيه»."""
     return normalize((query or "").replace("آية", "موضع").replace("اية", "موضع"))
@@ -643,6 +646,8 @@ def ruling_ask(norm):
         conj = _strip_conj(tokens[i]) != tokens[i]
         if conj and i + 1 < len(tokens):
             return True                   # «تفسير سورة الطلاق وحكم الطلاق البدعي»
+        if conj and _PRONOUN_SUFFIX.search(_strip_conj(tokens[i])):
+            return True                   # «ما معنى الصبر وحكمه»
         if any(_strip_conj(t) in QUESTION_WORDS for t in tokens[meaning + 1:i]):
             return True                   # «معنى كذا وايه حكم كذا»
     return False
