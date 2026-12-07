@@ -17,8 +17,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from rafiq import chat as chat_mod
 from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
+from rafiq.app_help import APP_HELP
 from rafiq.core import (
     CLARIFY_DEFAULT,
     FATWA_REPLY,
@@ -29,6 +31,8 @@ from rafiq.core import (
     SurahIndex,
     TafsirStore,
 )
+from rafiq.quran import QuranText
+from rafiq.retrieval import Retriever
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("rafiq")
@@ -37,7 +41,7 @@ APP_KEY = os.getenv("APP_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEV_STUB = os.getenv("RAFIQ_DEV_STUB", "") == "1"
 MAX_BODY = 12 * 1024 * 1024
-RATE_LIMITS = {"/ask": (30, 60), "/stt": (10, 60), "/recitation": (120, 60)}
+RATE_LIMITS = {"/ask": (30, 60), "/chat": (20, 60), "/stt": (10, 60), "/recitation": (120, 60)}
 MAX_QUERY = 500
 
 # سقوف يومية: مفتاح التطبيق موجود جوه الـAPK، فأي حد يقدر يستخرجه.
@@ -46,26 +50,38 @@ MAX_QUERY = 500
 # يكتب X-Forwarded-For بنفسه (اتجرب لايف: ٣٢ طلب بـ٣٢ قيمة مختلفة كلهم عدّوا).
 # السقف ده بيحد أقصى الضرر لو حد لف على حد الـIP.
 GLOBAL_LIMITS = {
+    "/chat": int(os.getenv("RAFIQ_GLOBAL_CHAT_PER_MIN", "60")),
     "/ask": int(os.getenv("RAFIQ_GLOBAL_ASK_PER_MIN", "240")),
     "/stt": int(os.getenv("RAFIQ_GLOBAL_STT_PER_MIN", "20")),
     "/recitation": int(os.getenv("RAFIQ_GLOBAL_RECITATION_PER_MIN", "900")),
 }
 
 DAILY_LIMITS = {
+    "/chat": int(os.getenv("RAFIQ_DAILY_CHAT", "1500")),
     "/ask": int(os.getenv("RAFIQ_DAILY_ASK", "20000")),
     "/stt": int(os.getenv("RAFIQ_DAILY_STT", "300")),
     "/recitation": int(os.getenv("RAFIQ_DAILY_RECITATION", "100000")),
 }
-DAILY_PER_IP = {"/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "60"))}
+DAILY_PER_IP = {"/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_IP", "120")), "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "60"))}
 # أقصى عدد مفاتيح في عدّاد الدقيقة، عشان الهيدر المزوّر ميكبّرش الذاكرة.
 MAX_BUCKETS = 5000
 # CORS مقفول افتراضيًا. لو صفحة الاختبار محتاجاه، حدد الأوريجن بالظبط:
 # RAFIQ_CORS_ORIGINS=https://example.com
 CORS_ORIGINS = [o.strip() for o in os.getenv("RAFIQ_CORS_ORIGINS", "").split(",") if o.strip()]
 
+CHAT_MODEL = os.getenv("RAFIQ_CHAT_MODEL", "openai/gpt-oss-120b")
+CHAT_GATE_MODEL = os.getenv("RAFIQ_CHAT_GATE_MODEL", "qwen/qwen3.8-27b")
+CHAT_MAX_TOKENS = int(os.getenv("RAFIQ_CHAT_MAX_TOKENS", "400"))
+
 index = SurahIndex()
 store = TafsirStore()
 router = Router(index, store)
+quran = QuranText()
+retriever = Retriever(index, store, router)
+chat_service = chat_mod.ChatService(
+    router, retriever, quran, APP_HELP, GROQ_API_KEY,
+    model=CHAT_MODEL, gate_model=CHAT_GATE_MODEL, max_tokens=CHAT_MAX_TOKENS,
+)
 
 API_VERSION = "1.1"
 app = FastAPI(title="Rafiq backend", version=API_VERSION)
@@ -229,7 +245,9 @@ async def guard(request: Request, call_next):
         given = request.headers.get("x-app-key", "")
         if not hmac.compare_digest(given, APP_KEY):
             return JSONResponse({"detail": "مفتاح التطبيق غلط."}, status_code=401)
-        if path.startswith("/stt"):
+        if path.startswith("/chat"):
+            bucket = "/chat"
+        elif path.startswith("/stt"):
             bucket = "/stt"
         elif path.startswith("/recitation"):
             bucket = "/recitation"
@@ -279,6 +297,11 @@ def health():
         "recitation": "quran-foundation",
         "recitation_cache": recitation_mod.cache_stats(),
         "rate_429": dict(_429),
+        "chat": {
+            "model": CHAT_MODEL,
+            "enabled": bool(GROQ_API_KEY),
+            "quran": quran.status(),
+        },
     }
 
 
@@ -298,6 +321,27 @@ def copy_codes():
 @app.post("/ask")
 def ask(body: AskBody):
     result = router.route(body.query)
+    result["query"] = body.query
+    return result
+
+
+class ChatBody(BaseModel):
+    query: str = Field(min_length=1, max_length=MAX_QUERY)
+    history: list = Field(default_factory=list)
+
+
+@app.post("/chat")
+async def chat(body: ChatBody):
+    """رد مبني على موديل، محصور في المصدر، وبيرجع للسلوك القديم لو الموديل وقع."""
+    try:
+        result = await chat_service.answer(body.query, body.history)
+    except chat_mod.ChatError as exc:
+        result = router.route(body.query)
+        result["fallback"] = True
+        result["fallback_reason"] = exc.reason
+        result["query"] = body.query
+        return result
+    result["fallback"] = False
     result["query"] = body.query
     return result
 

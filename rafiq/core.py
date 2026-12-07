@@ -241,16 +241,30 @@ class Router:
         self.store = store
         self._fatwa = {_stem(w) for w in FATWA}
 
-    def route(self, query):
+    def refusal(self, query):
+        """بوابة الحكم الأولى. بترجّع الرد الثابت أو None."""
         t = normalize(query)
         if not t:
-            return self._clarify_default()
+            return None
         tokens = t.split(" ")
         hit = self.index.find(query)
         inside = self.index.alias_span(t, hit[0]) if hit else set()
         outside = [w for i, w in enumerate(tokens) if i not in inside]
         if any(_stem(w) in self._fatwa for w in outside):
             return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY}
+        return None
+
+    def route(self, query):
+        t = normalize(query)
+        if not t:
+            return self._clarify_default()
+        refusal = self.refusal(query)
+        if refusal:
+            return refusal
+        tokens = t.split(" ")
+        hit = self.index.find(query)
+        inside = self.index.alias_span(t, hit[0]) if hit else set()
+        outside = [w for i, w in enumerate(tokens) if i not in inside]
         if not hit:
             return self._clarify_default()
         surah, also, ayah = hit
