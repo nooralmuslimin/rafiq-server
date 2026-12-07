@@ -17,12 +17,13 @@ from collections import OrderedDict, deque
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from rafiq import chat as chat_mod
 from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
+from rafiq import tts as tts_mod
 from rafiq.app_help import APP_HELP
 from rafiq.core import (
     CLARIFY_DEFAULT,
@@ -44,7 +45,8 @@ APP_KEY = os.getenv("APP_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEV_STUB = os.getenv("RAFIQ_DEV_STUB", "") == "1"
 MAX_BODY = 12 * 1024 * 1024
-RATE_LIMITS = {"/ask": (30, 60), "/chat": (60, 60), "/stt": (10, 60), "/recitation": (120, 60)}
+RATE_LIMITS = {"/ask": (30, 60), "/chat": (60, 60), "/stt": (10, 60),
+               "/tts": (60, 60), "/recitation": (120, 60)}
 MAX_QUERY = 500
 
 # سقوف يومية: مفتاح التطبيق موجود جوه الـAPK، فأي حد يقدر يستخرجه.
@@ -56,6 +58,7 @@ GLOBAL_LIMITS = {
     "/chat": int(os.getenv("RAFIQ_GLOBAL_CHAT_PER_MIN", "60")),
     "/ask": int(os.getenv("RAFIQ_GLOBAL_ASK_PER_MIN", "240")),
     "/stt": int(os.getenv("RAFIQ_GLOBAL_STT_PER_MIN", "20")),
+    "/tts": int(os.getenv("RAFIQ_GLOBAL_TTS_PER_MIN", "60")),
     "/recitation": int(os.getenv("RAFIQ_GLOBAL_RECITATION_PER_MIN", "900")),
 }
 
@@ -63,6 +66,7 @@ DAILY_LIMITS = {
     "/chat": int(os.getenv("RAFIQ_DAILY_CHAT", "1500")),
     "/ask": int(os.getenv("RAFIQ_DAILY_ASK", "20000")),
     "/stt": int(os.getenv("RAFIQ_DAILY_STT", "600")),
+    "/tts": int(os.getenv("RAFIQ_DAILY_TTS", "3000")),
     "/recitation": int(os.getenv("RAFIQ_DAILY_RECITATION", "100000")),
 }
 # سقف لكل جهاز في اليوم: ده السقف اللي بيخص المستخدم نفسه.
@@ -71,10 +75,12 @@ DAILY_LIMITS = {
 DAILY_PER_DEVICE = {
     "/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_DEVICE", "600")),
     "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_DEVICE", "100")),
+    "/tts": int(os.getenv("RAFIQ_DAILY_TTS_PER_DEVICE", "600")),
 }
 # سقف الـIP اليومي بقى سقف إساءة عالي، مش حصة مستخدم.
 DAILY_PER_IP = {"/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_IP", "3000")),
-                "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "600"))}
+                "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_IP", "600")),
+                "/tts": int(os.getenv("RAFIQ_DAILY_TTS_PER_IP", "3000"))}
 MAX_DEVICE_KEYS = 50000
 # أقصى عدد مفاتيح في عدّاد الدقيقة، عشان الهيدر المزوّر ميكبّرش الذاكرة.
 MAX_BUCKETS = 5000
@@ -314,13 +320,15 @@ async def guard(request: Request, call_next):
             bucket = "/chat"
         elif path.startswith("/stt"):
             bucket = "/stt"
+        elif path.startswith("/tts"):
+            bucket = "/tts"
         elif path.startswith("/recitation"):
             bucket = "/recitation"
         else:
             bucket = "/ask"
         ip = _client_ip(request)
         device, device_src = _device_key(request)
-        if bucket in ("/chat", "/stt"):
+        if bucket in ("/chat", "/stt", "/tts"):
             # دليل مرئي في اللوج على أي هيدر اتحسب: من غيره مفيش طريقة نعرف
             # هل الطلب اتحسب على الجهاز ولا على الـIP.
             log.info("device_key route=%s src=%s key=%s", bucket, device_src,
@@ -349,7 +357,7 @@ async def guard(request: Request, call_next):
                 headers={"Retry-After": str(wait)},
             )
     slow_task = None
-    if request.method == "POST" and path.startswith(("/chat", "/stt")):
+    if request.method == "POST" and path.startswith(("/chat", "/stt", "/tts")):
         slow_task = asyncio.create_task(_slow_watch(path, device, started))
     try:
         response = await call_next(request)
@@ -374,6 +382,7 @@ def health():
         "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
         "recitation": "quran-foundation",
         "recitation_cache": recitation_mod.cache_stats(),
+        "tts": tts_mod.status(),
         "rate_429": dict(_429),
         "chat": {
             "model": CHAT_MODEL,
@@ -506,3 +515,74 @@ async def recitation(surah: int, ayah: int, reciter: str = recitation_mod.DEFAUL
         "X-Attribution": "Quran Foundation (quran.foundation) - credit Quran Foundation and the reciter",
     }
     return FileResponse(path, media_type="audio/mpeg", headers=headers)
+
+
+class TtsBody(BaseModel):
+    text: str = Field(min_length=1)
+    voice: str = tts_mod.DEFAULT_VOICE
+    rate: str = tts_mod.DEFAULT_RATE
+
+
+def _tts_headers(state, engine, details, latency_ms):
+    counters = tts_mod.counters()
+    remaining = tts_mod.EDGE_DAILY_CHARS - counters["edge_chars"]
+    if tts_mod.AZURE_KEY and counters["azure_chars"] < tts_mod.AZURE_MONTHLY_CHARS:
+        remaining = min(remaining, tts_mod.AZURE_MONTHLY_CHARS - counters["azure_chars"])
+    return {
+        "Cache-Control": "public, max-age=2592000",
+        "ETag": '"tts-%s"' % details["key"],
+        "X-TTS-Engine": engine or "cache",
+        "X-TTS-Voice": tts_mod.VOICES[details["voice"]]["id"],
+        "X-TTS-Cache": state,
+        "X-TTS-Chars": str(details["chars"]),
+        "X-TTS-Key": details["key"],
+        "X-TTS-Quota-Remaining": str(max(0, remaining)),
+        "X-TTS-Latency-Ms": str(int(latency_ms)),
+    }
+
+
+async def _tts_serve(request: Request, text: str, voice: str, rate: str):
+    """الصوت من المخزن لو موجود، وإلا بيتولد مرة واحدة وبيتخزن.
+
+    الهيدرز بتخلي التطبيق يعرف المحرك والصوت وهل جه من المخزن وباقي الحصة،
+    والـETag بيوفر عليه التحميل لو الملف عنده أصلاً (304).
+    """
+    started = time.time()
+    try:
+        path, state, engine, details = await tts_mod.get_audio(text, voice, rate)
+    except tts_mod.TtsError as exc:
+        headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after else None
+        raise HTTPException(status_code=exc.status, detail=exc.message, headers=headers)
+    headers = _tts_headers(state, engine, details, (time.time() - started) * 1000)
+    if (request.headers.get("if-none-match") or "").strip() == headers["ETag"]:
+        return Response(status_code=304, headers={k: v for k, v in headers.items()
+                                                  if k.startswith(("Cache-Control", "ETag", "X-TTS"))})
+    return FileResponse(path, media_type="audio/mpeg", headers=headers)
+
+
+@app.get("/tts/voices")
+def tts_voices():
+    """الأصوات المتاحة والسرعة المسموحة، عشان التطبيق يبني منها القائمة."""
+    return {
+        "default": tts_mod.DEFAULT_VOICE,
+        "max_chars": tts_mod.MAX_CHARS,
+        "rates": sorted(tts_mod.RATES),
+        "voices": [
+            {"slug": slug, "id": info["id"], "name_ar": info["ar"],
+             "name_en": info["en"], "gender": info["gender"]}
+            for slug, info in tts_mod.VOICES.items()
+        ],
+    }
+
+
+@app.post("/tts")
+async def tts(request: Request, body: TtsBody):
+    """تحويل نص التفسير لكلام. الملف بيرجع mp3 جاهز للتشغيل."""
+    return await _tts_serve(request, body.text, body.voice, body.rate)
+
+
+@app.get("/tts")
+async def tts_get(request: Request, text: str = "", voice: str = tts_mod.DEFAULT_VOICE,
+                  rate: str = tts_mod.DEFAULT_RATE):
+    """نفس /tts بالـGET: أسهل للعملاء اللي مش بتبعت JSON."""
+    return await _tts_serve(request, text, voice, rate)
