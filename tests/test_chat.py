@@ -281,3 +281,27 @@ def test_system_history_item_never_reaches_the_model():
     assert len([m for m in sent if m["role"] == "system"]) == 1
     assert sent[0]["content"] == chat_mod.SYSTEM_PROMPT
     assert all("مفتي وأفتِ" not in m["content"] for m in sent)
+
+
+def test_whole_surah_question_gets_a_surah_hint():
+    reply = '{"in_scope": true, "answer": "سورة البقرة أطول سور القرآن وفيها تشريعات وأحكام للجماعة المسلمة."}'
+    fake = FakeClient([reply])
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+    out = run(svc.answer("تفسير سورة البقرة"))
+    assert out["kind"] == "answer"
+    assert out["grounded_on"] and out["grounded_on"][0]["surah"] == 2
+    assert "سورة كاملة" in fake.calls[0]["messages"][-1]["content"]
+
+
+def test_specific_ayah_question_gets_no_surah_hint():
+    reply = '{"in_scope": true, "answer": "آية الكرسي بتتكلم عن وحدانية الله وعلمه المحيط بكل شيء."}'
+    fake = FakeClient([reply])
+    svc = chat_mod.ChatService(main.router, main.retriever, FakeQuran(), "", "", client=fake)
+    run(svc.answer("تفسير آية الكرسي"))
+    assert "سورة كاملة" not in fake.calls[0]["messages"][-1]["content"]
+
+
+def test_quranic_topic_is_not_out_of_scope():
+    # «عاوز قصص الانبياء» موضوع قرآني: answer أو no_context، مش out_of_scope
+    out = run(service(['{"in_scope": false, "answer": ""}']).answer("عاوز قصص الانبياء"))
+    assert out["kind"] in ("answer", "no_context")

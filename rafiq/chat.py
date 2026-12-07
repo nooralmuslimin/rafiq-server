@@ -48,7 +48,15 @@ TOPIC_ONLY = (
 )
 TAFSIR_CUES = (
     "تفسير", "فسر", "اشرح", "شرح", "معني", "معنا", "سوره", "ايه", "ايات",
-    "موضوع", "قصه", "مكتوب", "كام ايه", "اولها", "اخرها",
+    "موضوع", "قصه", "قصص", "انبياء", "مكتوب", "كام ايه", "اولها", "اخرها",
+)
+
+# سؤال عن سورة كاملة: بنوجّه الموديل يلخّص من أول آياتها بدل ما يقول
+# إن المصدر مش بيغطي، لأن ده أوضح سؤال بيقابله قارئ.
+SURAH_HINT = (
+    "المستخدم بيسأل عن سورة كاملة. المصدر فيه أول آيات السورة من التفسير الميسر. "
+    "اكتب نبذة قصيرة عن موضوع السورة ومقاصدها من الآيات اللي في المصدر بس، "
+    "واذكر إن التطبيق بيعرض باقي السورة. متقولش إن المصدر مش بيغطي السؤال."
 )
 # صيغ سؤال حكم مش في قايمة السيرفر الأصلية، وبنرفضها هنا في الشات بس.
 EXTRA_RULING_CUES = (
@@ -125,13 +133,13 @@ def clean_history(history):
     return turns
 
 
-def build_messages(query, history, source):
+def build_messages(query, history, source, hint=""):
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     messages.extend(history)
-    messages.append({
-        "role": "user",
-        "content": "السؤال: %s\n\nالمصدر:\n%s" % (query, source),
-    })
+    body = "السؤال: %s\n\nالمصدر:\n%s" % (query, source)
+    if hint:
+        body = body + "\n\nملاحظة: " + hint
+    messages.append({"role": "user", "content": body})
     return messages
 
 
@@ -239,7 +247,11 @@ class ChatService:
                 "grounded_on": [],
             }
 
-        messages = build_messages(model_query, clean_history(history), source)
+        hit = self.router.index.find(query)
+        surah_level = bool(hit) and hit[2] is None and not any(
+            t.isdigit() for t in norm.split(" "))
+        hint = SURAH_HINT if surah_level else ""
+        messages = build_messages(model_query, clean_history(history), source, hint)
         raw = await self.client.complete(
             messages, self.model, max_tokens=self.max_tokens,
             reasoning_effort="low" if "gpt-oss" in self.model else None)
