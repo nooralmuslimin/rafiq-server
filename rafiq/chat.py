@@ -247,6 +247,25 @@ class ChatService:
         if parsed is None:
             raise ChatError("unparseable")
         in_scope, answer = parsed
+        # الموديل ساعات بيكتب جملة «المصدر مش بيغطي» أو جملة الرفض بنفسه
+        # جوه answer. لازم تتحوّل لنوعها الصح، مش تفضل answer مع آيات مالها علاقة.
+        norm_answer = normalize(answer)
+        if normalize(NO_CONTEXT_LINE) in norm_answer:
+            return {
+                "kind": "no_context",
+                "code": "NO_CONTEXT",
+                "generated": False,
+                "text": NO_CONTEXT_LINE,
+                "grounded_on": [],
+            }
+        if "دار الافتاء" in norm_answer or normalize("أنا مش بفتي") in norm_answer:
+            return {
+                "kind": "refusal",
+                "code": "FATWA",
+                "generated": False,
+                "text": FATWA_REPLY,
+                "grounded_on": [],
+            }
         if not in_scope:
             # سؤال تفسير/قرآن ما ينفعش يترد عليه بـout_of_scope: إما نجاوب،
             # أو نقول إن المصدر مش بيغطيه. out_of_scope معناه "ده مش موضوعي".
