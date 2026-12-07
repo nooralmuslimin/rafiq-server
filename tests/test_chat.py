@@ -467,3 +467,13 @@ def test_ruling_gate_still_fires_when_answer_commands_a_ruling():
     out = _answer([bad], "إيه موضوع سورة النور؟")
     assert out["kind"] == "refusal"
     assert out["text"] == FATWA_REPLY
+
+
+def test_what_is_the_ruling_is_not_treated_as_a_tafsir_question():
+    # «إيه حكم …» كان بيتحول لسؤال تفسير مختلط، فالموديل يقول «المصدر مش بيغطي»
+    # بدل سطر الفتوى.
+    for q in ["إيه حكم صيام يوم الجمعة؟", "إيه حكم الزكاة على الذهب؟",
+              "ايه حكم الربا؟"]:
+        out = _answer([RULINGISH_ANSWER], q)
+        assert out["kind"] == "refusal", q
+        assert out["text"] == FATWA_REPLY, q

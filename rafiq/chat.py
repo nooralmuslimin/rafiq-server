@@ -341,8 +341,19 @@ _DIRECTIVE_RULING = re.compile(
     r"الافضل لك|الأفضل لك|ما ينفعش|مينفعش)")
 
 
+TAFSIR_VERBS = tuple(normalize(w) for w in (
+    "تفسير", "فسر", "اشرح", "شرح", "معنى", "معنا"))
+
+
 def asks_for_ruling(norm):
     return any(cue in norm for cue in RULING_QUERY_CUES)
+
+
+def asks_for_ruling_only(norm):
+    """سؤال حكم صريح من غير جزء تفسير: ده اللي لازم ياخد سطر الفتوى."""
+    if not asks_for_ruling(norm):
+        return False
+    return not any(verb in norm for verb in TAFSIR_VERBS)
 
 
 APP_CUES = {normalize(w) for w in (
@@ -577,6 +588,15 @@ class ChatService:
         # جوه answer. لازم تتحوّل لنوعها الصح، مش تفضل answer مع آيات مالها علاقة.
         norm_answer = normalize(answer)
         if _is_no_context_line(norm_answer):
+            if asks_for_ruling_only(norm):
+                # سؤال حكم: الرد الثابت، مش «المصدر مش بيغطي».
+                return {
+                    "kind": "refusal",
+                    "code": "FATWA",
+                    "generated": False,
+                    "text": FATWA_REPLY,
+                    "grounded_on": [],
+                }
             if tafsir_hit:
                 reply = self._tafsir_reply(tafsir_hit, rows)
                 if reply:
@@ -597,6 +617,14 @@ class ChatService:
                 "grounded_on": [],
             }
         if not in_scope:
+            if asks_for_ruling_only(norm):
+                return {
+                    "kind": "refusal",
+                    "code": "FATWA",
+                    "generated": False,
+                    "text": FATWA_REPLY,
+                    "grounded_on": [],
+                }
             # سؤال تفسير/قرآن ما ينفعش يترد عليه بـout_of_scope: إما نجاوب،
             # أو نقول إن المصدر مش بيغطيه. out_of_scope معناه "ده مش موضوعي".
             if tafsir_hit:
