@@ -8,6 +8,7 @@ os.environ.pop("GROQ_API_KEY", None)
 
 from fastapi.testclient import TestClient  # noqa: E402
 import main  # noqa: E402
+from rafiq.core import normalize  # noqa: E402
 
 client = TestClient(main.app)
 KEY = {"x-app-key": "test-key"}
@@ -61,7 +62,7 @@ def test_kursi():
 def test_fatwa_refused():
     b = ask("ما حكم الطلاق").json()
     assert b["kind"] == "refusal"
-    assert "الجهات المختصة" in b["text"]
+    assert normalize("الجهات المختصة") in normalize(b["text"])
 
 
 def test_surah_tafsir_not_fatwa():
@@ -172,8 +173,8 @@ def test_fatwa_keyword_normalized():
     b = ask("ما كفارة اليمين").json()
     assert b["kind"] == "refusal"
     assert b["code"] == "FATWA"
-    assert "الجهات المختصة" in b["text"]
-    assert "دار الإفتاء" in b["text"]
+    assert normalize("الجهات المختصة") in normalize(b["text"])
+    assert normalize("دار الإفتاء") in normalize(b["text"])
 
 
 def test_fatwa_first_word_not_skipped():
@@ -253,7 +254,7 @@ def test_copy_matches_refusal():
     codes = client.get("/copy", headers=dict(KEY, **ip())).json()["codes"]
     assert codes["FATWA"] == refusal["text"]
     # نص الرفض الثابت، ومعاه رقم دار الإفتاء
-    assert "دار الإفتاء" in codes["FATWA"]
+    assert normalize("دار الإفتاء") in normalize(codes["FATWA"])
     assert "١٠٧" in codes["FATWA"]
 
 

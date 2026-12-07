@@ -7,7 +7,7 @@ os.environ.pop("GROQ_API_KEY", None)
 
 import main  # noqa: E402
 from rafiq import chat as chat_mod  # noqa: E402
-from rafiq.core import FATWA_REPLY  # noqa: E402
+from rafiq.core import FATWA_REPLY, normalize  # noqa: E402
 
 
 class FakeClient:
@@ -332,4 +332,22 @@ def test_greeting_then_question_answers_the_question():
 
 def test_out_of_scope_line_is_soft_not_a_refusal():
     line = chat_mod.OUT_OF_SCOPE_LINE
-    assert "رفيق" in line and "معاك" in line
+    plain = normalize(line)
+    assert "رفيق" in plain and "معاك" in plain
+
+
+def _harakat_ratio(text):
+    letters = [c for c in text if "\u0621" <= c <= "\u064A"]
+    marks = [c for c in text if "\u064B" <= c <= "\u0652"]
+    return len(marks) / max(1, len(letters))
+
+
+def test_fixed_spoken_lines_carry_harakat():
+    # وضع المكالمة بينطق النص زي ما هو مكتوب، فالسطور الثابتة لازم تكون مشكّلة.
+    for line in (chat_mod.GREETING_REPLY, chat_mod.OUT_OF_SCOPE_LINE,
+                 chat_mod.NO_CONTEXT_LINE, chat_mod.RULING_NOTE, FATWA_REPLY):
+        assert _harakat_ratio(line) > 0.5, line
+
+
+def test_system_prompt_asks_for_harakat():
+    assert "التشكيل الكامل" in chat_mod.SYSTEM_PROMPT
