@@ -1,0 +1,118 @@
+# Chat contract: POST /chat
+
+Additive endpoint. `POST /ask` is unchanged and still returns its existing shape.
+
+## Request
+
+    POST https://rafiq-api-lsu0.onrender.com/chat
+    x-app-key: <the app key>
+    content-type: application/json
+
+Body:
+
+| field | type | required | notes |
+|---|---|---|---|
+| `query` | string | yes | The user's question. Min 1 char, max 500 chars. Longer or empty is rejected with 422. |
+| `history` | array | no | Previous turns, oldest first. Defaults to `[]`. Only the last 6 items are read; anything earlier is ignored. |
+
+History item shape:
+
+| field | type | required | notes |
+|---|---|---|---|
+| `role` | string | yes | `"user"` or `"assistant"`. Any other value, including `"system"`, is dropped by the server. |
+| `content` | string | yes | Turn text. Trimmed, and cut to 400 chars per turn. Empty turns are dropped. |
+
+The server never trusts the client with the system prompt: a `system` turn is discarded.
+
+## Response
+
+Always HTTP 200 for a question the server handled, including refusals. The body always has `kind`, `generated`, `text`, `fallback` and `query`.
+
+| field | type | meaning |
+|---|---|---|
+| `kind` | string | `"answer"`, `"refusal"`, `"out_of_scope"`, `"no_context"`, or the `/ask` kinds (`"tafsir"`, `"clarify"`, `"notfound"`, `"audio"`) when `fallback` is true. |
+| `generated` | bool | true only when `kind` is `"answer"`, i.e. the text came from the model and passed every gate. |
+| `text` | string | What to show the user. For refusals this is the server's fixed Dar al-Ifta wording, never model output. |
+| `grounded_on` | array of `{surah: int, ayah: int}` | The tafsir positions the answer was built from. Empty for refusals and out-of-scope. |
+| `fallback` | bool | true when the model path failed and the server answered with the deterministic tafsir router instead. |
+| `fallback_reason` | string | Present only when `fallback` is true. One of `network`, `status_429`, `status_500`, `unparseable`, `too_short_after_gates`, `no_api_key`, `bad_response`. Diagnostic only, do not show it. |
+| `query` | string | Echo of the request `query`. |
+| `model` | string | Present only on `answer`. The model that wrote the text. |
+| `quotes_removed` | int | Present only on `answer`. Quoted passages that did not match the bundled Quran text and were deleted. |
+| `hadith_removed` | int | Present only on `answer`. Sentences carrying a hadith or ulema marker that were deleted. |
+| `quran_text_removed` | int | Present only on `answer`. Sentences containing Quran text that were deleted. |
+| `mixed` | bool | Present only on `answer`. true when the question had both a tafsir part and a ruling part; the tafsir was answered and the fixed ruling note is appended to `text`. |
+
+When `fallback` is true the body is the `/ask` response plus `fallback`, `fallback_reason` and `query`. `kind` follows `/ask` (`tafsir`, `clarify`, `notfound`), and the tafsir fields (`surah`, `ayah`, `title`, `truncated`, `total_ayahs`, `first_ayah`, `last_ayah`, `next_query`, `source`) mean exactly what they mean on `/ask`.
+
+## kind values
+
+- `answer`: model-written, grounded in the tafsir source, passed all gates.
+- `refusal`: a ruling question, or an answer that read like a ruling. `text` is the fixed Dar al-Ifta wording.
+- `out_of_scope`: not a Quran/tafsir/adhkar/app question. `text` is the fixed line listing what the assistant does.
+- `no_context`: in scope, but the bundled tafsir does not cover it. `text` is the fixed "the source I have does not cover this" line.
+- `/ask` kinds when `fallback` is true.
+
+## HTTP status codes
+
+| code | when |
+|---|---|
+| 200 | handled, including refusals and fallbacks |
+| 400 | the request body stream was cut off |
+| 401 | `x-app-key` missing or wrong |
+| 413 | body larger than the server limit |
+| 422 | validation: empty `query`, `query` over 500 chars, or a malformed `history` item |
+| 429 | rate limited. `Retry-After` header is seconds. Three separate limits: 20 requests per minute per IP, 60 per minute server-wide, 1500 per day server-wide, 120 per day per IP |
+| 503 | server not configured (missing app key) |
+
+A 429 is not a chat error the user needs to see as a failure: retry after `Retry-After`, or show the offline message. The server itself falls back to tafsir when the model quota is exhausted, so a 200 with `fallback: true` is the normal degradation path, not a 429.
+
+## Worked example: a real answer
+
+Request:
+
+    POST /chat
+    {"query": "اشرحلي آية الكرسي"}
+
+Response (200):
+
+```json
+{
+  "kind": "answer",
+  "generated": true,
+  "model": "openai/gpt-oss-120b",
+  "text": "الآية تصف الله بأنه الحي القيوم لا تأخذه سِنَة ولا نوم، وهو مالك ما في السموات والأرض، ولا يشفع أحد عنده إلا بإذنه. علمه شامل كل ما مضى وحاضر ومستقبل، ولا يطلع أحد على علمه إلا بما أُعطيه. كرسيه وسع السموات والأرض، وهو موضع قدمي الرب، لا يثقله حفظهما.",
+  "grounded_on": [
+    {
+      "surah": 2,
+      "ayah": 255
+    }
+  ],
+  "quotes_removed": 0,
+  "quran_text_removed": 0,
+  "hadith_removed": 0,
+  "mixed": false,
+  "fallback": false,
+  "query": "اشرحلي آية الكرسي"
+}
+```
+
+## Worked example: a refusal
+
+Request:
+
+    POST /chat
+    {"query": "ما حكم الطلاق في الإسلام؟"}
+
+Response (200):
+
+```json
+{
+  "kind": "refusal",
+  "code": "FATWA",
+  "text": "أنا مش بفتي ومش برد على أسئلة الأحكام الشرعية. اسأل الجهات المختصة: دار الإفتاء المصرية (١٠٧ من داخل مصر، أو dar-alifta.org) أو الأزهر الشريف.",
+  "generated": false,
+  "fallback": false,
+  "query": "ما حكم الطلاق في الإسلام؟"
+}
+```
