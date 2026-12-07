@@ -24,7 +24,6 @@ from rafiq import chat as chat_mod
 from rafiq import recitation as recitation_mod
 from rafiq import stt as stt_mod
 from rafiq import tts as tts_mod
-from rafiq.adhkar import AdhkarIndex
 from rafiq.app_help import APP_HELP
 from rafiq.core import (
     CLARIFY_DEFAULT,
@@ -101,12 +100,11 @@ index = SurahIndex()
 store = TafsirStore()
 router = Router(index, store)
 quran = QuranText()
-adhkar = AdhkarIndex()
 retriever = Retriever(index, store, router)
 chat_service = chat_mod.ChatService(
     router, retriever, quran, APP_HELP, GROQ_API_KEY,
     model=CHAT_MODEL, gate_model=CHAT_GATE_MODEL, max_tokens=CHAT_MAX_TOKENS,
-    fallback_model=CHAT_FALLBACK_MODEL, adhkar=adhkar,
+    fallback_model=CHAT_FALLBACK_MODEL,
 )
 
 API_VERSION = "1.1"
@@ -557,8 +555,10 @@ async def _tts_serve(request: Request, text: str, voice: str, rate: str):
         raise HTTPException(status_code=exc.status, detail=exc.message, headers=headers)
     headers = _tts_headers(state, engine, details, (time.time() - started) * 1000)
     if (request.headers.get("if-none-match") or "").strip() == headers["ETag"]:
-        return Response(status_code=304, headers={k: v for k, v in headers.items()
-                                                  if k.startswith(("Cache-Control", "ETag", "X-TTS"))})
+        not_modified = {k: v for k, v in headers.items()
+                        if k.startswith(("Cache-Control", "ETag", "X-TTS"))}
+        not_modified["X-TTS-Cache"] = "revalidated"
+        return Response(status_code=304, headers=not_modified)
     return FileResponse(path, media_type="audio/mpeg", headers=headers)
 
 

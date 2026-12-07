@@ -11,6 +11,7 @@
 الصوت بيتخزن على السيرفر، فالنص اللي اتولّد قبل كده مبيتدفعش تاني ومبيتولدش تاني.
 """
 import asyncio
+import contextlib
 import hashlib
 import html
 import json
@@ -51,6 +52,37 @@ AZURE_FORMAT = os.getenv("AZURE_TTS_FORMAT", "audio-24khz-48kbitrate-mono-mp3")
 UA = "rafiq-server/1.0 (+https://github.com/nooralmuslimin/rafiq-server)"
 
 _locks: dict = {}
+_lock_users: dict = {}
+
+
+@contextlib.asynccontextmanager
+async def _key_lock(key):
+    """قفل لكل نص على حدة.
+
+    الطلبات المتزامنة على نفس النص بتستنى نتيجة واحدة بدل ما كل واحد يولّد
+    من جديد ويستهلك من الحصة. القفل بيتمسح بعد آخر مستخدم عشان الذاكرة متكبرش.
+    """
+    lock = _locks.get(key)
+    if lock is None:
+        lock = asyncio.Lock()
+        _locks[key] = lock
+    _lock_users[key] = _lock_users.get(key, 0) + 1
+    try:
+        async with lock:
+            yield
+    finally:
+        _lock_users[key] -= 1
+        if _lock_users[key] <= 0:
+            _lock_users.pop(key, None)
+            _locks.pop(key, None)
+
+
+def _touch(path):
+    """تحديث وقت آخر استخدام، عشان الإخلاء (LRU) يمسح الأقدم استخدامًا مش الأقدم إنشاءً."""
+    try:
+        os.utime(path, None)
+    except OSError:
+        pass
 
 
 class TtsError(Exception):
@@ -247,6 +279,7 @@ async def get_audio(text, voice_slug=None, rate=None):
     mp3, meta = _paths(voice_id, key)
 
     if _fresh(mp3):
+        _touch(mp3)
         engine = ""
         try:
             engine = json.loads(meta.read_text(encoding="utf-8")).get("engine", "")
@@ -254,9 +287,9 @@ async def get_audio(text, voice_slug=None, rate=None):
             pass
         return mp3, "hit", engine, {"chars": len(text), "key": key, "voice": slug}
 
-    lock = _locks.setdefault(key, asyncio.Lock())
-    async with lock:
+    async with _key_lock(key):
         if _fresh(mp3):
+            _touch(mp3)
             engine = ""
             try:
                 engine = json.loads(meta.read_text(encoding="utf-8")).get("engine", "")
