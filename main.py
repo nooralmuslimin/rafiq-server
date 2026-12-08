@@ -400,25 +400,34 @@ class AskBody(BaseModel):
 
 
 @app.get("/health")
-def health():
+def health(request: Request):
     tafsir_records = len(store)
     healthy = bool(quran.ready) and tafsir_records == EXPECTED_TAFSIR_RECORDS
-    return {
+    body = {
         "status": "ok" if healthy else "degraded",
-        "api": API_VERSION,
         "surahs": len(index.names),
         "tafsir_records": tafsir_records,
-        "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
-        "recitation": "quran-foundation",
-        "recitation_cache": recitation_mod.cache_stats(),
-        "tts": tts_mod.status(),
-        "rate_429": dict(_429),
-        "chat": {
-            "model": CHAT_MODEL,
-            "enabled": bool(GROQ_API_KEY),
-            "quran": quran.status(),
-        },
     }
+    # /health مفتوح للكل (keep-warm وRender بيضربوه من غير مفتاح): بره بيرجع
+    # الحالة والأعداد بس. التفاصيل (الصوت، الحصص، الموديل، حالة النص) لمين
+    # معاه مفتاح التطبيق.
+    given = request.headers.get("x-app-key", "")
+    if APP_KEY and given and hmac.compare_digest(
+            given.encode("utf-8", "ignore"), APP_KEY.encode("utf-8")):
+        body.update({
+            "api": API_VERSION,
+            "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
+            "recitation": "quran-foundation",
+            "recitation_cache": recitation_mod.cache_stats(),
+            "tts": tts_mod.status(),
+            "rate_429": dict(_429),
+            "chat": {
+                "model": CHAT_MODEL,
+                "enabled": bool(GROQ_API_KEY),
+                "quran": quran.status(),
+            },
+        })
+    return body
 
 
 @app.get("/copy")

@@ -341,7 +341,7 @@ def test_every_429_is_counted_and_visible(monkeypatch):
     for i in range(8):
         client.post("/ask", json={"query": "تفسير الفاتحة"},
                     headers=dict(KEY, **{"x-forwarded-for": "198.18.0.%d" % i}))
-    health = client.get("/health").json()
+    health = client.get("/health", headers=KEY).json()
     assert health["rate_429"].get("global:/ask", {}).get("count", 0) >= 1
 
 

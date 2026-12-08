@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 import main
 from rafiq.core import EXPECTED_TAFSIR_RECORDS, TafsirStore
@@ -85,14 +86,14 @@ def test_empty_tafsir_file_raises(tmp_path):
 
 
 def test_health_says_ok_on_a_good_deploy():
-    body = main.health()
+    body = TestClient(main.app).get("/health").json()
     assert body["status"] == "ok"
     assert body["tafsir_records"] == EXPECTED_TAFSIR_RECORDS
 
 
 def test_health_says_degraded_when_quran_not_ready(monkeypatch):
     monkeypatch.setattr(main.quran, "ready", False)
-    assert main.health()["status"] == "degraded"
+    assert TestClient(main.app).get("/health").json()["status"] == "degraded"
 
 
 def test_health_says_degraded_when_tafsir_short(monkeypatch):
@@ -101,6 +102,6 @@ def test_health_says_degraded_when_tafsir_short(monkeypatch):
             return 5000
 
     monkeypatch.setattr(main, "store", ShortStore())
-    body = main.health()
+    body = TestClient(main.app).get("/health", headers={"x-app-key": "test-key"}).json()
     assert body["status"] == "degraded"
     assert body["tafsir_records"] == 5000

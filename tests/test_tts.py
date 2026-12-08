@@ -109,7 +109,8 @@ def test_tts_voices_endpoint():
 
 
 def test_health_reports_tts():
-    r = client.get("/health")
+    # تفاصيل الصوت بقت ورا مفتاح التطبيق مش في الرد العام.
+    r = client.get("/health", headers=KEY)
     assert r.status_code == 200
     block = r.json()["tts"]
     assert block["engine"] == "edge"
