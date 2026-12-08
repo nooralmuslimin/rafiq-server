@@ -29,6 +29,7 @@ from rafiq.adhkar import AdhkarIndex
 from rafiq.app_help import APP_HELP
 from rafiq.core import (
     CLARIFY_DEFAULT,
+    EXPECTED_TAFSIR_RECORDS,
     FATWA_REPLY,
     NOTFOUND_TEXT,
     SOURCE_ID,
@@ -102,6 +103,19 @@ index = SurahIndex()
 store = TafsirStore()
 router = Router(index, store)
 quran = QuranText()
+
+
+def _require_ready_quran(q):
+    # نص القرآن أساس أي رد فيه آية: لو الملف مش سليم (بصمة مختلفة، عدد آيات
+    # غلط) الخدمة مش بتقوم أصلًا، بدل ما ترد بنص مش مطابق للمعتمد. النشر بيفشل
+    # بصوت عالي والنسخة الشغالة القديمة بتفضل زي ما هي.
+    if not q.ready:
+        raise RuntimeError(
+            "quran text not usable: %s (%s)"
+            % (q.error or "unknown error", q.path))
+
+
+_require_ready_quran(quran)
 adhkar = AdhkarIndex()
 retriever = Retriever(index, store, router)
 # سجل المفاهيم لازم يكون موجود فعلًا: ملف ناقص معناها الراوتر ميت من غير ما
@@ -387,11 +401,13 @@ class AskBody(BaseModel):
 
 @app.get("/health")
 def health():
+    tafsir_records = len(store)
+    healthy = bool(quran.ready) and tafsir_records == EXPECTED_TAFSIR_RECORDS
     return {
-        "status": "ok",
+        "status": "ok" if healthy else "degraded",
         "api": API_VERSION,
         "surahs": len(index.names),
-        "tafsir_records": len(store),
+        "tafsir_records": tafsir_records,
         "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
         "recitation": "quran-foundation",
         "recitation_cache": recitation_mod.cache_stats(),

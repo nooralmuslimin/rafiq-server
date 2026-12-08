@@ -209,6 +209,11 @@ class SurahIndex:
         return None
 
 
+# التفسير الميسر كامل = تفسير كل آية من آيات المصحف (٦٢٣٦). ملف ناقص
+# معناه إن فيه آيات هتترد عليها بـ«مفيش تفسير» من غير ما حد ياخد باله.
+EXPECTED_TAFSIR_RECORDS = 6236
+
+
 class TafsirStore:
     def __init__(self, path=None):
         rows = json.loads((path or BASE / "tafsir_muyassar.json").read_text(encoding="utf-8"))
@@ -219,6 +224,10 @@ class TafsirStore:
                 self._map[(int(row["surah"]), int(row["ayah"]))] = text
         if not self._map:
             raise ValueError("tafsir_muyassar.json فاضي")
+        if len(self._map) != EXPECTED_TAFSIR_RECORDS:
+            raise ValueError(
+                "tafsir_muyassar.json: %d records, expected %d"
+                % (len(self._map), EXPECTED_TAFSIR_RECORDS))
 
     def __len__(self):
         return len(self._map)

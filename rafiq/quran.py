@@ -71,8 +71,10 @@ class QuranText:
             self.error = "عدد السور %d مش %d" % (len(surahs), EXPECTED_SURAHS)
             return
         if self.sha256 != EXPECTED_SHA256:
-            # بنكمّل بس بنقولها في /health: النص مش هو اللي اتأكد في التطبيق.
+            # البصمة مش مطابقة: النص اللي على السيرفر مش هو اللي اتأكد في
+            # التطبيق. مش بنخدمه ومبنعتبرهوش جاهز، بدل ما نرد بآيات متغيرة.
             self.error = "بصمة الملف مش مطابقة للبصمة المعتمدة"
+            return
         self.rows = rows
         for r in rows:
             self.by_key[(r["surah"], r["ayah"])] = r["text"]
