@@ -177,3 +177,14 @@ def test_arabic_surah_questions_are_unchanged():
     out = main.router.route("تفسير سورة الإخلاص")
     assert out["kind"] == "tafsir" and out["surah"] == 112
     assert normalize("تفسير سورة الإخلاص") == "تفسير سوره الاخلاص"
+
+
+def test_cue_spellings_people_type():
+    """«soorat» و«sourate» و«soura» و«sura» بتعدّي ككلمة دالة زي surat."""
+    assert translit.find("soorat al-ikhlas") == (112, [], None)
+    assert translit.find("sourate al-ikhlas") == (112, [], None)
+    assert translit.find("soura al-kahf") == (18, [], None)
+    assert translit.find("sura al-mulk") == (67, [], None)
+    assert translit.find("soorah yasin") == (36, [], None)
+    for cue in ("soorat", "sourate", "soura", "sura"):
+        assert cue in translit.LATIN_CUES and cue in translit.STRONG_CUES

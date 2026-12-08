@@ -741,6 +741,11 @@ def quran_fact(norm, quran, index):
     return None
 
 
+# رقم آية في السؤال («٢٥٥»، «٢:٢٥٥»). التطبيع بيحوّل الأرقام العربية لإنجليزي،
+# فالتعبير ده بيلقط الشكلين.
+_AYAH_NUMBER = re.compile(r"\d{1,3}")
+
+
 def _is_no_context_line(norm_answer):
     """جملة «المصدر مش بيغطي» بنصها أو بغلطة إملائية.
 
@@ -973,6 +978,12 @@ class ChatService:
             ayah_reply = ayat.parse(query, self.quran, self.router.index)
             if ayah_reply:
                 return ayah_reply
+            # آية واحدة محددة بالاسم أو الرقم: الرد الحتمي (نص الآية من
+            # quran.json + التفسير الميسر المحفوظ)، من غير الموديل خالص.
+            # اللي بيسأل عن آية معيّنة لازم يشوف نصها، مش كلامًا عنها.
+            single = self._single_ayah_reply(query)
+            if single:
+                return single
             tafsir_hit = ayat.tafsir_target(query, self.router.index)
             if (getattr(self.quran, "ready", False)
                     and not (tafsir_hit and tafsir_hit[1])
@@ -1445,6 +1456,38 @@ class ChatService:
             "decision": self.last_trace.get("decision") or "accept",
             "uncovered": [c["part"] for c in missing_parts],
         }
+
+    def _single_ayah_reply(self, query):
+        """آية واحدة بعينها بالرقم -> الرد الحتمي، وإلا None.
+
+        الشرط إن السؤال يحمل رقم آية (٤٠:٤٠، «٢:٢٥٥»، «الآية ٢٥٥»)، وإن
+        الراوتر يرجع آية واحدة بالظبط. الأسئلة اللي بتسمّي الآية بالاسم
+        («اشرحلي آية الكرسي») أو بتسأل عن سورة أو معنى بتفضل على مسارها
+        الحالي: دي أسئلة شرح، مش استعلام موضع.
+        """
+        if not _AYAH_NUMBER.search(normalize(query)):
+            return None
+        routed = self.router.route(query)
+        kind = routed.get("kind")
+        if kind == "notfound" and routed.get("code") == "AYAH_NOT_FOUND":
+            # رقم مش موجود: نفس الرد الصريح اللي /ask بيرجّعه، مش كلام موديل.
+            out = dict(routed)
+            out["generated"] = False
+            out["grounded_on"] = []
+            return out
+        if kind != "tafsir":
+            return None
+        first, last = routed.get("first_ayah"), routed.get("last_ayah")
+        if first is None or last is None or first != last:
+            return None
+        rows = [{"surah": r["surah"], "ayah": r["ayah"], "text": r["text"]}
+                for r in routed.get("ayahs") or []
+                if (r.get("surah"), r.get("ayah")) == (routed.get("surah"), first)]
+        if not rows:
+            return None
+        # نص الآية بيرجع في ayah_text زي باقي ردود الآية الواحدة: التطبيق
+        # بيرسم النص من نسخته، وtext بيفتح بالمرجع وبعده التفسير المحفوظ.
+        return self._tafsir_reply((routed["surah"], first), rows)
 
     def _tafsir_reply(self, target, rows, note=""):
         """رد تفسير آية: النص القرآني حرفيًا من quran.json، والتفسير من الملف المحفوظ.

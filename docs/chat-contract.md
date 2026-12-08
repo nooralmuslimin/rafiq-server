@@ -77,6 +77,20 @@ treated as a surah.
 A Latin question naming two different surahs (`al-fatiha or al-ikhlas`) is
 answered with the clarify reply rather than a guess.
 
+## A question that names one ayah
+
+A query that identifies a single ayah by number (`2:255`, `٢:٢٥٥`,
+`الآية ٢٥٥ من سورة البقرة`, `surat al-baqara 255`) is answered deterministically:
+`kind` is `"tafsir"`, `generated` is false, `ayah_text` carries the verse
+verbatim from `quran.json`, `surah` and `ayah` give the position, and `text`
+opens with the `سورة X، الآية Y` line followed by the stored Muyassar tafsir.
+The model is not in that path at all. A number that is out of range answers with
+`kind` `"notfound"`, `code` `"AYAH_NOT_FOUND"` and `generated` false.
+
+Everything broader is unchanged: a whole surah, a theme, a question about
+meaning, or a sentence that merely mentions a number still goes to the grounded
+model path.
+
 ## kind values
 
 - `answer`: model-written, grounded in the tafsir source, passed all gates.

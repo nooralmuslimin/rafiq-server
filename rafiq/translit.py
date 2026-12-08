@@ -154,18 +154,20 @@ ARTICLE_PAIRS = {"al": "el", "el": "al", "an": "en", "en": "an",
 # كلمات دالة: لو موجودة في السؤال يبقى الاسم جزء من سؤال عن سورة/تفسير، مش
 # كلمة عابرة جوه جملة إنجليزي.
 LATIN_CUES = frozenset("""
-surah sura surat surahs suras surats chapter chapters tafsir tafseer tafser
-interpretation explain explanation explainer meaning meanings translate
-translation english quran koran quraan verses verse ayah ayahs aya ayat read
-reading recite recitation story stories about info information
+surah sura surat surahs suras surats soorat soorah sourat sourate soura
+chapter chapters tafsir tafseer tafser interpretation explain explanation
+explainer meaning meanings translate translation english quran koran quraan
+verses verse ayah ayahs aya ayat read reading recite recitation story stories
+about info information
 """.split())
 
 # كلمات دالة قوية: بتسمّي المصحف أو السورة نفسها. الأسماء الملتبسة (sad, tin,
 # nas ...) محتاجة واحدة من دول، مش فعل عام زي «read»، عشان «i read that nas is
 # a word» ما يتحولش لتفسير سورة الناس.
 STRONG_CUES = frozenset("""
-surah sura surat surahs suras surats chapter chapters tafsir tafseer tafser
-quran koran quraan verses verse ayah ayahs aya ayat
+surah sura surat surahs suras surats soorat soorah sourat sourate soura
+chapter chapters tafsir tafseer tafser quran koran quraan verses verse ayah
+ayahs aya ayat
 """.split())
 
 # أسماء سورة بتتصادم مع كلمات إنجليزي عادية. لو الاسم جاي لوحده من غير «ال»
