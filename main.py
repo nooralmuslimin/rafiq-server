@@ -45,6 +45,52 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("rafiq")
 
 APP_KEY = os.getenv("APP_KEY", "")
+
+
+def _key_list(raw):
+    """قايمة مفاتيح من متغير فيه فواصل: المسافات والفراغ بيتشالوا."""
+    return [k.strip() for k in (raw or "").split(",") if k.strip()]
+
+
+def _valid_keys(app_keys, app_key):
+    """المفاتيح المقبولة. APP_KEYS لو متظبط، وإلا APP_KEY القديم لوحده.
+
+    أول مفتاح في APP_KEYS هو المفتاح الحالي، والباقي مفاتيح فترة الانتقال
+    (نسخة قديمة لسه على تليفونات الناس).
+    """
+    listed = _key_list(app_keys)
+    if listed:
+        return listed
+    return [app_key] if app_key else []
+
+
+APP_KEYS = _key_list(os.getenv("APP_KEYS", ""))
+RETIRED_KEYS = _key_list(os.getenv("APP_KEYS_RETIRED", ""))
+VALID_KEYS = _valid_keys(os.getenv("APP_KEYS", ""), APP_KEY)
+CURRENT_KEY = VALID_KEYS[0] if VALID_KEYS else ""
+
+KEY_INVALID_TEXT = "مفتاح التطبيق غلط."
+# النص اللي بيشوفه اللي على نسخة قديمة اتقفلت. التطبيق بيمسك على code مش على
+# النص، فالكود ده ثابت: KEY_RETIRED.
+KEY_RETIRED_TEXT = "النسخة دي من التطبيق اتوقفت. نزّل آخر تحديث من المتجر وارجع جرّب."
+
+
+def _key_state(given):
+    """ok / retired / invalid. المقارنة بالبايتات عشان الهيدر ممكن يبقى UTF-8."""
+    raw = (given or "").encode("utf-8", "ignore")
+    for key in RETIRED_KEYS:
+        if hmac.compare_digest(raw, key.encode("utf-8")):
+            return "retired"
+    for key in VALID_KEYS:
+        if hmac.compare_digest(raw, key.encode("utf-8")):
+            return "ok"
+    return "invalid"
+
+
+def _app_version(request):
+    """X-App-Version لو رقم صحيح. أي حاجة تانية بترجع فاضي ومش بترفض الطلب."""
+    raw = (request.headers.get("x-app-version") or "").strip()
+    return raw if raw.isdigit() else ""
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEV_STUB = os.getenv("RAFIQ_DEV_STUB", "") == "1"
 MAX_BODY = 12 * 1024 * 1024
@@ -379,18 +425,33 @@ async def guard(request: Request, call_next):
     device = ""
     path = request.url.path
     if path != "/health":
-        if not APP_KEY:
-            return JSONResponse({"detail": "السيرفر مش متظبط: مفتاح التطبيق ناقص."}, status_code=503)
+        if not VALID_KEYS:
+            return JSONResponse({"code": "SERVER_KEY_MISSING",
+                                 "text": "السيرفر مش متظبط: مفتاح التطبيق ناقص."},
+                                status_code=503)
         # المقارنة بالبايتات: المفتاح ممكن يوصل بحروف مش ASCII في هيدر،
         # وhmac.compare_digest بيرمي TypeError على نص مش ASCII، فكان بيبقى 500.
         given = request.headers.get("x-app-key", "")
-        if not hmac.compare_digest(given.encode("utf-8", "ignore"), APP_KEY.encode("utf-8")):
-            wait = _failed_auth(_client_ip(request))
+        state = _key_state(given)
+        if state != "ok":
+            ip_now = _client_ip(request)
+            log.warning("auth_fail state=%s app_version=%s key=%s ip=%s", state,
+                        _app_version(request) or "-",
+                        hashlib.sha256(given.encode("utf-8", "ignore")).hexdigest()[:8] if given else "-",
+                        ip_now)
+            if state == "retired":
+                # مفتاح متقاعد: 401 بكود ثابت عشان التطبيق يعرف يقول «حدّث».
+                # مش بيدخل عدّاد المحاولات الغلط: صاحبه مش بيكسّر، نسخته قديمة.
+                return JSONResponse({"code": "KEY_RETIRED", "text": KEY_RETIRED_TEXT},
+                                    status_code=401)
+            wait = _failed_auth(ip_now)
             if wait:
                 _note_429("auth", "fail")
-                return JSONResponse({"detail": "محاولات مفتاح غلط كتير. استنى شوية."},
+                return JSONResponse({"code": "AUTH_LIMITED",
+                                     "text": "محاولات مفتاح غلط كتير. استنى شوية."},
                                     status_code=429, headers={"Retry-After": str(wait)})
-            return JSONResponse({"detail": "مفتاح التطبيق غلط."}, status_code=401)
+            return JSONResponse({"code": "KEY_INVALID", "text": KEY_INVALID_TEXT},
+                                status_code=401)
     # قراءة الجسم بعد المصادقة: قبل كده كان بيقرأ ١٢ ميجا من طلب مفيهوش مفتاح
     # صحيح وبعدين يرد 413، يعني حد من غير مفتاح يقدر يشغل السيرفر بحجم.
     if request.method == "POST":
@@ -479,8 +540,7 @@ def health(request: Request):
     # الحالة والأعداد بس. التفاصيل (الصوت، الحصص، الموديل، حالة النص) لمين
     # معاه مفتاح التطبيق.
     given = request.headers.get("x-app-key", "")
-    if APP_KEY and given and hmac.compare_digest(
-            given.encode("utf-8", "ignore"), APP_KEY.encode("utf-8")):
+    if given and _key_state(given) == "ok":
         body.update({
             "api": API_VERSION,
             "stt": "groq" if GROQ_API_KEY else ("stub" if DEV_STUB else "disabled"),
