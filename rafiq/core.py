@@ -81,6 +81,8 @@ FATWA = [
     # وجوب وصحة
     "يجب", "تجب", "واجب", "واجبه", "وجوب", "يصح", "تصح", "صحيح", "باطل", "يبطل",
     "جائز", "مباح", "ناقض", "ينقض", "شروط", "اثم", "نفقه", "عده", "ركعه", "ركعات",
+    # صيغ كانت بتفلت: «هل الغيبة جائزة»، «هل يحرم التصوير»، «ينفع أصلي وانا جنب».
+    "يحرم", "تحرم", "جائزة", "ينفع", "تنفع", "مباحة", "مكروهة", "يجوزلي",
     # مواضيع الأحكام نفسها
     "ربا", "خمر", "خنزير", "ميسر", "غرر", "عقد", "بيع", "اجاره", "وقف", "وصيه",
     "نكاح", "زواج",
@@ -91,6 +93,17 @@ FATWA_REPLY = (
     "أَنَا مِشْ بِفْتِي وَمِشْ بِرُدّ عَلَى أَسْئِلَةِ الْأَحْكَامِ الشَّرْعِيَّةِ. اِسْأَلِ الْجِهَاتِ الْمُخْتَصَّةِ: "
     "دَارُ الْإِفْتَاءِ الْمِصْرِيَّةِ (١٠٧ مِنْ دَاخِلِ مِصْرَ، أَوْ dar-alifta.org) أَوِ الْأَزْهَرُ الشَّرِيفُ."
 )
+
+# أسئلة الأحكام بالإنجليزي: التطبيع بيرمي الحروف اللاتينية كلها، فالسؤال
+# الإنجليزي كان بيوصل لفاضي ويتحول لـ«مش واضح تقصد إيه» بدل الرفض. بنقارن
+# النص الخام هنا، مش المطبَّع.
+EN_RULING = (
+    "haram", "halal", "haraam", "halaal", "ruling", "permissible", "permission",
+    "fatwa", "forbidden", "allowed", "is it ok", "is it okay", "can i ", "may i ",
+    "sinful", "islamically",
+)
+
+NOT_IN_FILE = "الآية دي مش موجودة في المصحف اللي عندي: سورة %s فيها %s آية."
 
 SOURCE_LABEL = "التفسير الميسر"
 SOURCE_ID = "muyassar-arabic-v1"
@@ -240,6 +253,17 @@ def _ar(n):
     return "".join(chr(0x0660 + int(d)) for d in str(n))
 
 
+_NUM_REF = re.compile(r"(\d{1,3})\s*[:：]\s*(\d{1,3})")
+
+
+def _num_ref(query):
+    """«2:255» أو «٢:٢٥٥» → (سورة، آية). مش بنلمس أي حاجة تانية."""
+    m = _NUM_REF.search(query or "")
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2))
+
+
 def _numbers(tokens):
     return [int(t) for t in tokens if t.isdigit() and len(t) <= 3]
 
@@ -252,6 +276,9 @@ class Router:
 
     def refusal(self, query):
         """بوابة الحكم الأولى. بترجّع الرد الثابت أو None."""
+        lowered = (query or "").lower()
+        if any(w in lowered for w in EN_RULING):
+            return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY}
         t = normalize(query)
         if not t:
             return None
@@ -264,14 +291,19 @@ class Router:
         return None
 
     def route(self, query):
-        t = normalize(query)
-        if not t:
-            return self._clarify_default()
+        # الرفض الأول دايمًا، حتى لو النص العربي المطبَّع فاضي (سؤال إنجليزي).
         refusal = self.refusal(query)
         if refusal:
             return refusal
+        t = normalize(query)
+        if not t:
+            return self._clarify_default()
         tokens = t.split(" ")
         hit = self.index.find(query)
+        if not hit:
+            ref = _num_ref(query)
+            if ref and 1 <= ref[0] <= len(self.index.counts):
+                return self._single(ref[0], ref[1])
         inside = self.index.alias_span(t, hit[0]) if hit else set()
         outside = [w for i, w in enumerate(tokens) if i not in inside]
         if not hit:
@@ -384,16 +416,16 @@ class Router:
         return {"kind": "notfound", "code": "NO_TAFSIR", "text": NOTFOUND_TEXT}
 
     def _bad_ayah(self, surah, ayah):
+        # رقم مش موجود: بنقولها صريحة بدل ما نسأل المستخدم «أي آية تقصد؟».
         n = self.index.count(surah)
         name = self.index.name(surah)
         return {
-            "kind": "clarify",
-            "code": "NO_ANCHOR",
-            "question": "سورة %s فيها %s آية بس، فمفيش آية رقم %s. أي آية تقصد؟" % (name, _ar(n), _ar(ayah)),
-            "candidates": [
-                {"label": "الآية %s" % _ar(1), "query": "تفسير سورة %s آية 1" % name},
-                {"label": "الآية %s" % _ar(n), "query": "تفسير سورة %s آية %d" % (name, n)},
-            ],
+            "kind": "notfound",
+            "code": "AYAH_NOT_FOUND",
+            "text": NOT_IN_FILE % (name, _ar(n)),
+            "surah": surah,
+            "ayah": ayah,
+            "total_ayahs": n,
         }
 
     def _clarify_default(self):

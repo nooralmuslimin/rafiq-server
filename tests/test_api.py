@@ -72,9 +72,11 @@ def test_surah_tafsir_not_fatwa():
 
 
 def test_out_of_range():
+    # رقم آية مش موجود: بنقولها صريحة بدل ما نسأل «أي آية تقصد؟».
     b = ask("سورة البقرة 300").json()
-    assert b["kind"] == "clarify"
-    assert "٢٨٦" in b["question"]
+    assert b["kind"] == "notfound"
+    assert b["code"] == "AYAH_NOT_FOUND"
+    assert "٢٨٦" in b["text"]
 
 
 def test_muawwidhatain():

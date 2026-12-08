@@ -151,6 +151,14 @@ _daily_lock = threading.Lock()
 _day = {"date": ""}
 
 
+def _is_ip(value):
+    try:
+        ipaddress.ip_address(value)
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
 def _is_public_ip(value):
     try:
         addr = ipaddress.ip_address(value)
@@ -178,8 +186,27 @@ def _client_ip(request):
     if hops:
         # الاستضافة بتحط IP الحقيقي في أول القايمة، والباقي بيتكتب من العميل.
         # (اتجرب: آخر قيمة بتتزوّر، والطلبات كلها بتعدّي.)
-        return hops[0]
+        # ريندر بتقول بنفسها إن أول قيمة هي IP العميل الحقيقي:
+        # https://render.com/articles/how-render-handles-ddos-attacks
+        # و«we set the first IP in the list to the real client IP» على
+        # feedback.render.com/p/send-the-correct-x_forwarded_for.
+        # اللي مش IP صالح (نص، بورت) بيتجاهل.
+        first = hops[0].split(":")[0] if hops[0].count(":") == 1 else hops[0]
+        if _is_ip(first):
+            return first
     return host or "unknown"
+
+
+def _prune_hits(now):
+    """بنشيل العدّادات اللي شباكها خلص بس.
+
+    قبل كده كانت أي مفاتيح جديدة بتطرد أقدم عدّاد، فحد عنده 30 طلب في الدقيقة
+    يقدر يبعت مفاتيح X-Forwarded-For جديدة تفضّي عدّاده ويبدأ من الأول.
+    """
+    dead = [k for k, q in _hits.items()
+            if not q or now - q[-1] > RATE_LIMITS.get(k[0], (0, 60))[1]]
+    for key in dead:
+        _hits.pop(key, None)
 
 
 def _limited(bucket, ip):
@@ -189,16 +216,46 @@ def _limited(bucket, ip):
     with _hits_lock:
         q = _hits.get(key)
         if q is None:
+            _prune_hits(now)
+            if len(_hits) >= MAX_BUCKETS:
+                # الذاكرة وصلت حدها وكل اللي فيها شغال: بنرد 429 بدل ما نطرد
+                # عدّاد شغال ونفتح الباب لحد يفضّي عدّاده.
+                return window
             q = deque()
             _hits[key] = q
-            while len(_hits) > MAX_BUCKETS:
-                _hits.popitem(last=False)
         else:
             _hits.move_to_end(key)
         while q and now - q[0] > window:
             q.popleft()
         if len(q) >= limit:
             return int(window - (now - q[0])) + 1
+        q.append(now)
+    return 0
+
+
+# محاولات المفتاح الغلط: مش بتتسجل في عدّاد المسار، فكانت بتعدي بلا حد.
+AUTH_FAIL_LIMIT = int(os.getenv("RAFIQ_AUTH_FAIL_PER_MIN", "30"))
+_auth_fails = {}
+_auth_fails_lock = threading.Lock()
+
+
+def _failed_auth(ip):
+    """عدّاد صغير لكل IP على المفاتيح الغلط. بيرجّع ثواني الانتظار أو 0."""
+    now = time.time()
+    with _auth_fails_lock:
+        q = _auth_fails.get(ip)
+        if q is None:
+            dead = [k for k, dq in _auth_fails.items() if not dq or now - dq[-1] > 60]
+            for k in dead:
+                _auth_fails.pop(k, None)
+            if len(_auth_fails) >= MAX_BUCKETS:
+                return 60
+            q = deque()
+            _auth_fails[ip] = q
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= AUTH_FAIL_LIMIT:
+            return int(60 - (now - q[0])) + 1
         q.append(now)
     return 0
 
@@ -321,6 +378,21 @@ async def guard(request: Request, call_next):
     started = time.time()
     device = ""
     path = request.url.path
+    if path != "/health":
+        if not APP_KEY:
+            return JSONResponse({"detail": "السيرفر مش متظبط: مفتاح التطبيق ناقص."}, status_code=503)
+        # المقارنة بالبايتات: المفتاح ممكن يوصل بحروف مش ASCII في هيدر،
+        # وhmac.compare_digest بيرمي TypeError على نص مش ASCII، فكان بيبقى 500.
+        given = request.headers.get("x-app-key", "")
+        if not hmac.compare_digest(given.encode("utf-8", "ignore"), APP_KEY.encode("utf-8")):
+            wait = _failed_auth(_client_ip(request))
+            if wait:
+                _note_429("auth", "fail")
+                return JSONResponse({"detail": "محاولات مفتاح غلط كتير. استنى شوية."},
+                                    status_code=429, headers={"Retry-After": str(wait)})
+            return JSONResponse({"detail": "مفتاح التطبيق غلط."}, status_code=401)
+    # قراءة الجسم بعد المصادقة: قبل كده كان بيقرأ ١٢ ميجا من طلب مفيهوش مفتاح
+    # صحيح وبعدين يرد 413، يعني حد من غير مفتاح يقدر يشغل السيرفر بحجم.
     if request.method == "POST":
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > MAX_BODY:
@@ -338,11 +410,6 @@ async def guard(request: Request, call_next):
         # بنحفظ اللي قرياه عشان الـendpoint تقراه من غير ما تستهلك الـstream تاني.
         request._body = bytes(body)
     if path != "/health":
-        if not APP_KEY:
-            return JSONResponse({"detail": "السيرفر مش متظبط: مفتاح التطبيق ناقص."}, status_code=503)
-        given = request.headers.get("x-app-key", "")
-        if not hmac.compare_digest(given, APP_KEY):
-            return JSONResponse({"detail": "مفتاح التطبيق غلط."}, status_code=401)
         if path.startswith("/chat"):
             bucket = "/chat"
         elif path.startswith("/stt"):
