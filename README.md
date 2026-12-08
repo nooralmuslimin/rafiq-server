@@ -27,6 +27,12 @@ short_description: Tafsir lookup and Arabic speech-to-text API
 
 كل الطلبات غير `/health` محتاجة هيدر `X-App-Key`.
 
+أسماء السور بالإنجليزي مقبولة على `/ask` و`/chat`: `al-ikhlas`، `ikhlas`،
+`al ikhlas`، `al-fatiha`، `al-baqarah`، `yasin`، `surat al kahf`، `al-mulk`،
+وكل الأشكال الشائعة للسور الـ١١٤. المطابقة على حدود الكلمات، والاسم لازم يكون
+السؤال كله أو معاه كلمة زي `surah`/`surat`/`tafsir`/`explain`، فجملة إنجليزي
+عادية ما تتحولش لتفسير سورة. التفاصيل في `docs/chat-contract.md`.
+
 ## متغيرات البيئة
 - `APP_KEY` — مفتاح التطبيق (مطلوب لو `APP_KEYS` مش متظبط).
 - `APP_KEYS` — بديل بيدعم أكتر من مفتاح: مفاتيح بفواصل، أول واحد هو الحالي والباقي مقبولين فترة الانتقال. لو موجود بيغلب `APP_KEY`.

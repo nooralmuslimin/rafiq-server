@@ -51,6 +51,32 @@ Always HTTP 200 for a question the server handled, including refusals. The body 
 
 When `fallback` is true the body is the `/ask` response plus `fallback`, `fallback_reason` and `query`. `kind` follows `/ask` (`tafsir`, `clarify`, `notfound`), and the tafsir fields (`surah`, `ayah`, `title`, `truncated`, `total_ayahs`, `first_ayah`, `last_ayah`, `next_query`, `source`) mean exactly what they mean on `/ask`.
 
+## Surah names in Latin letters
+
+A user on an English keyboard can name the surah in Latin letters, on both
+`/ask` and `/chat`. Accepted spellings cover all 114 surahs with the article
+present or dropped, doubled vowels, `dh`/`kh`/`th` for the Arabic letters, and a
+trailing `h` that may or may not be typed: `al-ikhlas`, `ikhlas`, `al ikhlas`,
+`al-ikhlaas`, `al-fatiha`, `fatiha`, `al fatihah`, `al-baqara`, `baqarah`,
+`yasin`, `ya-sin`, `yaseen`, `surat al kahf`, `al-mulk`, `el-ikhlas`.
+
+Matching is deterministic and offline: no model call, no network, no extra
+dependency. Two rules keep ordinary English out:
+
+- the name is matched on whole words only, so `nas` never fires inside `nasty`
+  and `tin` never fires inside `getting`;
+- the name must be the whole Latin text of the query, or come with a cue word
+  (`surah`, `surat`, `chapter`, `tafsir`, `explain`, `meaning`, `about`, ...).
+  `I love you` is not a surah and still gets the clarify reply.
+
+Seven names collide with common English words when written bare: `sad`, `tin`,
+`nas`, `nun`, `rum`, `rad`, `ala`. Those need the article (`at-tin`, `an-nas`,
+`ar-rum`) or a strong cue (`surat sad`, `surah an-nas`). Bare `tin` is not
+treated as a surah.
+
+A Latin question naming two different surahs (`al-fatiha or al-ikhlas`) is
+answered with the clarify reply rather than a guess.
+
 ## kind values
 
 - `answer`: model-written, grounded in the tafsir source, passed all gates.

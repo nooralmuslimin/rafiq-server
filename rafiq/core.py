@@ -7,6 +7,8 @@ import json
 import re
 from pathlib import Path
 
+from . import translit
+
 BASE = Path(__file__).resolve().parent.parent
 
 MARKS = (
@@ -194,7 +196,16 @@ class SurahIndex:
 
     def find(self, query):
         """يرجّع (surah, [سور إضافية], ayah أو None) أو None."""
-        t = normalize(query)
+        hit = self._find_arabic(normalize(query))
+        if hit:
+            return hit
+        # الاسم بالإنجليزي: التطبيع بيرمي الحروف اللاتينية كلها، فسؤال زي
+        # «tafsir surat al-ikhlas» كان بيوصل للسيرفر مطبَّع فاضي والسورة
+        # ما بتتعرفش. الجدول اللاتيني بيملا الفجوة من غير شبكة ولا موديل.
+        return translit.find(query)
+
+    def _find_arabic(self, t):
+        """البحث في الأسماء العربية المطبَّعة (السلوك القديم بالحرف)."""
         if not t:
             return None
         pad = " " + t + " "
@@ -296,10 +307,10 @@ class Router:
         if refusal:
             return refusal
         t = normalize(query)
-        if not t:
+        hit = self.index.find(query)
+        if not t and not hit:
             return self._clarify_default()
         tokens = t.split(" ")
-        hit = self.index.find(query)
         if not hit:
             ref = _num_ref(query)
             if ref and 1 <= ref[0] <= len(self.index.counts):
