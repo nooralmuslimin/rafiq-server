@@ -29,6 +29,7 @@ GROQ_PROMPT = (
 )
 
 MAX_RANGES = 5
+MODEL_BUDGET_SECONDS = 1.5
 MAX_VERSES_PER_RANGE = 30
 ROTATE_SECONDS = 30 * 86400
 
@@ -286,13 +287,17 @@ class ResolveService:
             {"role": "system", "content": GROQ_PROMPT},
             {"role": "user", "content": raw},
         ]
+        async def _ask():
+            return await asyncio.wait_for(
+                client.complete(messages, model=model, max_tokens=600,
+                                temperature=0.0, retries=1),
+                timeout=MODEL_BUDGET_SECONDS)
+
         try:
             try:
-                text = asyncio.get_event_loop().run_until_complete(
-                    client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
+                text = asyncio.get_event_loop().run_until_complete(_ask())
             except RuntimeError:
-                text = asyncio.run(
-                    client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
+                text = asyncio.run(_ask())
         except Exception as exc:
             # موديل بيرفض أو الشبكة بتقع: مش معناها «مفيش آية»، معناها نكمّل بالمحلي.
             log.warning('resolve_groq_err err=%s', exc.__class__.__name__)
@@ -372,29 +377,56 @@ class ResolveService:
         if not rows:
             return "none", False, []
 
-        # قياس قوة التطابق في النص: نتحقق من عدد الكلمات المشتركة في كل نتيجة.
+        # قوة التطابق: كام كلمة من كلمات السؤال موجودة في الآية.
+        # حد الثقة: كلمتين على الأقل، وما يقلّش عن نص كلمات السؤال، وبحد أقصى
+        # نتيجتين. الآية اللي بتشترك في كلمة واحدة بس بتتساب: خمس آيات غلط
+        # أسوأ من «تقصد أي آية؟»، لأن التطبيق بيعرض تفسيرها كأنها الجواب.
         q_set = set(toks)
-        strong_pairs = []
-        weak_pairs = []
+        need = 1 if len(q_set) == 1 else max(2, (len(q_set) + 1) // 2)
+        scored = []
         for row in rows:
             s, a = int(row["surah"]), int(row["ayah"])
             r_toks = set(_tokens(row.get("text") or ""))
             if self.quran is not None and getattr(self.quran, "ready", False):
                 r_toks |= self.quran._verse_words.get((s, a), set())
             overlap = len(q_set & r_toks)
-            if overlap >= 2 or (len(q_set) == 1 and overlap == 1):
-                strong_pairs.append((s, a))
-            elif overlap == 1:
-                weak_pairs.append((s, a))
+            if overlap >= need:
+                scored.append((overlap, s, a))
 
-        if strong_pairs:
-            ranges = _pack_verses(strong_pairs, self.index)
-            confirm = len(ranges) == 1 and len(q_set) == 1
-            return "match", confirm, ranges
-        if len(weak_pairs) == 1:
-            ranges = _pack_verses(weak_pairs, self.index)
-            return "match", True, ranges
-        return "none", False, []
+        if not scored:
+            return "none", False, []
+        scored.sort(key=lambda c: -c[0])
+        best = scored[0][0]
+        top = [c for c in scored if c[0] == best][:2]
+        ranges = _pack_verses([(s, a) for _o, s, a in top], self.index)
+        confirm = len(ranges) == 1 and len(q_set) <= 2
+        return "match", confirm, ranges
+
+    def _local_first(self, raw):
+        """سؤال قصير، أو فيه رقم/مرجع، أو ضرب لقب سورة: المحلي الأول.
+
+        الأسئلة دي المحلي بيحسمها غالبًا، والسؤال للموديل بيضيف ١.٥ ثانية على
+        الفاضي.
+        """
+        norm = normalize(raw)
+        words = [w for w in norm.split(" ") if w]
+        if len(words) <= 5:
+            return True
+        if any(ch.isdigit() for ch in norm):
+            return True
+        if _EXPLICIT_REF.search(raw or ""):
+            return True
+        return bool(self.index.find(raw))
+
+    def _local_lookup(self, raw):
+        """المفاهيم، وبعدها البحث المعجمي. (found, status, confirm, matches)."""
+        found_c, st_c, cf_c, cand_c = self._lookup_concepts(raw)
+        if found_c:
+            return True, st_c, cf_c, cand_c
+        if self._is_vague(raw):
+            return False, "vague", False, []
+        st_l, cf_l, cand_l = self._lookup_lexical(raw)
+        return st_l == "match" and bool(cand_l), st_l, cf_l, cand_l
 
     def _is_vague(self, raw):
         norm = normalize(raw)
@@ -428,20 +460,16 @@ class ResolveService:
                 if found:
                     status, confirm, matches = st, cf, cand
                 else:
-                    if self.client is not None:
+                    local_done = False
+                    if self._local_first(raw):
+                        _f, status, confirm, matches = self._local_lookup(raw)
+                        local_done = True
+                    if not matches and status != "vague" and self.client is not None:
                         st_g, cf_g, cand_g = self._groq_ranges(raw, self.client, self.model)
                         if st_g == "match" and cand_g:
                             status, confirm, matches = st_g, cf_g, cand_g
-                    if not matches:
-                        # مفيش نطاق صالح من الموديل (أو مفيش موديل أصلاً): بنكمل
-                        # بالمفاهيم والبحث المعجمي بدل ما نرجّع «مفيش» على طول.
-                        found_c, st_c, cf_c, cand_c = self._lookup_concepts(raw)
-                        if found_c:
-                            status, confirm, matches = st_c, cf_c, cand_c
-                        elif self._is_vague(raw):
-                            status = "vague"
-                        else:
-                            status, confirm, matches = self._lookup_lexical(raw)
+                    if not local_done and not matches:
+                        _f, status, confirm, matches = self._local_lookup(raw)
 
             if matches and not validate_matches(matches, self.index):
                 status = "none"
