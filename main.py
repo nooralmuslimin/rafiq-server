@@ -184,6 +184,7 @@ chat_service = chat_mod.ChatService(
     fallback_model=CHAT_FALLBACK_MODEL, adhkar=adhkar, concepts=concepts,
 )
 
+resolve_mod.require_secret()          # مفيش RAFIQ_LOG_SECRET/APP_KEY = ما تقومش أصلاً
 resolve_service = resolve_mod.ResolveService(
     index, store, router, quran, retriever, concepts=concepts,
     client=chat_mod.GroqClient(GROQ_API_KEY),
@@ -489,6 +490,10 @@ async def guard(request: Request, call_next):
             bucket = "/tts"
         elif path.startswith("/recitation"):
             bucket = "/recitation"
+        elif path.startswith("/resolve"):
+            # /resolve ليه سقفه هو؛ من غير السطر ده كان بيتحسب على /ask
+            # ويستهلك حصته اليومية.
+            bucket = "/resolve"
         else:
             bucket = "/ask"
         ip = _client_ip(request)

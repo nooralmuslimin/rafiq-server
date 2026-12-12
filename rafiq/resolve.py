@@ -14,7 +14,7 @@ import os
 import re
 import time
 
-from . import ayat, chat as chat_mod, guards
+from . import ayat, chat as chat_mod
 from .core import _stem, normalize
 
 log = logging.getLogger("rafiq.resolve")
@@ -92,11 +92,27 @@ def _split_range(surah, start, end):
     return out
 
 
-def _parse_ref(ref_str):
+def _parse_ref(ref_str, index=None):
+    """مرجع «سورة:آية». السورة ممكن تكون رقم أو اسم عربي («البقرة:٣٠»).
+
+    الموديل بيكتب الاسم العربي مهما اتقال له أرقام، وردّه صح؛ رفضه بسبب شكله
+    غلط من عندنا. الاسم بيتحوّل من SurahIndex، ولو مش معروف المرجع بيترفض.
+    """
     parts = str(ref_str).split(":", 1)
-    if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+    if len(parts) != 2:
         return None
-    return int(parts[0]), int(parts[1])
+    left = parts[0].strip().strip("«»\"' ")
+    right = parts[1].strip()
+    if not right.isdigit():
+        return None
+    ayah = int(right)
+    if left.isdigit():
+        return int(left), ayah
+    if index is not None and left:
+        hit = index.find(left)
+        if hit:
+            return hit[0], ayah
+    return None
 
 
 def validate_matches(matches, index):
@@ -106,8 +122,8 @@ def validate_matches(matches, index):
     for item in matches:
         if not isinstance(item, dict):
             return False
-        p_from = _parse_ref(item.get("from", ""))
-        p_to = _parse_ref(item.get("to", ""))
+        p_from = _parse_ref(item.get("from", ""), index)
+        p_to = _parse_ref(item.get("to", ""), index)
         if p_from is None or p_to is None:
             return False
         s1, a1 = p_from
@@ -144,6 +160,11 @@ def _pack_verses(pairs, index):
     return ranges[:MAX_RANGES]
 
 
+def require_secret():
+    """يتنادى وقت الإقلاع: مفيش مفتاح = الخدمة ما تقومش، مش أول طلب يفشل."""
+    return _persistent_secret()
+
+
 class ResolveService:
     def __init__(self, index, store, router, quran, retriever, concepts=None,
                  client=None, model=None):
@@ -157,17 +178,12 @@ class ResolveService:
         self.model = model or os.getenv("RAFIQ_RESOLVE_MODEL", "openai/gpt-oss-120b")
 
     def _is_ruling(self, raw):
-        if self.router.refusal(raw):
-            return True
-        t = normalize(raw)
-        if not t:
-            return False
-        tokens = t.split(" ")
-        hit = self.index.find(raw)
-        inside = self.index.alias_span(t, hit[0]) if hit else set()
-        outside = [w for i, w in enumerate(tokens) if i not in inside]
-        outside_text = " ".join(outside)
-        return bool(guards.ruling_words_in(outside_text))
+        """بوابة السؤال: حكم صريح، أو كلمة طرية (ينفع/لازم/بيع) مع عبادة بعينها.
+
+        الكلام الأخلاقي («لازم أقول الحق») وسؤال القصة («في البيع») مش طلب حكم،
+        وكانوا بيترفضوا غلط لما كانت الكلمات دي بتعدّي لوحدها.
+        """
+        return bool(self.router.refusal(raw))
 
     def _lookup_reference(self, raw):
         """المرحلة 1: المرجع الصريح والألقاب والاقتباسات الحرفية.
@@ -272,10 +288,10 @@ class ResolveService:
         ]
         try:
             text = asyncio.get_event_loop().run_until_complete(
-                client.complete(messages, model=model, max_tokens=120, temperature=0.0, retries=1))
+                client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
         except RuntimeError:
             text = asyncio.run(
-                client.complete(messages, model=model, max_tokens=120, temperature=0.0, retries=1))
+                client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
         raw_text = (text or "").strip()
         start = raw_text.find("{")
         end = raw_text.rfind("}")
@@ -303,8 +319,14 @@ class ResolveService:
         if not validate_matches(matches, self.index):
             # نطاق واحد بايظ = الرد كله مرفوض، ومفيش أي نص بيوصل للتطبيق.
             return "none", False, []
+        # التطبيق بيقرا «سورة:آية» أرقام: بنحوّل أي اسم سورة كتبه الموديل.
+        canonical = []
+        for item in matches:
+            p_from = _parse_ref(item["from"], self.index)
+            p_to = _parse_ref(item["to"], self.index)
+            canonical.append({"from": "%d:%d" % p_from, "to": "%d:%d" % p_to})
         confirm = bool(obj.get("confirm"))
-        return "match", confirm, matches
+        return "match", confirm, canonical
 
     def _lookup_concepts(self, raw):
         if self.concepts is None:
@@ -400,17 +422,21 @@ class ResolveService:
                 found, st, cf, cand = self._lookup_reference(raw)
                 if found:
                     status, confirm, matches = st, cf, cand
-                elif self.client is not None:
-                    st_g, cf_g, cand_g = self._groq_ranges(raw, self.client, self.model)
-                    status, confirm, matches = st_g, cf_g, cand_g
                 else:
-                    found_c, st_c, cf_c, cand_c = self._lookup_concepts(raw)
-                    if found_c:
-                        status, confirm, matches = st_c, cf_c, cand_c
-                    elif self._is_vague(raw):
-                        status = "vague"
-                    else:
-                        status, confirm, matches = self._lookup_lexical(raw)
+                    if self.client is not None:
+                        st_g, cf_g, cand_g = self._groq_ranges(raw, self.client, self.model)
+                        if st_g == "match" and cand_g:
+                            status, confirm, matches = st_g, cf_g, cand_g
+                    if not matches:
+                        # مفيش نطاق صالح من الموديل (أو مفيش موديل أصلاً): بنكمل
+                        # بالمفاهيم والبحث المعجمي بدل ما نرجّع «مفيش» على طول.
+                        found_c, st_c, cf_c, cand_c = self._lookup_concepts(raw)
+                        if found_c:
+                            status, confirm, matches = st_c, cf_c, cand_c
+                        elif self._is_vague(raw):
+                            status = "vague"
+                        else:
+                            status, confirm, matches = self._lookup_lexical(raw)
 
             if matches and not validate_matches(matches, self.index):
                 status = "none"

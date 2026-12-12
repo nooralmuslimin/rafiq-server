@@ -540,7 +540,10 @@ def query_gate(router, query):
             return {"kind": "refusal", "code": "FATWA", "text": FATWA_REPLY, "grounded_on": []}
     # سؤال بيطلب حكم صريح: يجوز/حرام/حلال/حكم/مكروه/واجب. لازم يترفض بالسطر
     # الثابت، مش يوصل للموديل ويرجع «المصدر مش بيغطي».
-    if any(cue in norm for cue in RULING_QUERY_CUES):
+    # «ينفع أتكلم في حاجة معرفهاش» سؤال أخلاق، مش طلب حكم: «ينفع» لوحدها
+    # (من غير فعل عبادة معاها) متعدّيش من البوابة دي.
+    soft_only = ("ينفع" in norm) and not any(p in norm for p in PRACTICE_PREFIXES)
+    if any(cue in norm for cue in RULING_QUERY_CUES) and not soft_only:
         if ruling_ask(gate_norm(query)):
             # طلب حكم صريح: الرفض واقف حتى لو السؤال سمّى سورة أو آية. الاسم
             # هنا سياق للرد، مش مسوّغ إن السؤال يتحوّل لتفسير.
