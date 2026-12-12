@@ -498,7 +498,7 @@ async def guard(request: Request, call_next):
             bucket = "/ask"
         ip = _client_ip(request)
         device, device_src = _device_key(request)
-        if bucket in ("/chat", "/stt", "/tts"):
+        if bucket in ("/chat", "/stt", "/tts", "/resolve"):
             # دليل مرئي في اللوج على أي هيدر اتحسب: من غيره مفيش طريقة نعرف
             # هل الطلب اتحسب على الجهاز ولا على الـIP.
             log.info("device_key route=%s src=%s key=%s", bucket, device_src,

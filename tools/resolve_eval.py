@@ -40,12 +40,18 @@ def overlap(matches, want_from, want_to):
     return False
 
 
+# نفس هيدر الجهاز اللي التطبيق بيبعته، بقيمة بادئها eval- عشان اللوج يفرّق
+# طلبات القياس عن طلبات الناس الحقيقية.
+DEVICE_ID = 'eval-' + uuid.uuid4().hex[:8]
+
+
 def call_live(url, key, item):
     import urllib.request
     body = json.dumps({'request_id': item['rid'], 'query': item['q']}).encode()
     req = urllib.request.Request(url.rstrip('/') + '/resolve', data=body,
                                  headers={'content-type': 'application/json',
-                                          'X-App-Key': key})
+                                          'X-App-Key': key,
+                                          'X-Device-Id': DEVICE_ID})
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.loads(r.read().decode())

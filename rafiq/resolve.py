@@ -464,12 +464,18 @@ class ResolveService:
                     if self._local_first(raw):
                         _f, status, confirm, matches = self._local_lookup(raw)
                         local_done = True
+                        if matches and len(matches) > 1:
+                            # نطاقات كتير من البحث المعجمي = تخمين واسع، مش جواب.
+                            # بنسيب الموديل يحاول، ولو مردّش يبقى «مفيش».
+                            status, confirm, matches = "none", False, []
                     if not matches and status != "vague" and self.client is not None:
                         st_g, cf_g, cand_g = self._groq_ranges(raw, self.client, self.model)
                         if st_g == "match" and cand_g:
                             status, confirm, matches = st_g, cf_g, cand_g
                     if not local_done and not matches:
                         _f, status, confirm, matches = self._local_lookup(raw)
+                        if matches and len(matches) > 1:
+                            status, confirm, matches = "none", False, []
 
             if matches and not validate_matches(matches, self.index):
                 status = "none"
