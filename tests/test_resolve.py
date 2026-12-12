@@ -100,3 +100,17 @@ def test_missing_secret_fails_at_boot(monkeypatch):
 def test_resolve_bucket_has_its_own_limits():
     assert main.RATE_LIMITS["/resolve"] == (60, 60)
     assert main.GLOBAL_LIMITS["/resolve"] and main.DAILY_LIMITS["/resolve"]
+
+
+class FailingClient:
+    def __init__(self):
+        self.calls = 0
+
+    async def complete(self, messages, **kwargs):
+        self.calls += 1
+        raise RuntimeError("status_429")
+
+
+def test_groq_error_falls_back_to_the_local_paths():
+    out = _service(client=FailingClient()).resolve("rid-7", "\u0641\u064A\u0646 \u0622\u064A\u0629 \u0627\u0644\u0643\u0631\u0633\u064A\u061F")
+    assert out["status"] == "match" and out["matches"] == [{"from": "2:255", "to": "2:255"}]

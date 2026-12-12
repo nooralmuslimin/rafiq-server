@@ -287,11 +287,16 @@ class ResolveService:
             {"role": "user", "content": raw},
         ]
         try:
-            text = asyncio.get_event_loop().run_until_complete(
-                client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
-        except RuntimeError:
-            text = asyncio.run(
-                client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
+            try:
+                text = asyncio.get_event_loop().run_until_complete(
+                    client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
+            except RuntimeError:
+                text = asyncio.run(
+                    client.complete(messages, model=model, max_tokens=600, temperature=0.0, retries=1))
+        except Exception as exc:
+            # موديل بيرفض أو الشبكة بتقع: مش معناها «مفيش آية»، معناها نكمّل بالمحلي.
+            log.warning('resolve_groq_err err=%s', exc.__class__.__name__)
+            return 'none', False, []
         raw_text = (text or "").strip()
         start = raw_text.find("{")
         end = raw_text.rfind("}")
