@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 from rafiq import chat as chat_mod
 from rafiq import concepts as concepts_mod
 from rafiq import recitation as recitation_mod
+from rafiq import resolve as resolve_mod
 from rafiq import stt as stt_mod
 from rafiq import tts as tts_mod
 from rafiq.adhkar import AdhkarIndex
@@ -94,7 +95,7 @@ def _app_version(request):
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 DEV_STUB = os.getenv("RAFIQ_DEV_STUB", "") == "1"
 MAX_BODY = 12 * 1024 * 1024
-RATE_LIMITS = {"/ask": (30, 60), "/chat": (60, 60), "/stt": (10, 60),
+RATE_LIMITS = {"/ask": (30, 60), "/chat": (60, 60), "/resolve": (60, 60), "/stt": (10, 60),
                "/tts": (60, 60), "/recitation": (120, 60)}
 MAX_QUERY = 500
 
@@ -106,6 +107,7 @@ MAX_QUERY = 500
 GLOBAL_LIMITS = {
     "/chat": int(os.getenv("RAFIQ_GLOBAL_CHAT_PER_MIN", "60")),
     "/ask": int(os.getenv("RAFIQ_GLOBAL_ASK_PER_MIN", "240")),
+    "/resolve": int(os.getenv("RAFIQ_GLOBAL_RESOLVE_PER_MIN", "240")),
     "/stt": int(os.getenv("RAFIQ_GLOBAL_STT_PER_MIN", "20")),
     "/tts": int(os.getenv("RAFIQ_GLOBAL_TTS_PER_MIN", "60")),
     "/recitation": int(os.getenv("RAFIQ_GLOBAL_RECITATION_PER_MIN", "900")),
@@ -114,6 +116,7 @@ GLOBAL_LIMITS = {
 DAILY_LIMITS = {
     "/chat": int(os.getenv("RAFIQ_DAILY_CHAT", "1500")),
     "/ask": int(os.getenv("RAFIQ_DAILY_ASK", "20000")),
+    "/resolve": int(os.getenv("RAFIQ_DAILY_RESOLVE", "20000")),
     "/stt": int(os.getenv("RAFIQ_DAILY_STT", "600")),
     "/tts": int(os.getenv("RAFIQ_DAILY_TTS", "3000")),
     "/recitation": int(os.getenv("RAFIQ_DAILY_RECITATION", "100000")),
@@ -125,6 +128,7 @@ DAILY_PER_DEVICE = {
     "/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_DEVICE", "600")),
     "/stt": int(os.getenv("RAFIQ_DAILY_STT_PER_DEVICE", "100")),
     "/tts": int(os.getenv("RAFIQ_DAILY_TTS_PER_DEVICE", "600")),
+    "/resolve": int(os.getenv("RAFIQ_DAILY_RESOLVE_PER_DEVICE", "1000")),
 }
 # سقف الـIP اليومي بقى سقف إساءة عالي، مش حصة مستخدم.
 DAILY_PER_IP = {"/chat": int(os.getenv("RAFIQ_DAILY_CHAT_PER_IP", "3000")),
@@ -178,6 +182,12 @@ chat_service = chat_mod.ChatService(
     router, retriever, quran, APP_HELP, GROQ_API_KEY,
     model=CHAT_MODEL, gate_model=CHAT_GATE_MODEL, max_tokens=CHAT_MAX_TOKENS,
     fallback_model=CHAT_FALLBACK_MODEL, adhkar=adhkar, concepts=concepts,
+)
+
+resolve_service = resolve_mod.ResolveService(
+    index, store, router, quran, retriever, concepts=concepts,
+    client=chat_mod.GroqClient(GROQ_API_KEY),
+    model=os.getenv("RAFIQ_RESOLVE_MODEL", CHAT_MODEL),
 )
 
 API_VERSION = "1.1"
@@ -568,6 +578,16 @@ def copy_codes():
         },
         "source": {"id": SOURCE_ID, "label": SOURCE_LABEL},
     }
+
+
+class ResolveBody(BaseModel):
+    request_id: str = Field(max_length=256)
+    query: str = Field(min_length=1, max_length=MAX_QUERY)
+
+
+@app.post("/resolve")
+def resolve(body: ResolveBody):
+    return resolve_service.resolve(body.request_id, body.query)
 
 
 @app.post("/ask")
